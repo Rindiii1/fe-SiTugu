@@ -1,7 +1,7 @@
 # FrontEnd - Performa 360
-Project Manager: David Sugiarto
-Frontend Developer: Haydar Hilmy
-Backend Developer: Yunus Saifullah
+> Project Manager: David Sugiarto <br>
+> Frontend Developer: Haydar Hilmy <br>
+> Backend Developer: Yunus Saifullah
 
 ---
 
