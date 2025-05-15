@@ -1,12 +1,24 @@
-# React + Vite
+# FrontEnd - Performa 360
+Project Manager: David Sugiarto
+Frontend Developer: Haydar Hilmy
+Backend Developer: Yunus Saifullah
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+---
 
-Currently, two official plugins are available:
+## Spesification
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Documentation
+### Initialize Project
+1. `npm create vite@latest`
+2. project name: `fe-performa-360`
+3. framework: `react`
+4. variant: `javascript`
+
+### How to Install and Run
+1. git clone `<thisRepoLink>`
+2. cd `<projectName>` move to your root project folder
+3. npm install
+4. npm run dev
