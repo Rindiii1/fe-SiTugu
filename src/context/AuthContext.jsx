@@ -1,22 +1,25 @@
 import { createContext, useEffect, useState } from "react";
 import { CONFIG } from "../config/main.config";
-import { getToken } from "../utils/TokenJWT";
-
-const INITIAL_STATE = getToken() ? true : false;
-const INITIAL_NAME = localStorage.getItem(CONFIG.INITIAL_NAME) || "";
+import { getToken, isTokenExpired } from "../utils/TokenJWT";
 
 export const AuthContext = createContext();
 
 export const AuthContextProvider = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(INITIAL_STATE);
-  const [name, setName] = useState(INITIAL_NAME);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+    return token && !isTokenExpired(token);
+  });
 
   useEffect(() => {
-    localStorage.setItem(CONFIG.INITIAL_NAME, name);
-  }, [name]);
+    const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+    if(!token || isTokenExpired(token)){
+      localStorage.removeItem(CONFIG.TOKEN_KEY);
+      setIsLoggedIn(false);
+    }
+  })
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, setIsLoggedIn, name, setName }}>
+    <AuthContext.Provider value={{ isLoggedIn, setIsLoggedIn }}>
       {children}
     </AuthContext.Provider>
   );

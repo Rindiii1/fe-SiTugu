@@ -5,6 +5,7 @@ import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { getToken, isTokenExpired, saveToken } from "../../utils/TokenJWT";
 import { useNavigate } from "react-router";
+import { CONFIG } from "../../config/main.config";
 
 const LoginPage = () => {
   const { register, handleSubmit } = useForm();
@@ -30,9 +31,9 @@ const LoginPage = () => {
 
       const dataLogin = await response.json();
       
-      setIsLoggedIn(true)
-      saveToken(dataLogin.token);
-      navigate("/");      
+      setIsLoggedIn(true);
+      localStorage.setItem(CONFIG.TOKEN_KEY, dataLogin.token);
+      navigate("/");
 
       return dataLogin;
     } catch (error) {

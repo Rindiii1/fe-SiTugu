@@ -4,7 +4,7 @@ import { CONFIG } from "../config/main.config";
 const TOKEN_KEY = CONFIG.TOKEN_KEY;
 
 export const saveToken = (token) => { // token is JWT value
-    return localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(TOKEN_KEY, token)
 }
 
 export const getToken = () => {
@@ -20,7 +20,7 @@ export const isTokenExpired = (token) => {
 
   try {
     const decoded = jwtDecode(token);
-    const now = Math.floor(Date.now() / 1000); // waktu sekarang (dalam detik)
+    const now = Math.floor(Date.now() / 1000); // (dalam detik)
     return decoded.exp < now;
   } catch (e) {
     console.error("Token invalid:", e);
