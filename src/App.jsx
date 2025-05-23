@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router-dom";
 import LoginPage from "./pages/auth/LoginPage";
 import RequireAuth from "./utils/auth/RequireAuth";
 import RedirectIfLoggedIn from "./utils/auth/RedirectIfLoggedIn";
+import { PenilaianPage } from "./pages/user/PenilaianPage";
 
 function App() {
   const myRouter = createBrowserRouter([
@@ -11,9 +12,17 @@ function App() {
       path: "/",
       element: (
         <RequireAuth>
-          <h1>Dashboard</h1>
+          <h1>MAIN</h1>
         </RequireAuth>
       ),
+    },
+    {
+      path: "/nilai",
+      element: (
+        <RequireAuth>
+          <PenilaianPage />
+        </RequireAuth>
+      )
     },
     {
       path: "/login",

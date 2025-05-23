@@ -1,6 +1,6 @@
 import { createContext, useEffect, useState } from "react";
 import { CONFIG } from "../config/main.config";
-import { getToken, isTokenExpired } from "../utils/TokenJWT";
+import { isTokenExpired } from "../utils/TokenJWT";
 
 export const AuthContext = createContext();
 
