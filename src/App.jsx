@@ -9,28 +9,29 @@ import { PenilaianPage } from "./pages/user/PenilaianPage";
 function App() {
   const myRouter = createBrowserRouter([
     {
-      path: "/",
-      element: (
-        <RequireAuth>
-          <h1>MAIN</h1>
-        </RequireAuth>
-      ),
-    },
-    {
-      path: "/nilai",
-      element: (
-        <RequireAuth>
-          <PenilaianPage />
-        </RequireAuth>
-      )
-    },
-    {
       path: "/login",
       element: (
         <RedirectIfLoggedIn>
           <LoginPage />
         </RedirectIfLoggedIn>
       ),
+    },
+    {
+      element: <RequireAuth />,
+      children: [
+        {
+          path: "/",
+          element: <h1>Main</h1>
+        },
+        {
+          path: "/admin",
+          element: <h1>Dashboard Admin</h1>,
+        },
+        {
+          path: "/nilai",
+          element: <PenilaianPage />,
+        },
+      ],
     },
   ]);
   return (

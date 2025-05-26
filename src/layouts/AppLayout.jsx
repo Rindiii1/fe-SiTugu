@@ -1,12 +1,14 @@
+import { Helmet } from "react-helmet-async";
 import { Navbar } from "../components/navbar/Navbar";
 
-const AppLayout = () => {
+const AppLayout = ({ children, title = "App", page = "Home" }) => {
   return (
-    <div>
+    <div className="flex flex-row">
+      <Helmet>
+        <title>{title} | Performa 360</title>
+      </Helmet>
       <Navbar />
-      <main>
-        
-      </main>
+      <main>{children}</main>
     </div>
   );
 };

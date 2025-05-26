@@ -14,7 +14,7 @@ export default {
       },
       colors: {
         bg_base: "#F6F7FF",
-        text_primary: "#3B3E45",
+        text_primary: "#414872",
         primary: "#1643F3",
         cool: "#7E7877",
         danger: "#E6381E",

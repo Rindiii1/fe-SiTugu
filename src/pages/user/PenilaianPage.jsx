@@ -1,9 +1,11 @@
+import AppLayout from "../../layouts/AppLayout"
+
 export const PenilaianPage = () => {
 
 
     return (
-        <>
-        <h1>Penilaian</h1>
-        </>
+        <AppLayout>
+            <h1>Penilaian Page</h1>
+        </AppLayout>
     )
 }
