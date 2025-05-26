@@ -1,3 +1,4 @@
 export const CONFIG = {
-    TOKEN_KEY: "PERFORMA_360",
+    TOKEN_KEY: "PRFMA360_TKN",
+    DATA_USER: "PRFMA360_USER",
 }

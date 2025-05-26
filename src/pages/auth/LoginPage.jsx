@@ -10,7 +10,7 @@ import { CONFIG } from "../../config/main.config";
 const LoginPage = () => {
   const { register, handleSubmit } = useForm();
   
-  const { setIsLoggedIn } = useContext(AuthContext);
+  const { setIsLoggedIn, setUser } = useContext(AuthContext);
 
   const navigate = useNavigate();
 
@@ -29,8 +29,17 @@ const LoginPage = () => {
         throw new Error(errorData.message || "Login gagal");
       }
 
-      const dataLogin = await response.json();
-      
+      const dataLogin = await response.json(); // user: nama, email, role
+
+      setUser({
+        name: dataLogin.user.nama,
+        email: dataLogin.user.email,
+      })
+      localStorage.setItem(CONFIG.DATA_USER, JSON.stringify({
+        name: dataLogin.user.nama,
+        email: dataLogin.user.email,
+      }));
+
       setIsLoggedIn(true);
       localStorage.setItem(CONFIG.TOKEN_KEY, dataLogin.token);
       navigate("/");

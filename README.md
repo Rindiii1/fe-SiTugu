@@ -6,7 +6,7 @@
 ---
 
 ## Spesification
-
+1. Same Level Role: Mitra, Pengawas, Pencacah
 
 ---
 

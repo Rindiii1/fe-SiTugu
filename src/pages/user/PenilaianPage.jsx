@@ -1,4 +1,4 @@
-import AppLayout from "../../layouts/AppLayout"
+import AppLayout from "../../layouts/admin/AdminLayout"
 
 export const PenilaianPage = () => {
 

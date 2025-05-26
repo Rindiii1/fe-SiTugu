@@ -4,7 +4,6 @@ import { AuthContext } from "../../context/AuthContext";
 
 const RequireAuth = () => {
   const { isLoggedIn } = useContext(AuthContext);
-
   return isLoggedIn ? <Outlet /> : <Navigate to="/login" />;
 };
 
