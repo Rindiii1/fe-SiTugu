@@ -6,9 +6,15 @@ import RequireAuth from "./utils/auth/RequireAuth";
 import RedirectIfLoggedIn from "./utils/auth/RedirectIfLoggedIn";
 import { PenilaianPage } from "./pages/user/PenilaianPage";
 import DashboardAdmin from "./pages/admin/DashboardAdmin";
+import HomePage from "./pages/HomePage";
+import "./styles/main.css";
 
 function App() {
   const myRouter = createBrowserRouter([
+    {
+      path: "/",
+      element: <HomePage />
+    },
     {
       path: "/login",
       element: (
@@ -21,7 +27,7 @@ function App() {
       element: <RequireAuth />,
       children: [
         {
-          path: "/",
+          path: "/dashboard",
           element: <DashboardAdmin />,
         },
         {
