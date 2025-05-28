@@ -8,7 +8,7 @@ const RedirectIfLoggedIn = ({ children }) => {
 
   useEffect(() => {
     if (isLoggedIn) {
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     }
   }, [isLoggedIn, navigate]);
 

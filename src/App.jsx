@@ -8,6 +8,7 @@ import { PenilaianPage } from "./pages/user/PenilaianPage";
 import DashboardAdmin from "./pages/admin/DashboardAdmin";
 import HomePage from "./pages/HomePage";
 import "./styles/main.css";
+import { LogoutPage } from "./pages/LogoutPage";
 
 function App() {
   const myRouter = createBrowserRouter([
@@ -22,6 +23,10 @@ function App() {
           <LoginPage />
         </RedirectIfLoggedIn>
       ),
+    },
+    {
+      path: "/logout",
+      element: <LogoutPage />
     },
     {
       element: <RequireAuth />,

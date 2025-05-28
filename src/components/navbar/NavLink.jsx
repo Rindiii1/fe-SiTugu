@@ -1,9 +1,19 @@
 import { Link } from "react-router";
 
-export const NavLink = ({ text = "", children, isActive = false }) => {
+export const NavLink = ({ text = "", children, isActive = false, hrefto = "", variant, isDanger = false }) => {
     return (
-        <Link className={`${isActive ? "border-gray-300 bg-[#284da1]" : "bg-[#2D55B4] border-transparent"} hover:bg-[#294fa8] duration-100 flex border-l-4 rounded-sm gap-3 items-center px-8 py-4`}>
-          <div className="flex-1">
+        <Link to={hrefto} className={`
+        ${variant} 
+        ${isActive ? isDanger ? "bg-red-500 text-white" : "bg-yellow-400 text-white" : "bg-[#fff]"}
+        ${isDanger ? "hover:bg-red-400" : "hover:bg-yellow-300"}
+        duration-100
+        flex
+        gap-3
+        items-center
+        px-8
+        py-4
+        `}>
+          <div className="">
             {children}
           </div>
           <small className="text-base">{text}</small>

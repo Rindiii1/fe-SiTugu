@@ -14,7 +14,7 @@ const AppLayout = ({ children, title = "App", page = "Home" }) => {
         <title>{title} | {role?.toLowerCase() === "admin" ? "Admin" : ""} Performa 360</title>
       </Helmet>
       <Navbar activeNav={page} role={role} />
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
     </div>
   );
 };

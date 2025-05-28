@@ -9,7 +9,7 @@ const HomePage = () => {
         <title>App | Performa 360</title>
       </Helmet>
       <div
-        className="selection:bg-blue-300 selection:text-[#131313] flex flex-col md:flex-row w-full min-h-screen p-5 sm:p-8 gap-5"
+        className="selection:bg-blue-300 selection:text-[#4e4e4e] flex flex-col md:flex-row w-full min-h-screen p-5 sm:p-8 gap-5"
         style={{
           background: "linear-gradient(to bottom, #bbdafe, #fcfdfe)",
         }}
