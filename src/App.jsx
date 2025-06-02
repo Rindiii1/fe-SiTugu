@@ -14,7 +14,7 @@ function App() {
   const myRouter = createBrowserRouter([
     {
       path: "/",
-      element: <HomePage />
+      element: <HomePage />,
     },
     {
       path: "/login",
@@ -26,18 +26,15 @@ function App() {
     },
     {
       path: "/logout",
-      element: <LogoutPage />
+      element: <LogoutPage />,
     },
+
     {
       element: <RequireAuth />,
       children: [
         {
           path: "/dashboard",
-          element: <DashboardAdmin />,
-        },
-        {
-          path: "/admin",
-          element: <DashboardAdmin />,
+          element: <h1>Dashboard User</h1>,
         },
         {
           path: "/nilai",
@@ -45,14 +42,29 @@ function App() {
         },
       ],
     },
+
+    {
+      path: "/admin",
+      element: <RequireAuth />,
+      children: [
+        {
+          path: "",
+          element: <DashboardAdmin />,
+        },
+        {
+          path: "dashboard",
+          element: <DashboardAdmin />,
+        },
+      ],
+    },
   ]);
+
   return (
-    <>
-      <HelmetProvider>
-        <RouterProvider router={myRouter} />
-      </HelmetProvider>
-    </>
+    <HelmetProvider>
+      <RouterProvider router={myRouter} />
+    </HelmetProvider>
   );
 }
+
 
 export default App;
