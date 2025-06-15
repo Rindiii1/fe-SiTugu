@@ -19,12 +19,21 @@ const AppLayout = ({ children, title = "App", page = "Home" }) => {
           360
         </title>
       </Helmet>
-      <Navbar page={page} role={role} isShow={isShowNavbar} setIsShow={setIsShowNavbar} />
+      <Navbar
+        page={page}
+        role={role}
+        isShow={isShowNavbar}
+        setIsShow={setIsShowNavbar}
+      />
       <main className="flex-1 bg-[#F2F2F2]">
         <div className="bg-[#fff]">
-          <AppHeader user={{ name: "Cihuy", role: "admin" }} onClickMenuBtn={() => setIsShowNavbar(prev => !prev)} />
+          <AppHeader
+            pageTitle={page}
+            user={{ name: "Cihuy", role: "admin" }}
+            onClickMenuBtn={() => setIsShowNavbar((prev) => !prev)}
+          />
         </div>
-        {children}
+        <div className="px-2 sm:px-4 md:px-5 py-3">{children}</div>
       </main>
     </div>
   );

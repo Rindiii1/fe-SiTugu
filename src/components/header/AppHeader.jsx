@@ -30,7 +30,7 @@ export const AppHeader = ({ pageTitle = "Performa 360", user = {}, onClickMenuBt
     <div className="flex items-center justify-between px-2 sm:px-6 py-3 bg-white shadow-sm border-b">
       {/* Breadcrumb / Page Title */}
       <div className="text-sm text-gray-500">
-        <div onClick={onClickMenuBtn} className="block sm:hidden duration-75 active:bg-gray-200 p-2 rounded-md">
+        <div onClick={onClickMenuBtn} className="cursor-pointer block sm:hidden duration-75 active:bg-gray-200 hover:bg-gray-100 p-2 rounded-md">
         <MenuOutlined color="inherit" />
         </div>
         <span className="hidden sm:block font-medium text-gray-700">{pageTitle}</span>
