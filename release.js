@@ -1,6 +1,16 @@
 #!/usr/bin/env node
 import { execSync } from "child_process";
 
+// npm run release "My commit message"
+// → git add ., git commit, nothing else.
+
+// npm run release "My commit message" push
+// → git add ., git commit, git push origin main.
+
+// npm run release "My commit message" push patch
+// → git add ., git commit, npm version patch, git push origin main.
+
+
 const branch = "main";
 const remote = "origin";
 
