@@ -1,67 +1,104 @@
 import { Link } from "react-router";
 import { Icons } from "../../assets/icons/Icons";
 import { NavLink } from "./NavLink";
+import {
+  AssignmentOutlined,
+  DashboardOutlined,
+  DescriptionOutlined,
+  LogoutOutlined,
+  PeopleOutlineOutlined,
+  Person2Outlined,
+  SummarizeOutlined,
+} from "@mui/icons-material";
 
-export const Navbar = ({ activeNav = "dashboard", role = "user" }) => {
+export const Navbar = ({ activeNav = "dashboard", role = "user", page }) => {
   return (
-    <div className="flex flex-col items-center justify-between w-60 text-text_primary bg-[#fff] rounded-[0_28px_28px_0] h-screen sticky top-0 left-0 shadow-md">
-      <div className="w-full">
-        <Link to={"/dashboard"} className="flex items-center py-6 px-4">
-          <img
-            className="w-full cursor-pointer"
-            src="/logos/bps_logo/logo bps kota semarang hitam.png"
-            alt="BPS Kota Semarang Logo"
-          />
-        </Link>
-        <nav className="w-full">
-          {role == "admin" ? (
-            <>
-              <NavLink
-                isActive={activeNav == "Dashboard" ? true : false}
-                hrefto="/dashboard"
-                text="Dashboard"
-              >
-                <Icons.HomeIcon />
-              </NavLink>
-              <NavLink
-                hrefto="/survei"
-                isActive={activeNav == "Survei" ? true : false}
-                text="Survei"
-              >
-                <Icons.ReportIcon />
-              </NavLink>
-              <NavLink
-                hrefto="/anggota"
-                isActive={activeNav == "Anggota" ? true : false}
-                text="Anggota"
-              >
-                <Icons.CustomersIcon />
-              </NavLink>
-              <NavLink
-                hrefto="/penilaian"
-                isActive={activeNav == "Penilaian" ? true : false}
-                text="Penilaian"
-              >
-                <Icons.BookIcon />
-              </NavLink>
-            </>
-          ) : (
-            <>
-              <NavLink
-                isActive={activeNav == "dashboard" ? true : false}
-                text="Dashboard"
-              >
-                <Icons.HomeIcon />
-              </NavLink>
-            </>
-          )}
-        </nav>
-      </div>
-      <div className="w-full">
-        <NavLink isDanger={true} isActive={true} hrefto="/logout" text="Logout">
-          <Icons.LogoutIcon />
+    <aside
+      className="
+    w-full
+    -translate-x-full
+    absolute
+    flex
+    flex-col
+    sm:translate-x-0
+    sm:w-48
+    sm:sticky
+    md:w-60
+    lg:w-64
+    duration-100
+    bg-[#0B131C]
+    h-screen
+    top-0
+    "
+    >
+      <Link to={"#"} className="px-8 py-6">
+        <img
+          src="/logos/bps_logo/logo bps kota semarang putih.png"
+          className="w-52"
+          alt="BPS Logo"
+        />
+      </Link>
+      <nav className="px-4 flex flex-col gap-1 h-full">
+        {role == "admin" ? (
+          <>
+            <NavLink
+              text={"Dashboard"}
+              isActive={page == "Dashboard"}
+              hrefTo={"/admin"}
+            >
+              <DashboardOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+            <NavLink
+              text={"Survei"}
+              isActive={page == "Survei"}
+              hrefTo={"/survei"}
+            >
+              <DescriptionOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+            <NavLink
+              text={"Anggota Survei"}
+              isActive={page == "Anggota Survei"}
+              hrefTo={"/anggota"}
+            >
+              <PeopleOutlineOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+            <NavLink
+              text={"Data Penilaian"}
+              isActive={page == "Data Penilaian"}
+              hrefTo={"/penilaian"}
+            >
+              <SummarizeOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+            <NavLink
+              text={"Hasil Penilaian"}
+              isActive={page == "Hasil Penilaian"}
+              hrefTo={"/hasil"}
+            >
+              <AssignmentOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+            <NavLink
+              text={"Profil Saya"}
+              isActive={page == "Profil Saya"}
+              hrefTo={"/profil"}
+            >
+              <Person2Outlined fontSize="small" color="currentColor" />
+            </NavLink>
+          </>
+        ) : role == "user" ? (
+          <>
+            <NavLink text={"Dashboard"} isActive={page == "Dashboard"}>
+              <DashboardOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+          </>
+        ) : (
+          ""
+        )}
+      </nav>
+      <div className="px-4 my-6">
+        <NavLink isDanger={true} text={"Keluar"} hrefTo={"/logout"}>
+          <LogoutOutlined fontSize="small" color="currentColor" />
         </NavLink>
       </div>
-    </div>
+    </aside>
   );
 };

@@ -1,0 +1,81 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+
+export const AppHeader = ({ pageTitle = "Performa 360", user = {} }) => {
+  const [dropDownUser, setDropDownUser] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const toggleDropdown = () => {
+    setDropDownUser((prev) => !prev);
+  };
+  
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropDownUser(false);
+      }
+    };
+
+    if (dropDownUser) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [dropDownUser]);
+
+  return (
+    <div className="flex items-center justify-between px-6 py-3 bg-white shadow-sm border-b">
+      {/* Breadcrumb / Page Title */}
+      <div className="text-sm text-gray-500">
+        <span className="font-medium text-gray-700">{pageTitle}</span>
+      </div>
+
+      {/* User Info */}
+      <div className="flex items-center space-x-4 relative" ref={dropdownRef}>
+        {/* Vertical Divider */}
+        <div className="h-8 w-px bg-gray-300"></div>
+
+        <div
+          className="flex items-center space-x-3 cursor-pointer"
+          onClick={toggleDropdown}
+        >
+          <div className="text-right">
+            <div className="text-sm font-medium text-gray-700">
+              {user.name || "Nama Pengguna"}
+            </div>
+            <div className="text-xs text-gray-400 capitalize">
+              {user.role || "user"}
+            </div>
+          </div>
+          <img
+            src="/img/user.png"
+            alt="User"
+            className="w-8 aspect-square rounded-full object-cover border"
+          />
+        </div>
+
+        {/* Dropdown */}
+        {dropDownUser && (
+          <div className="absolute right-0 top-14 w-44 bg-white rounded shadow-md border z-50">
+            <Link
+              to="/profil"
+              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              Profil Saya
+            </Link>
+            <Link
+              to="/logout"
+              className="block px-4 py-2 text-sm text-red-500 hover:bg-gray-100"
+            >
+              Logout
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AppHeader;

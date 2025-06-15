@@ -9,7 +9,18 @@ const RequireAuth = () => {
   const location = useLocation();
 
   const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-  const parsedToken = jwtDecode(token);
+
+  if (!token) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  let parsedToken;
+  try {
+    parsedToken = jwtDecode(token);
+  } catch (error) {
+    console.error("Invalid token:", error);
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
   if (!isLoggedIn) {
     return <Navigate to="/login" state={{ from: location }} replace />;
@@ -23,5 +34,4 @@ const RequireAuth = () => {
 
   return <Outlet />;
 };
-
 export default RequireAuth;
