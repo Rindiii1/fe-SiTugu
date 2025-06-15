@@ -13,7 +13,7 @@ export default {
         body: ["Poppins"],
       },
       colors: {
-        bg_base: "#F6F7FF",
+        bg_base: "#f2f2f2",
         text_primary: "#414872",
         primary: "#1643F3",
         cool: "#7E7877",
