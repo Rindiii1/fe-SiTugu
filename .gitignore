@@ -26,4 +26,4 @@ dist-ssr
 # Independence
 PROGRESS.txt
 release.js
-documentation
+/documentation/
