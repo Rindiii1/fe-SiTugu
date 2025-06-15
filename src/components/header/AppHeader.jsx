@@ -1,7 +1,8 @@
+import { MenuOutlined } from "@mui/icons-material";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-export const AppHeader = ({ pageTitle = "Performa 360", user = {} }) => {
+export const AppHeader = ({ pageTitle = "Performa 360", user = {}, onClickMenuBtn }) => {
   const [dropDownUser, setDropDownUser] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -26,10 +27,13 @@ export const AppHeader = ({ pageTitle = "Performa 360", user = {} }) => {
   }, [dropDownUser]);
 
   return (
-    <div className="flex items-center justify-between px-6 py-3 bg-white shadow-sm border-b">
+    <div className="flex items-center justify-between px-2 sm:px-6 py-3 bg-white shadow-sm border-b">
       {/* Breadcrumb / Page Title */}
       <div className="text-sm text-gray-500">
-        <span className="font-medium text-gray-700">{pageTitle}</span>
+        <div onClick={onClickMenuBtn} className="block sm:hidden duration-75 active:bg-gray-200 p-2 rounded-md">
+        <MenuOutlined color="inherit" />
+        </div>
+        <span className="hidden sm:block font-medium text-gray-700">{pageTitle}</span>
       </div>
 
       {/* User Info */}

@@ -10,26 +10,52 @@ import {
   Person2Outlined,
   SummarizeOutlined,
 } from "@mui/icons-material";
+import { useEffect, useRef } from "react";
 
-export const Navbar = ({ activeNav = "dashboard", role = "user", page }) => {
+export const Navbar = ({
+  role = "user",
+  page,
+  isShow = true,
+  setIsShow = () => {},
+}) => {
+  const asideRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        isShow &&
+        asideRef.current &&
+        !asideRef.current.contains(event.target)
+      ) {
+        setIsShow(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isShow, setIsShow]);
+
   return (
     <aside
-      className="
-    w-full
-    -translate-x-full
-    absolute
-    flex
-    flex-col
-    sm:translate-x-0
-    sm:w-48
-    sm:sticky
-    md:w-60
-    lg:w-64
-    duration-100
-    bg-[#0B131C]
-    h-screen
-    top-0
-    "
+      ref={asideRef}
+      className={`
+        w-3/5
+        ${isShow ? "translate-x-0" : "-translate-x-full"}
+        absolute
+        flex
+        flex-col
+        sm:translate-x-0
+        sm:w-48
+        sm:sticky
+        md:w-60
+        lg:w-64
+        duration-100
+        bg-[#0B131C]
+        h-screen
+        top-0
+      `}
     >
       <Link to={"#"} className="px-8 py-6">
         <img
@@ -39,60 +65,56 @@ export const Navbar = ({ activeNav = "dashboard", role = "user", page }) => {
         />
       </Link>
       <nav className="px-4 flex flex-col gap-1 h-full">
-        {role == "admin" ? (
+        {role === "admin" ? (
           <>
             <NavLink
               text={"Dashboard"}
-              isActive={page == "Dashboard"}
+              isActive={page === "Dashboard"}
               hrefTo={"/admin"}
             >
               <DashboardOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Survei"}
-              isActive={page == "Survei"}
+              isActive={page === "Survei"}
               hrefTo={"/survei"}
             >
               <DescriptionOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Anggota Survei"}
-              isActive={page == "Anggota Survei"}
+              isActive={page === "Anggota Survei"}
               hrefTo={"/anggota"}
             >
               <PeopleOutlineOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Data Penilaian"}
-              isActive={page == "Data Penilaian"}
+              isActive={page === "Data Penilaian"}
               hrefTo={"/penilaian"}
             >
               <SummarizeOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Hasil Penilaian"}
-              isActive={page == "Hasil Penilaian"}
+              isActive={page === "Hasil Penilaian"}
               hrefTo={"/hasil"}
             >
               <AssignmentOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Profil Saya"}
-              isActive={page == "Profil Saya"}
+              isActive={page === "Profil Saya"}
               hrefTo={"/profil"}
             >
               <Person2Outlined fontSize="small" color="currentColor" />
             </NavLink>
           </>
-        ) : role == "user" ? (
-          <>
-            <NavLink text={"Dashboard"} isActive={page == "Dashboard"}>
-              <DashboardOutlined fontSize="small" color="currentColor" />
-            </NavLink>
-          </>
-        ) : (
-          ""
-        )}
+        ) : role === "user" ? (
+          <NavLink text={"Dashboard"} isActive={page === "Dashboard"}>
+            <DashboardOutlined fontSize="small" color="currentColor" />
+          </NavLink>
+        ) : null}
       </nav>
       <div className="px-4 my-6">
         <NavLink isDanger={true} text={"Keluar"} hrefTo={"/logout"}>
