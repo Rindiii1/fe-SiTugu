@@ -9,6 +9,7 @@ import DashboardAdmin from "./pages/admin/DashboardAdmin";
 import HomePage from "./pages/HomePage";
 import "./styles/main.css";
 import { LogoutPage } from "./pages/LogoutPage";
+import { SurveiPage } from "./pages/admin/SurveiPage";
 
 function App() {
   const myRouter = createBrowserRouter([
@@ -52,8 +53,8 @@ function App() {
           element: <DashboardAdmin />,
         },
         {
-          path: "dashboard",
-          element: <DashboardAdmin />,
+          path: "survei",
+          element: <SurveiPage />,
         },
       ],
     },

@@ -72,7 +72,7 @@ const DashboardAdmin = () => {
               title="Manajemen Survei"
               desc="Buat, ubah dan manajemen survei"
               actText="Lihat survei"
-              hrefTo="/survei"
+              hrefTo="survei"
               color="#1643F3"
               icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
             />
@@ -80,7 +80,7 @@ const DashboardAdmin = () => {
               title="Manajemen Anggota Survei"
               desc="Kelola dan atur struktur tim survei"
               actText="Kelola"
-              hrefTo="/anggota"
+              hrefTo="anggota"
               color="#E1B905"
               icon={<PeopleOutline sx={{ color: "#E1B905" }} />}
             />
@@ -88,7 +88,7 @@ const DashboardAdmin = () => {
               title="Tambah Survei Baru"
               desc="Mulai survei baru melalui formulir pembuatan."
               actText="Tambah survei"
-              hrefTo="/anggota"
+              hrefTo="survei"
               color="#0080E8"
               icon={<NoteAddOutlined sx={{ color: "#0080E8" }} />}
             />

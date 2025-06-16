@@ -77,35 +77,35 @@ export const Navbar = ({
             <NavLink
               text={"Survei"}
               isActive={page === "Survei"}
-              hrefTo={"/survei"}
+              hrefTo={"survei"}
             >
               <DescriptionOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Anggota Survei"}
               isActive={page === "Anggota Survei"}
-              hrefTo={"/anggota"}
+              hrefTo={"anggota"}
             >
               <PeopleOutlineOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Data Penilaian"}
               isActive={page === "Data Penilaian"}
-              hrefTo={"/penilaian"}
+              hrefTo={"penilaian"}
             >
               <SummarizeOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Hasil Penilaian"}
               isActive={page === "Hasil Penilaian"}
-              hrefTo={"/hasil"}
+              hrefTo={"hasil"}
             >
               <AssignmentOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Profil Saya"}
               isActive={page === "Profil Saya"}
-              hrefTo={"/profil"}
+              hrefTo={"profil"}
             >
               <Person2Outlined fontSize="small" color="currentColor" />
             </NavLink>

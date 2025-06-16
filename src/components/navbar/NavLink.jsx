@@ -25,7 +25,7 @@ export const NavLink = ({
         flex-row
         gap-3
         text-white
-        text-sm`}
+        text-base`}
     >
       {children}
       <p>{text}</p>
