@@ -28,3 +28,19 @@ export const StatBox = ({
     </div>
   );
 };
+
+
+export const StatBoxLoading = () => {
+  return (
+    <div className="shadow-sm bg-white flex flex-row py-4 px-5 rounded-lg w-full border-l-4 border-gray-200 hover:shadow-lg duration-100">
+      <div className="flex-1 flex flex-col justify-center gap-2">
+        <div className="h-4 w-3/4 shimmer rounded-md" />
+        <div className="h-8 w-1/2 shimmer rounded-md" />
+        <div className="h-3 w-1/3 shimmer rounded-md" />
+      </div>
+      <div className="flex items-center">
+        <div className="w-10 h-10 shimmer rounded-full" />
+      </div>
+    </div>
+  );
+};
