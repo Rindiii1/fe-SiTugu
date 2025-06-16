@@ -9,7 +9,7 @@ export const StatBox = ({
 }) => {
   return (
     <div
-      className="shadow-sm bg-white flex flex-row py-4 px-5 rounded-lg w-full border-l-4 hover:shadow-lg duration-500"
+      className="shadow-sm bg-white flex flex-row py-4 px-5 rounded-lg w-full border-l-4 hover:shadow-lg duration-100"
       style={{ borderLeftColor: color }}
     >
       <div className="flex-1 flex flex-col justify-center">

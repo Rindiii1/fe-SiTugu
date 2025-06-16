@@ -3,3 +3,8 @@
   text-shadow: -2px -2px 0 #6b520a, 2px -2px 0 #6b520a, -2px 2px 0 #6b520a,
     2px 2px 0 #6b520a;
 }
+
+.arrow-front::after{
+  content: " →";
+  font-weight: bold;
+}

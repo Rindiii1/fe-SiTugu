@@ -1,10 +1,14 @@
 import {
   DescriptionOutlined,
+  NoteAddOutlined,
   PeopleOutline,
   SummarizeOutlined,
 } from "@mui/icons-material";
 import AppLayout from "../../layouts/admin/AdminLayout";
 import { StatBox } from "../../components/box/StatBox";
+import { Link } from "react-router";
+import { QuickAccessBox } from "../../components/box/QuickAccessBox";
+import { LastActivityBox } from "../../components/box/LastActivityBox";
 
 const SectionDashboard = ({ title, children }) => {
   return (
@@ -18,48 +22,78 @@ const SectionDashboard = ({ title, children }) => {
 const DashboardAdmin = () => {
   return (
     <AppLayout page="Dashboard">
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-10">
         <SectionDashboard title={"Ringkasan Statistik"}>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-2 md:gap-3 lg:gap-5">
             <StatBox
               title="Total Survei"
               value={5}
               subtitle="Semua waktu"
-              icon={<DescriptionOutlined />}
+              icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
               color="#1643F3"
             />
             <StatBox
               title="Total Penilaian"
               value={12}
               subtitle="Bulan ini"
-              icon={<SummarizeOutlined />}
+              icon={<SummarizeOutlined sx={{ color: "#15A961" }} />}
               color="#15A961"
             />
             <StatBox
               title="Total Anggota"
               value={176}
               subtitle="Semua role"
-              icon={<PeopleOutline />}
+              icon={<PeopleOutline sx={{ color: "#E1B905" }} />}
               color="#E1B905"
             />
           </div>
         </SectionDashboard>
 
         <SectionDashboard title={"Akses Cepat"}>
-          <div className="flex flex-col gap-4 bg-white py-4 px-5 rounded-lg">
-            <div
-          className="w-fit h-fit rounded-full p-2.5"
-          style={{ backgroundColor: `#1643F326` }} // 26 = 15% opacity in hex
-        >
-            <DescriptionOutlined />
-        </div>
-        <div>
-            <h2 className="text-base font-semibold">Manajemen Survei</h2>
-            <p className="opacity-80 text-sm">Buat, ubah dan manajemen survei</p>
-        </div>
-        <div className="text-primary text-sm">
-            Lihat survei
-        </div>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-2 md:gap-3 lg:gap-5">
+            <QuickAccessBox
+              title="Manajemen Survei"
+              desc="Buat, ubah dan manajemen survei"
+              actText="Lihat survei"
+              hrefTo="/survei"
+              color="#1643F3"
+              icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
+            />
+            <QuickAccessBox
+              title="Manajemen Anggota Survei"
+              desc="Kelola dan atur struktur tim survei"
+              actText="Kelola"
+              hrefTo="/anggota"
+              color="#E1B905"
+              icon={<PeopleOutline sx={{ color: "#E1B905" }} />}
+            />
+            <QuickAccessBox
+              title="Tambah Survei Baru"
+              desc="Mulai survei baru melalui formulir pembuatan."
+              actText="Tambah survei"
+              hrefTo="/anggota"
+              color="#0080E8"
+              icon={<NoteAddOutlined sx={{ color: "#0080E8" }} />}
+            />
+          </div>
+        </SectionDashboard>
+
+        <SectionDashboard title={"Aktivitas Terbaru"}>
+          <div className="w-full bg-[#fff] rounded-md flex flex-col">
+            <LastActivityBox 
+            title={"Berhasil membuat survei baru"}
+            desc={"Survei - Sakernas 2025"}
+            icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
+            date={"Senin, 16 Juni 2025"}
+            color={"#1643F3"}
+            />
+            <LastActivityBox 
+            title={"Berhasil membuat survei baru"}
+            desc={"Survei - Sakernas 2025"}
+            icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
+            date={"Senin, 16 Juni 2025"}
+            color={"#1643F3"}
+            />
           </div>
         </SectionDashboard>
       </div>
