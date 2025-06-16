@@ -1,10 +1,13 @@
 import React, { useState, useMemo } from "react";
 import "./Table.css";
+import { ArrowBackIosOutlined, ArrowForwardIosOutlined } from "@mui/icons-material";
+import { DropDown } from "../dropdown/DropDown";
 
-const Table = ({ columns, data, rowsPerPage = 5, filterKey }) => {
+const Table = ({ columns, data, rowsPerPage = 5, showFilter = true }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [filterText, setFilterText] = useState("");
   const [rowsPerPageState, setRowsPerPageState] = useState(rowsPerPage);
+  const [filterKey, setFilterKey] = useState("");
 
   const filteredData = useMemo(() => {
     if (!filterKey || !filterText) return data;
@@ -18,9 +21,9 @@ const Table = ({ columns, data, rowsPerPage = 5, filterKey }) => {
   }, [data, filterKey, filterText]);
 
   const totalPages = Math.ceil(filteredData.length / rowsPerPageState);
-const startIndex = (currentPage - 1) * rowsPerPageState;
-const endIndex = Math.min(startIndex + rowsPerPageState, filteredData.length);
-const currentData = filteredData.slice(startIndex, endIndex);
+  const startIndex = (currentPage - 1) * rowsPerPageState;
+  const endIndex = Math.min(startIndex + rowsPerPageState, filteredData.length);
+  const currentData = filteredData.slice(startIndex, endIndex);
 
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages) {
@@ -44,7 +47,7 @@ const currentData = filteredData.slice(startIndex, endIndex);
     pageNumbers.push(createPageButton(1));
 
     if (currentPage > 4) {
-      pageNumbers.push(<span key="start-ellipsis">...</span>);
+      pageNumbers.push(<span className="page-btn" key="start-ellipsis">...</span>);
     }
 
     const start = Math.max(2, currentPage - 1);
@@ -55,7 +58,7 @@ const currentData = filteredData.slice(startIndex, endIndex);
     }
 
     if (currentPage < totalPages - 3) {
-      pageNumbers.push(<span key="end-ellipsis">...</span>);
+      pageNumbers.push(<span className="page-btn" key="end-ellipsis">...</span>);
     }
 
     if (totalPages > 1) {
@@ -83,24 +86,26 @@ const currentData = filteredData.slice(startIndex, endIndex);
           <span>&nbsp;data per halaman</span>
         </div>
 
-        <div className="pagination-info">
+        <div className="pagination-info hidden lg:block">
           Menampilkan {startIndex + 1} - {endIndex} dari {filteredData.length}{" "}
           data
         </div>
 
-        <div className="pagination-controls">
+        <div className="flex">
           <button
+            className="page-btn"
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
           >
-            &lt;
+            <ArrowBackIosOutlined fontSize="small" />
           </button>
           {pageNumbers}
           <button
+            className="page-btn"
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
           >
-            &gt;
+            <ArrowForwardIosOutlined fontSize="small" />
           </button>
         </div>
       </div>
@@ -109,45 +114,62 @@ const currentData = filteredData.slice(startIndex, endIndex);
 
   return (
     <div className="table-wrapper">
-      {filterKey && (
-        <input
-          type="text"
-          placeholder={`Filter berdasarkan ${filterKey}`}
-          value={filterText}
-          onChange={(e) => {
-            setFilterText(e.target.value);
-            setCurrentPage(1);
-          }}
-          className="filter-input"
-        />
+      {showFilter && (
+
+        <div className="flex flex-row justify-end gap-2">
+          {filterKey && (
+            <input
+              type="text"
+              placeholder={`Filter berdasarkan ${filterKey}`}
+              value={filterText}
+              onChange={(e) => {
+                setFilterText(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="filter-input"
+            />
+          )}
+          <DropDown
+            label="Filter"
+            items={columns.map((col) => col.accessor)}
+            onSelect={(val) => {
+              setFilterKey(val === "Semua" ? "" : val);
+              setFilterText("");
+              setCurrentPage(1);
+            }}
+          />
+        </div>
       )}
-      <table className="modern-table">
-        <thead>
-          <tr>
-            {columns.map((col, index) => (
-              <th
-                key={index}
-                style={{
-                  backgroundColor: "#F6F8FA",
-                  color: "#7F8188",
-                  fontWeight: "bold",
-                }}
-              >
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {currentData.map((row, rowIndex) => (
-            <tr key={rowIndex}>
-              {columns.map((col, colIndex) => (
-                <td key={colIndex}>{row[col.accessor]}</td>
+      <div className="table-scroll">
+        <table className="modern-table">
+          <thead>
+            <tr>
+              {columns.map((col, index) => (
+                <th
+                  key={index}
+                  style={{
+                    backgroundColor: "#F6F8FA",
+                    color: "#7F8188",
+                    fontWeight: "bold",
+                    borderRadius: "6px"
+                  }}
+                >
+                  {col.header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {currentData.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {columns.map((col, colIndex) => (
+                  <td key={colIndex}>{row[col.accessor]}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {renderPagination()}
     </div>
   );

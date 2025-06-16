@@ -1,11 +1,12 @@
 import { FilterListOutlined } from "@mui/icons-material";
 import { Button } from "../../components/buttons/Button";
 import AppLayout from "../../layouts/admin/AdminLayout";
-import { DropDown } from "../../components/dropdown/DropDown";
 import Table from "../../components/table/Table";
 
 export const SurveiPage = () => {
-const columnsTable = [
+  const columnsTable = [
+    { header: 'Nama', accessor: 'nama' },
+    { header: 'Nama', accessor: 'nama' },
     { header: 'Nama', accessor: 'nama' },
     { header: 'Aksi', accessor: 'aksi' },
   ];
@@ -17,18 +18,13 @@ const columnsTable = [
 
   return (
     <AppLayout page="Survei">
-      <div className="flex flex-row">
-        <Button text="Tambah Survei" />
-        <div className="flex flex-row gap-4 justify-end flex-1">
-          <DropDown
-            label="Filter"
-            items={["Semua", "Aktif", "Nonaktif"]}
-            onSelect={(val) => console.log("Terpilih:", val)}
-          />
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-row">
+          <Button text="Tambah Survei" />
         </div>
-      </div>
-      <div>
-         <Table columns={columnsTable} data={dataTable} rowsPerPage={5} filterKey="nama" />
+        <div>
+          <Table columns={columnsTable} data={dataTable} rowsPerPage={5} />
+        </div>
       </div>
     </AppLayout>
   );

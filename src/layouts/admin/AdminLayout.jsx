@@ -25,7 +25,7 @@ const AppLayout = ({ children, title = "App", page = "Home" }) => {
         isShow={isShowNavbar}
         setIsShow={setIsShowNavbar}
       />
-      <main className="flex-1 bg-[#F2F2F2]">
+      <main className="flex-1 bg-[#F2F2F2] overflow-x-auto">
         <div className="bg-[#fff]">
           <AppHeader
             pageTitle={page}
