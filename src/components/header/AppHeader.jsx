@@ -62,7 +62,7 @@ export const AppHeader = ({ pageTitle = "Performa 360", user = {}, onClickMenuBt
 
         {/* Dropdown */}
         {dropDownUser && (
-          <div className="absolute right-0 top-14 w-44 bg-white rounded shadow-md border z-50">
+          <div className="absolute right-0 top-14 w-44 bg-white rounded shadow-md border z-[901]">
             <Link
               to="/profil"
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"

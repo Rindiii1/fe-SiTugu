@@ -3,7 +3,7 @@ import "./Table.css";
 import { ArrowBackIosOutlined, ArrowForwardIosOutlined } from "@mui/icons-material";
 import { DropDown } from "../dropdown/DropDown";
 
-const Table = ({ columns, data, rowsPerPage = 5, showFilter = true }) => {
+const Table = ({ columns, data, rowsPerPage = 5, showFilter = true, optionsField }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [filterText, setFilterText] = useState("");
   const [rowsPerPageState, setRowsPerPageState] = useState(rowsPerPage);
@@ -114,35 +114,39 @@ const Table = ({ columns, data, rowsPerPage = 5, showFilter = true }) => {
 
   return (
     <div className="table-wrapper">
-      {showFilter && (
-
-        <div className="flex flex-row justify-end gap-2">
-          {filterKey && (
-            <input
-              type="text"
-              placeholder={`Filter berdasarkan ${filterKey}`}
-              value={filterText}
-              onChange={(e) => {
-                setFilterText(e.target.value);
+      <div className="flex flex-col md:flex-row gap-5 md:items-center">
+        <div className="flex-1 flex justify-end md:justify-start">
+          {optionsField}
+        </div>
+        {showFilter && (
+          <div className="flex flex-row justify-end gap-2 items-center">
+            {filterKey && (
+              <input
+                type="text"
+                placeholder={`Filter berdasarkan ${filterKey.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}`}
+                value={filterText}
+                onChange={(e) => {
+                  setFilterText(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="filter-input"
+              />
+            )}
+            <DropDown
+              label="Filter"
+              items={columns.slice(0, -1).map((col) => col.accessor)}
+              onSelect={(val) => {
+                setFilterKey(val === "Semua" ? "" : val);
+                setFilterText("");
                 setCurrentPage(1);
               }}
-              className="filter-input"
             />
-          )}
-          <DropDown
-            label="Filter"
-            items={columns.map((col) => col.accessor)}
-            onSelect={(val) => {
-              setFilterKey(val === "Semua" ? "" : val);
-              setFilterText("");
-              setCurrentPage(1);
-            }}
-          />
-        </div>
-      )}
+          </div>
+        )}
+      </div>
       <div className="table-scroll">
         <table className="modern-table">
-          <thead>
+          <thead className="sticky top-0 z-[889]">
             <tr>
               {columns.map((col, index) => (
                 <th
@@ -151,7 +155,8 @@ const Table = ({ columns, data, rowsPerPage = 5, showFilter = true }) => {
                     backgroundColor: "#F6F8FA",
                     color: "#7F8188",
                     fontWeight: "bold",
-                    borderRadius: "6px"
+                    borderRadius: "6px",
+                    zIndex: "889"
                   }}
                 >
                   {col.header}

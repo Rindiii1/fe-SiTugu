@@ -43,7 +43,7 @@ export const Navbar = ({
       className={`
         w-3/5
         ${isShow ? "translate-x-0" : "-translate-x-full"}
-        absolute
+        fixed
         flex
         flex-col
         sm:translate-x-0
@@ -55,6 +55,7 @@ export const Navbar = ({
         bg-[#0B131C]
         h-screen
         top-0
+        z-[999]
       `}
     >
       <Link to={"#"} className="px-8 py-6">
@@ -77,35 +78,35 @@ export const Navbar = ({
             <NavLink
               text={"Survei"}
               isActive={page === "Survei"}
-              hrefTo={"survei"}
+              hrefTo={"/admin/survei"}
             >
               <DescriptionOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Anggota Survei"}
               isActive={page === "Anggota Survei"}
-              hrefTo={"anggota"}
+              hrefTo={"/admin/anggota"}
             >
               <PeopleOutlineOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Data Penilaian"}
               isActive={page === "Data Penilaian"}
-              hrefTo={"penilaian"}
+              hrefTo={"/admin/penilaian"}
             >
               <SummarizeOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Hasil Penilaian"}
               isActive={page === "Hasil Penilaian"}
-              hrefTo={"hasil"}
+              hrefTo={"/admin/hasil"}
             >
               <AssignmentOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Profil Saya"}
               isActive={page === "Profil Saya"}
-              hrefTo={"profil"}
+              hrefTo={"/admin/profil"}
             >
               <Person2Outlined fontSize="small" color="currentColor" />
             </NavLink>

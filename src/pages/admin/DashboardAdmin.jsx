@@ -10,6 +10,7 @@ import { Link } from "react-router";
 import { QuickAccessBox } from "../../components/box/QuickAccessBox";
 import { LastActivityBox } from "../../components/box/LastActivityBox";
 import { useEffect, useState } from "react";
+import { GetAllActivity } from "../../utils/Activity";
 
 const SectionDashboard = ({ title, children }) => {
   return (
@@ -95,24 +96,38 @@ const DashboardAdmin = () => {
           </div>
         </SectionDashboard>
 
-        <SectionDashboard title={"Aktivitas Terbaru"}>
-          <div className="w-full bg-[#fff] rounded-md flex flex-col">
-            <LastActivityBox 
-            title={"Berhasil membuat survei baru"}
-            desc={"Survei - Sakernas 2025"}
-            icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
-            date={"Senin, 16 Juni 2025"}
-            color={"#1643F3"}
-            />
-            <LastActivityBox 
-            title={"Berhasil membuat survei baru"}
-            desc={"Survei - Sakernas 2025"}
-            icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
-            date={"Senin, 16 Juni 2025"}
-            color={"#1643F3"}
-            />
+        <SectionDashboard title="Aktivitas Terbaru">
+          <div className="w-full bg-white rounded-md flex flex-col">
+            {GetAllActivity().length === 0 ? (
+              <div className="text-center text-gray-500 text-sm py-6">
+                Belum ada aktivitas terbaru.
+              </div>
+            ) : (
+              GetAllActivity().map((item, idx) => (
+                <LastActivityBox
+                  key={idx}
+                  title={item.title}
+                  desc={item.desc}
+                  date={item.date}
+                  type={item.type}
+                  color={
+                    item.type === 'profil'
+                      ? '#3b82f6'
+                      : item.type === 'survei'
+                        ? '#10b981'
+                        : item.type === 'anggota'
+                          ? '#f59e0b'
+                          : item.type === 'data'
+                            ? '#6366f1'
+                            : '#6b7280'
+                  }
+                />
+              ))
+            )}
           </div>
         </SectionDashboard>
+
+
       </div>
     </AppLayout>
   );
