@@ -7,7 +7,6 @@ import { jwtDecode } from "jwt-decode";
 const RequireAuth = () => {
   const { isLoggedIn } = useContext(AuthContext);
   const location = useLocation();
-
   const token = localStorage.getItem(CONFIG.TOKEN_KEY);
 
   if (!token) {
@@ -22,16 +21,32 @@ const RequireAuth = () => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  const role = parsedToken.role;
+
   if (!isLoggedIn) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  const isAdminRoute = location.pathname.startsWith("/admin");
+  // 🔐 Cek role yang valid
+  const validRoles = ["admin", "user"];
+  if (!validRoles.includes(role)) {
+    return <Navigate to="/logout" replace />;
+  }
 
-  if (isAdminRoute && parsedToken.role !== "admin") {
+  const path = location.pathname;
+
+  // 🔒 Admin-only route
+  if (path.startsWith("/admin") && role !== "admin") {
     return <Navigate to="/dashboard" replace />;
+  }
+
+  // 🔒 User-only route
+  if ((path.startsWith("/dashboard") || path.startsWith("/nilai")) && role !== "user") {
+    return <Navigate to="/admin" replace />;
   }
 
   return <Outlet />;
 };
+
+
 export default RequireAuth;

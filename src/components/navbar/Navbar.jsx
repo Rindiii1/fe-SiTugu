@@ -55,7 +55,7 @@ export const Navbar = ({
         bg-[#0B131C]
         h-screen
         top-0
-        z-[999]
+        z-[997]
       `}
     >
       <Link to={"#"} className="px-8 py-6">

@@ -3,12 +3,14 @@ import { Navbar } from "../../components/navbar/Navbar";
 import { CONFIG } from "../../config/main.config";
 import { jwtDecode } from "jwt-decode";
 import AppHeader from "../../components/header/AppHeader";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { AuthContext } from "../../context/AuthContext";
 
 const AppLayout = ({ children, title = "App", page = "Home" }) => {
   const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-  const dataUser = jwtDecode(token);
-  const role = dataUser.role;
+  const { user } = useContext(AuthContext); 
+  const tokenParsed = jwtDecode(token);
+  const role = tokenParsed.role;
   const [isShowNavbar, setIsShowNavbar] = useState(false);
 
   return (
@@ -29,7 +31,7 @@ const AppLayout = ({ children, title = "App", page = "Home" }) => {
         <div className="bg-[#fff]">
           <AppHeader
             pageTitle={page}
-            user={{ name: "Cihuy", role: "admin" }}
+            user={{ name: user?.name || "Pengguna", role: role || user?.role || "user" }}
             onClickMenuBtn={() => setIsShowNavbar((prev) => !prev)}
           />
         </div>

@@ -8,8 +8,10 @@ export const Button = ({
   onClick,
   type = "primary",
   icon = null,
+  variant,
 }) => {
   const baseClass = `
+  ${variant}
   px-3.5
   py-1.5
   rounded-md

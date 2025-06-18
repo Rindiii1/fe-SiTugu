@@ -8,8 +8,25 @@ import { MoreButton } from "../../components/buttons/MoreButton";
 import { Link } from "react-router";
 import Swal from "sweetalert2";
 import { AddActivity } from "../../utils/Activity";
+import { useEffect, useState } from "react";
+import { FormModal } from "../../components/form/FormModal";
+import { MainInput } from "../../components/input/Input";
+import { Controller, useForm } from "react-hook-form";
 
 export const SurveiPage = () => {
+
+  const formAdd = useForm({
+    mode: "onSubmit",
+  });
+
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [dataEdit, setDataEdit] = useState([]);
+
+  const formEdit = useForm({
+    mode: "onSubmit",
+    defaultValues: dataEdit
+  });
+
   const columnsTable = [
     { header: 'ID', accessor: 'id' },
     { header: 'Nama Survei', accessor: 'namaSurvei' },
@@ -18,12 +35,9 @@ export const SurveiPage = () => {
     { header: 'Aksi', accessor: 'aksi' },
   ];
 
-  const handleDetailBtn = (item) => {
-    console.log(item)
-  }
-
-  const handleEditBtn = (id) => {
-    alert("Edits: " + id)
+  const handleEditBtn = (item) => {
+    setShowEditForm(true);
+    setDataEdit(item)
   }
 
   const handleDeleteBtn = async (item) => {
@@ -62,6 +76,14 @@ export const SurveiPage = () => {
     }
   };
 
+  const handleSubmitEdit = () => {
+    alert("Handle Submit Edit");
+    formEdit.reset();
+  }
+
+  useEffect(() => {
+    formEdit.reset(dataEdit);
+  }, [dataEdit]);
 
   const dataTable = SurveiDummy.map((item) => {
     const statusMapping = {
@@ -78,16 +100,9 @@ export const SurveiPage = () => {
         <MoreButton
           items={[
             <button
-              key="lihat"
-              className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
-              onClick={() => handleDetailBtn(item)}
-            >
-              Lihat Detail
-            </button>,
-            <button
               key="edit"
               className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
-              onClick={() => handleEditBtn(item.id)}
+              onClick={() => handleEditBtn(item)}
             >
               Edit
             </button>,
@@ -116,6 +131,24 @@ export const SurveiPage = () => {
           }
         />
       </div>
+      {showEditForm && (
+        <FormModal onClose={() => setShowEditForm(false)} onSubmit={formEdit.handleSubmit(handleSubmitEdit)}>
+          <Controller
+            name="namaSurvei"
+            control={formEdit.control}
+            rules={{ required: "Nama survei wajib diisi" }}
+            render={({ field, fieldState: { error } }) => (
+              <MainInput
+                {...field}
+                errorMsg={error?.message}
+                text="Nama Survei"
+                placeholder="Masukkan nama survei"
+              />
+            )}
+          />
+          <Button />
+        </FormModal>
+      )}
     </AppLayout>
   );
 };

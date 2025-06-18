@@ -1,78 +1,167 @@
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { MainInput, PasswordInput } from "../../components/input/Input";
 import AuthLayout from "../../layouts/AuthLayout";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { getToken, isTokenExpired, saveToken } from "../../utils/TokenJWT";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { CONFIG } from "../../config/main.config";
+import { LoginUser } from "../../api/auth/AuthUser";
+import { Button } from "../../components/buttons/Button";
+import CheckBox from "../../components/checkbox/CheckBox";
+import Swal from "sweetalert2";
+import { toast } from "react-toastify";
 
 const LoginPage = () => {
-  const { register, handleSubmit } = useForm();
-  
-  const { setIsLoggedIn, setUser } = useContext(AuthContext);
+  const {
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm();
 
+  const { setIsLoggedIn, setUser } = useContext(AuthContext);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   const onFormSubmit = async (dataForm) => {
-    try {
-      const response = await fetch("https://performa360-backend.vercel.app/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: dataForm.email, password: dataForm.password }),
+    setIsLoading(true);
+
+    const slowNetworkToastTimeout = setTimeout(() => {
+      toast.warning('Koneksi lambat atau server tidak merespon. Mohon tunggu atau coba lagi nanti.', {
+        autoClose: 5000,
+        position: 'top-right',
       });
+      console.error("Slow Network");
+    }, 30000);
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Login gagal");
-      }
-
-      const dataLogin = await response.json(); // user: nama, email, role
+    try {
+      const dataLogin = await LoginUser({
+        email: dataForm.email,
+        password: dataForm.password,
+      });
 
       setUser({
         name: dataLogin.user.nama,
         email: dataLogin.user.email,
-      })
+        role: dataLogin.user.role,
+      });
+
       localStorage.setItem(CONFIG.DATA_USER, JSON.stringify({
         name: dataLogin.user.nama,
         email: dataLogin.user.email,
+        role: dataLogin.user.role,
       }));
 
       setIsLoggedIn(true);
-      localStorage.setItem(CONFIG.TOKEN_KEY, dataLogin.token);
-      navigate("/");
+      localStorage.setItem(CONFIG.TOKEN_KEY, dataLogin.accessToken);
+
+      await Swal.fire({
+        icon: 'success',
+        title: 'Berhasil Masuk',
+        text: `Selamat datang, ${dataLogin.user.nama}!`,
+        timer: 2000,
+        showConfirmButton: false,
+      });
+
+      if (dataLogin.user.role === 'admin') {
+        navigate('/admin');
+      } else if (dataLogin.user.role === 'user') {
+        navigate('/dashboard');
+      } else {
+        navigate('/');
+      }
 
       return dataLogin;
     } catch (error) {
       console.error("Terjadi kesalahan saat login:", error.message);
+
+      Swal.fire({
+        icon: 'error',
+        title: 'Login Gagal',
+        text: error.message || 'Terjadi kesalahan tidak diketahui.',
+      });
+
       throw error;
+    } finally {
+      clearTimeout(slowNetworkToastTimeout);
+      setIsLoading(false);
     }
   };
 
+
   return (
-    <AuthLayout>
-      <div className="flex flex-col shadow-sm w-[95%] sm:max-w-[80%] md:max-w-[60%] lg:max-w-[50%] items-center bg-[#fff] px-10 py-10 my-[3rem] rounded-[16px]">
-        <div className="w-full">
-          <h2 className="text-xl">Welcome to</h2>
-          <h1 className="text-3xl font-[800] text-primary">Performa 360</h1>
-        </div>
+    <AuthLayout title="Masuk">
+      <div className="flex flex-col md:flex-row w-full h-full md:h-screen gap-6">
+        <aside className="flex-1 p-6 md:px-12 py-10 lg:py-8 md:py-12 justify-center flex hide-scrollbar overflow-y-auto flex-col gap-6">
+          <img className="w-64" src="/logos/bps_logo/logo bps kota semarang hitam.png" alt="BPS Kota Semarang Logo" />
+          <div className="flex flex-col gap-1">
+            <h1 className="text-4xl font-black">Selamat Datang Kembali</h1>
+            <h4>Masuk aplikasi <b>Performa 360</b> dengan akun anda yang sudah terdaftar pada BPS.</h4>
+          </div>
+          <form
+            className="w-full md:w-10/12 flex flex-col gap-4"
+            onSubmit={handleSubmit(onFormSubmit)}
+          >
+            <Controller
+              name="email"
+              control={control}
+              rules={{
+                required: 'Email wajib diisi',
+                pattern: {
+                  value: /^[^@]+@.+$/,
+                  message: 'Format email tidak valid',
+                },
+              }}
+              render={({ field }) => (
+                <MainInput
+                  {...field}
+                  text="Masukkan Email"
+                  placeholder="email@example.com"
+                  errorMsg={errors.email?.message || ''}
+                />
+              )}
+            />
 
-        <form
-          className="w-full flex flex-col gap-4"
-          onSubmit={handleSubmit(onFormSubmit)}
-        >
-          <MainInput
-            name="email"
-            text="Masukkan Email"
-            placeholder="email@example.com"
-            hook_form={register('email')}
-
-          />
-          <PasswordInput hook_form={register('password')} name="password" text="Masukkan Kata Sandi" />
-          <button type="submit">Login</button>
-        </form>
+            <Controller
+              name="password"
+              control={control}
+              rules={{
+                required: 'Kata sandi wajib diisi',
+              }}
+              render={({ field }) => (
+                <PasswordInput
+                  {...field}
+                  text="Masukkan Kata Sandi"
+                  placeholder="********"
+                  errorMsg={errors.password?.message || ''}
+                />
+              )}
+            />
+            <div className="flex flex-row">
+              <div className="flex-1 flex flex-row gap-2">
+                <CheckBox />
+                <p>Ingat saya</p>
+              </div>
+              <Link className="
+              text-blue-600
+              hover:text-blue-800
+                hover:underline
+              active:text-blue-800
+                focus:outline
+                focus:outline-2
+              focus:outline-blue-500
+              ">
+                Lupa kata sandi?
+              </Link>
+            </div>
+            <div className="flex">
+              <Button isLoading={isLoading} variant={"px-5 py-2"} name={"submit"} type="submit" text="Masuk" />
+            </div>
+          </form>
+        </aside>
+        <aside className="p-6 hidden md:block md:h-screen md:w-4/12 lg:w-1/2">
+          <img className="object-cover object-center w-full h-full rounded-lg" src="/img/bps/aulabps.jpeg" alt="Aula BPS Kota Semarang" />
+        </aside>
       </div>
     </AuthLayout>
   );
