@@ -4,8 +4,9 @@
 
 .table-scroll {
   width: 100%;
-  overflow-x: auto;
   border-bottom: 2px solid #ccc;
+  scrollbar-width: thin;               /* Firefox */
+  scrollbar-color: #cbd5e0 transparent;
 }
 
 .modern-table {
@@ -24,39 +25,20 @@
 .modern-table td {
   padding: 12px 15px;
   text-align: left;
-  white-space: nowrap;
+  vertical-align: top;
+}
+
+.modern-table tbody tr:nth-child(even) {
+  background-color: #F6F8FA;
+}
+
+.modern-table tbody tr:nth-child(odd) {
+  background-color: #F2F2F2;
 }
 
 .modern-table tbody tr:hover {
   background-color: #F6F8FA;
   transition-duration: 150ms;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 0;
-  margin-top: 10px;
-  position: relative;
-}
-
-.pagination-controls {
-  display: flex;
-  gap: 6px;
-}
-
-.page-btn,
-.pagination-controls button {
-  padding: 6px 10px;
-  border: 1px solid #ccc;
-  background-color: white;
-  cursor: pointer;
-}
-
-.page-btn.active,
-.pagination-controls button:hover {
-  background-color: #e2e6ea;
 }
 
 .filter-input {
@@ -79,8 +61,11 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
+  padding: 10px 0;
   margin-top: 10px;
   gap: 16px;
+  position: sticky;
+  left: 0;
 }
 
 .pagination-left {
@@ -109,11 +94,6 @@
 }
 
 
-
-.table-scroll {
-  scrollbar-width: thin;               /* Firefox */
-  scrollbar-color: #cbd5e0 transparent;
-}
 
 .table-scroll::-webkit-scrollbar {
   height: 6px;                         /* Horizontal scrollbar */

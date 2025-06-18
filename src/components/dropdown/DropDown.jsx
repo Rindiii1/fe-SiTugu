@@ -4,7 +4,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 export const DropDown = ({
   label = "Filter",
   items = [],
-  onSelect = () => {},
+  onSelect = () => { },
 }) => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -41,7 +41,12 @@ export const DropDown = ({
                 }}
                 className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition"
               >
-                {item.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                {item
+                  .replace(/_/g, ' ')
+                  .replace(/([A-Z])/g, ' $1')
+                  .replace(/\s+/g, ' ')
+                  .trim()
+                  .replace(/^./, str => str.toUpperCase())}
               </button>
             ))}
           </div>

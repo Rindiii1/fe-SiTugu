@@ -123,7 +123,9 @@ const Table = ({ columns, data, rowsPerPage = 5, showFilter = true, optionsField
             {filterKey && (
               <input
                 type="text"
-                placeholder={`Filter berdasarkan ${filterKey.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}`}
+                placeholder={`Filter berdasarkan ${filterKey
+                  .replace(/_/g, ' ')
+                  .replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase())}`}
                 value={filterText}
                 onChange={(e) => {
                   setFilterText(e.target.value);
@@ -144,38 +146,48 @@ const Table = ({ columns, data, rowsPerPage = 5, showFilter = true, optionsField
           </div>
         )}
       </div>
-      <div className="table-scroll">
-        <table className="modern-table">
-          <thead className="sticky top-0 z-[889]">
-            <tr>
-              {columns.map((col, index) => (
-                <th
-                  key={index}
-                  style={{
-                    backgroundColor: "#F6F8FA",
-                    color: "#7F8188",
-                    fontWeight: "bold",
-                    borderRadius: "6px",
-                    zIndex: "889"
-                  }}
-                >
-                  {col.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {currentData.map((row, rowIndex) => (
-              <tr key={rowIndex}>
-                {columns.map((col, colIndex) => (
-                  <td key={colIndex}>{row[col.accessor]}</td>
+      <div className="overflow-x-auto thin-scrollbar">
+        <div className="table-scroll">
+          <table className="modern-table">
+            <thead className="sticky top-0 z-[889]">
+              <tr>
+                {columns.map((col, index) => (
+                  <th
+                    key={index}
+                    style={{
+                      backgroundColor: "#F6F8FA",
+                      color: "#7F8188",
+                      fontWeight: "bold",
+                      borderRadius: "6px",
+                      zIndex: "889"
+                    }}
+                  >
+                    {col.header}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {currentData.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length} style={{ textAlign: "center", padding: "1rem" }}>
+                    Tidak ada data
+                  </td>
+                </tr>
+              ) : (
+                currentData.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    {columns.map((col, colIndex) => (
+                      <td key={colIndex}>{row[col.accessor]}</td>
+                    ))}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        {renderPagination()}
       </div>
-      {renderPagination()}
     </div>
   );
 };

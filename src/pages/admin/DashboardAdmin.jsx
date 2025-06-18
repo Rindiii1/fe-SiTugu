@@ -11,6 +11,7 @@ import { QuickAccessBox } from "../../components/box/QuickAccessBox";
 import { LastActivityBox } from "../../components/box/LastActivityBox";
 import { useEffect, useState } from "react";
 import { GetAllActivity } from "../../utils/Activity";
+import { GetAllSurveys } from "../../api/survei/Survei";
 
 const SectionDashboard = ({ title, children }) => {
   return (
@@ -23,11 +24,24 @@ const SectionDashboard = ({ title, children }) => {
 
 const DashboardAdmin = () => {
   const [isStatBoxLoading, setIsStatBoxLoading] = useState(true);
+  const [surveyData, setSurveyData] = useState([]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsStatBoxLoading(false), 2000);
-    return () => clearTimeout(timer);
+    const fetchSurveys = async () => {
+      try {
+        setIsStatBoxLoading(true);
+        const data = await GetAllSurveys();
+        setSurveyData(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setIsStatBoxLoading(false);
+      }
+    };
+
+    fetchSurveys();
   }, []);
+  
   return (
     <AppLayout page="Dashboard">
       <div className="flex flex-col gap-10">
@@ -43,7 +57,7 @@ const DashboardAdmin = () => {
               <>
                 <StatBox
                   title="Total Survei"
-                  value={5}
+                  value={surveyData?.length || 0}
                   subtitle="Semua waktu"
                   icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
                   color="#1643F3"

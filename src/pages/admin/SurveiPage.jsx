@@ -2,7 +2,7 @@ import { NoteAddOutlined } from "@mui/icons-material";
 import { Button } from "../../components/buttons/Button";
 import AppLayout from "../../layouts/admin/AdminLayout";
 import Table from "../../components/table/Table";
-import { SurveiDummy } from "../../api/survei/Survei";
+import { GetAllSurveys, SurveiDummy } from "../../api/survei/Survei";
 import { Status } from "../../components/indicator/Status";
 import { MoreButton } from "../../components/buttons/MoreButton";
 import { Link } from "react-router";
@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { FormModal } from "../../components/form/FormModal";
 import { MainInput } from "../../components/input/Input";
 import { Controller, useForm } from "react-hook-form";
+import { DateFormat } from "../../utils/DateFormat";
 
 export const SurveiPage = () => {
 
@@ -21,6 +22,9 @@ export const SurveiPage = () => {
 
   const [showEditForm, setShowEditForm] = useState(false);
   const [dataEdit, setDataEdit] = useState([]);
+  const [surveys, setSurveys] = useState([]);
+  const [loading, setLoading] = useState(true);
+
 
   const formEdit = useForm({
     mode: "onSubmit",
@@ -29,9 +33,9 @@ export const SurveiPage = () => {
 
   const columnsTable = [
     { header: 'ID', accessor: 'id' },
-    { header: 'Nama Survei', accessor: 'namaSurvei' },
-    { header: 'Periode', accessor: 'periode' },
-    { header: 'Status', accessor: 'status' },
+    { header: 'Nama Program', accessor: 'nama_program' },
+    { header: 'Tanggal', accessor: 'tanggal' },
+    { header: 'Deskripsi', accessor: 'deskripsi' },
     { header: 'Aksi', accessor: 'aksi' },
   ];
 
@@ -44,7 +48,7 @@ export const SurveiPage = () => {
     try {
       const resultConfirm = await Swal.fire({
         title: 'Apakah Anda yakin?',
-        text: `Data ${item?.namaSurvei || ""} akan dihapus!`,
+        text: `Data ${item?.nama_program || ""} akan dihapus!`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
@@ -56,13 +60,13 @@ export const SurveiPage = () => {
       if (resultConfirm.isConfirmed) {
         await Swal.fire({
           title: 'Terhapus!',
-          text: `Data ${item?.namaSurvei || ""} berhasil dihapus.`,
+          text: `Data ${item?.nama_program || ""} berhasil dihapus.`,
           icon: 'success',
         });
 
         AddActivity({
           title: 'Menghapus Survei ',
-          desc: `Berhasil menghapus survei ${item?.namaSurvei || ""}`,
+          desc: `Berhasil menghapus survei ${item?.nama_program || ""}`,
           type: "survei",
         });
       }
@@ -85,39 +89,52 @@ export const SurveiPage = () => {
     formEdit.reset(dataEdit);
   }, [dataEdit]);
 
-  const dataTable = SurveiDummy.map((item) => {
-    const statusMapping = {
-      selesai: <Status text="Selesai" type="success" />,
-      aktif: <Status text="Aktif" type="info" />,
-      proses: <Status text="Proses" type="warning" />,
-      'tidak aktif': <Status text="Tidak Aktif" type="cool" />,
+  const dataTable = surveys.map((item) => ({
+    ...item,
+    tanggal: DateFormat(item.tanggal),
+    aksi: (
+      <MoreButton
+        items={[
+          <button
+            key="edit"
+            className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
+            onClick={() => handleEditBtn(item)}
+          >
+            Edit
+          </button>,
+          <button
+            key="hapus"
+            className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
+            onClick={() => handleDeleteBtn(item)}
+          >
+            Hapus
+          </button>,
+        ]}
+      />
+    ),
+  }));
+
+
+  useEffect(() => {
+    const fetchSurveys = async () => {
+      try {
+        const data = await GetAllSurveys();
+        setSurveys(data);
+      } catch (error) {
+        console.error("Gagal mengambil survei:", error.message);
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal Memuat Data',
+          text: error.message || 'Terjadi kesalahan saat mengambil data survei.',
+        });
+      } finally {
+        setLoading(false);
+      }
     };
 
-    return {
-      ...item,
-      status: statusMapping[item.status.toLowerCase()] || item.status,
-      aksi: (
-        <MoreButton
-          items={[
-            <button
-              key="edit"
-              className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
-              onClick={() => handleEditBtn(item)}
-            >
-              Edit
-            </button>,
-            <button
-              key="hapus"
-              className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
-              onClick={() => handleDeleteBtn(item)}
-            >
-              Hapus
-            </button>,
-          ]}
-        />
-      ),
-    };
-  });
+    fetchSurveys();
+  }, []);
+
 
   return (
     <AppLayout page="Survei">
@@ -134,7 +151,7 @@ export const SurveiPage = () => {
       {showEditForm && (
         <FormModal onClose={() => setShowEditForm(false)} onSubmit={formEdit.handleSubmit(handleSubmitEdit)}>
           <Controller
-            name="namaSurvei"
+            name="nama_program"
             control={formEdit.control}
             rules={{ required: "Nama survei wajib diisi" }}
             render={({ field, fieldState: { error } }) => (

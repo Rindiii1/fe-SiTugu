@@ -1,3 +1,29 @@
+import { CONFIG } from "../../config/main.config";
+
+export const GetAllSurveys = async () => {
+  try {
+    const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+
+    const response = await fetch(`${CONFIG.BASE_URL}/survey`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || result.error || 'Gagal mengambil data survei');
+    }
+
+    return result;
+  } catch (error) {
+    throw new Error(error.message || "Internal server error");
+  }
+};
+
 export const SurveiDummy = [
     {
         id: 'SRV-01',

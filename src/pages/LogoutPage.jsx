@@ -4,18 +4,36 @@ import { AuthContext } from "../context/AuthContext";
 import { CONFIG } from "../config/main.config";
 
 export const LogoutPage = () => {
-    const navigate = useNavigate();
-
-    const { setIsLoggedIn } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const { setIsLoggedIn } = useContext(AuthContext);
 
   useEffect(() => {
-    localStorage.removeItem(CONFIG.DATA_USER);
-    localStorage.removeItem(CONFIG.TOKEN_KEY);
+    const doLogout = async () => {
+      try {
+        const refreshToken = localStorage.getItem(CONFIG.REFRESH_TOKEN_KEY);
 
-    setIsLoggedIn(false);
-    
-    navigate("/login");
+        await fetch(`${CONFIG.BASE_URL}/logout`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${refreshToken}`,
+            "Content-Type": "application/json",
+          }
+        });
+
+      } catch (error) {
+        console.error("Logout error:", error);
+      } finally {
+        localStorage.removeItem(CONFIG.DATA_USER);
+        localStorage.removeItem(CONFIG.TOKEN_KEY);
+        localStorage.removeItem(CONFIG.REFRESH_TOKEN_KEY);
+        setIsLoggedIn(false);
+
+        navigate("/login");
+      }
+    };
+
+    doLogout();
   }, []);
 
   return null;
-}
+};

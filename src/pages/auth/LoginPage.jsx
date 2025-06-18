@@ -54,8 +54,9 @@ const LoginPage = () => {
 
       setIsLoggedIn(true);
       localStorage.setItem(CONFIG.TOKEN_KEY, dataLogin.accessToken);
+      localStorage.setItem(CONFIG.REFRESH_TOKEN_KEY, dataLogin.refreshToken);
 
-      await Swal.fire({
+      await Swal.fire({ 
         icon: 'success',
         title: 'Berhasil Masuk',
         text: `Selamat datang, ${dataLogin.user.nama}!`,

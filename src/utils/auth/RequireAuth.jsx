@@ -1,52 +1,123 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { CONFIG } from "../../config/main.config";
 import { jwtDecode } from "jwt-decode";
 
+
 const RequireAuth = () => {
-  const { isLoggedIn } = useContext(AuthContext);
+  const { setIsLoggedIn } = useContext(AuthContext);
   const location = useLocation();
-  const token = localStorage.getItem(CONFIG.TOKEN_KEY);
 
-  if (!token) {
+  const [isAuthChecked, setIsAuthChecked] = useState(false);
+  const [allowAccess, setAllowAccess] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+      if (!token) {
+        return redirectToLogin();
+      }
+
+      let parsedToken;
+      try {
+        parsedToken = jwtDecode(token);
+      } catch (err) {
+        console.error("Token tidak valid:", err);
+        return redirectToLogin();
+      }
+
+      const now = Date.now() / 1000;
+      if (parsedToken.exp < now) {
+        // Token expired, coba refresh
+        const refreshToken = localStorage.getItem(CONFIG.REFRESH_TOKEN_KEY);
+        if (!refreshToken) return redirectToLogin();
+
+        try {
+          const response = await fetch(`${CONFIG.BASE_URL}/refresh-token`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${refreshToken}`,
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (!response.ok) throw new Error("Refresh gagal");
+
+          const result = await response.json();
+
+          // Simpan token baru
+          localStorage.setItem(CONFIG.TOKEN_KEY, result.access_token);
+          if (result.refresh_token) {
+            localStorage.setItem(CONFIG.REFRESH_TOKEN_KEY, result.refresh_token);
+          }
+
+          setIsLoggedIn(true);
+          setAllowAccess(true);
+        } catch (err) {
+          console.error("Gagal refresh token:", err);
+          return redirectToLogin();
+        }
+      } else {
+        // Token masih valid
+        const role = parsedToken.role;
+        const path = location.pathname;
+
+        const validRoles = ["admin", "user"];
+        if (!validRoles.includes(role)) {
+          return navigateToLogout();
+        }
+
+        // Hanya admin yang boleh ke /admin dan turunannya
+        if (path.startsWith("/admin") && role !== "admin") {
+          return navigateTo("/dashboard");
+        }
+
+        // Selain /admin, hanya user yang boleh akses
+        if (!path.startsWith("/admin") && role !== "user") {
+          return navigateTo("/admin");
+        }
+
+        setAllowAccess(true);
+      }
+
+      setIsAuthChecked(true);
+    };
+
+    const redirectToLogin = () => {
+      setIsAuthChecked(true);
+      setAllowAccess(false);
+    };
+
+    const navigateToLogout = () => {
+      setIsAuthChecked(true);
+      setAllowAccess(false);
+    };
+
+    const navigateTo = (path) => {
+      setIsAuthChecked(true);
+      setAllowAccess(path);
+    };
+
+    checkAuth();
+  }, [location.pathname, setIsLoggedIn]);
+
+  // Saat auth masih dicek, jangan render apa-apa
+  if (!isAuthChecked) return null;
+
+  // Jika redirect ke path khusus
+  if (typeof allowAccess === "string") {
+    return <Navigate to={allowAccess} replace />;
+  }
+
+  // Jika tidak boleh akses
+  if (!allowAccess) {
     return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  let parsedToken;
-  try {
-    parsedToken = jwtDecode(token);
-  } catch (error) {
-    console.error("Invalid token:", error);
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  const role = parsedToken.role;
-
-  if (!isLoggedIn) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  // 🔐 Cek role yang valid
-  const validRoles = ["admin", "user"];
-  if (!validRoles.includes(role)) {
-    return <Navigate to="/logout" replace />;
-  }
-
-  const path = location.pathname;
-
-  // 🔒 Admin-only route
-  if (path.startsWith("/admin") && role !== "admin") {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  // 🔒 User-only route
-  if ((path.startsWith("/dashboard") || path.startsWith("/nilai")) && role !== "user") {
-    return <Navigate to="/admin" replace />;
   }
 
   return <Outlet />;
 };
+
 
 
 export default RequireAuth;
