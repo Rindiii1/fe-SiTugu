@@ -2,7 +2,7 @@ import { NoteAddOutlined } from "@mui/icons-material";
 import { Button } from "../../components/buttons/Button";
 import AppLayout from "../../layouts/admin/AdminLayout";
 import Table from "../../components/table/Table";
-import { GetAllSurveys, SurveiDummy } from "../../api/survei/Survei";
+import { DeleteSurvey, GetAllSurveys, SurveiDummy } from "../../api/survei/Survei";
 import { Status } from "../../components/indicator/Status";
 import { MoreButton } from "../../components/buttons/MoreButton";
 import { Link } from "react-router";
@@ -58,19 +58,24 @@ export const SurveiPage = () => {
       });
 
       if (resultConfirm.isConfirmed) {
+        await DeleteSurvey(item.id);
+
+        AddActivity({
+          title: 'Menghapus Survei',
+          desc: `Berhasil menghapus survei ${item?.nama_program || ""}`,
+          type: "survei",
+        });
+
         await Swal.fire({
           title: 'Terhapus!',
           text: `Data ${item?.nama_program || ""} berhasil dihapus.`,
           icon: 'success',
         });
 
-        AddActivity({
-          title: 'Menghapus Survei ',
-          desc: `Berhasil menghapus survei ${item?.nama_program || ""}`,
-          type: "survei",
-        });
-      }
+        // 🔄 Trigger refresh data list, jika kamu punya
+        // await fetchData(); // opsional
 
+      }
     } catch (error) {
       await Swal.fire({
         title: 'Gagal!',

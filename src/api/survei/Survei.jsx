@@ -1,28 +1,61 @@
 import { CONFIG } from "../../config/main.config";
+import { fetchWithAuth } from "../../pages/auth/fetchWithAuth";
 
 export const GetAllSurveys = async () => {
-  try {
-    const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+    try {
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
 
-    const response = await fetch(`${CONFIG.BASE_URL}/survey`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json"
-      }
-    });
+        const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            }
+        });
 
-    const result = await response.json();
+        const result = await response.json();
 
-    if (!response.ok) {
-      throw new Error(result.message || result.error || 'Gagal mengambil data survei');
+        if (!response.ok) {
+            throw new Error(result.message || result.error || 'Gagal mengambil data survei');
+        }
+
+        return result;
+    } catch (error) {
+        throw new Error(error.message || "Internal server error");
     }
-
-    return result;
-  } catch (error) {
-    throw new Error(error.message || "Internal server error");
-  }
 };
+
+export const DeleteSurvey = async (id) => {
+    try {
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+
+        const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
+            method: "DELETE",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            }
+        });
+
+        // Handle jika response kosong atau status 204 (No Content)
+        let result = null;
+        const isJson = response.headers.get("content-type")?.includes("application/json");
+
+        if (isJson) {
+            result = await response.json();
+        }
+
+        if (!response.ok) {
+            throw new Error(result?.message || result?.error || 'Gagal menghapus survei');
+        }
+
+        return result || { message: "Survei berhasil dihapus." };
+
+    } catch (error) {
+        throw new Error(error.message || "Internal server error");
+    }
+};
+
 
 export const SurveiDummy = [
     {
