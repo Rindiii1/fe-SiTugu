@@ -5,7 +5,7 @@ export const AddActivity = ({ title, desc, type = "data" }) => {
 
     const getFormattedDate = () => {
         const now = new Date();
-        return now.toLocaleString('id-ID', {
+        const formatted = now.toLocaleString('id-ID', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -13,6 +13,7 @@ export const AddActivity = ({ title, desc, type = "data" }) => {
             hour: '2-digit',
             minute: '2-digit',
         });
+        return formatted;
     };
 
     const newItem = {
@@ -22,21 +23,30 @@ export const AddActivity = ({ title, desc, type = "data" }) => {
         type,
     };
 
+
     try {
-        const existing = JSON.parse(localStorage.getItem(CONFIG.LST_ACT)) || [];
+        if (!CONFIG?.LAST_ACT) {
+            console.error("❌ CONFIG.LAST_ACT tidak terdefinisi!");
+            return;
+        }
+
+        const rawExisting = localStorage.getItem(CONFIG.LAST_ACT);
+
+        const existing = JSON.parse(rawExisting) || [];
 
         const updated = [newItem, ...existing].slice(0, maxItems);
 
         localStorage.setItem(CONFIG.LAST_ACT, JSON.stringify(updated));
     } catch (error) {
-        console.error('Gagal menyimpan aktivitas:', error);
+        console.error("❌ Gagal menyimpan aktivitas:", error.message);
+        console.error(error);
     }
 };
 
 
 export const GetAllActivity = () => {
     try {
-        return JSON.parse(localStorage.getItem(CONFIG.LST_ACT)) || [];
+        return JSON.parse(localStorage.getItem(CONFIG.LAST_ACT)) || [];
     } catch {
         return [];
     }
