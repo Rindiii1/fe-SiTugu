@@ -11,7 +11,7 @@ import { FormModal } from "../../components/form/FormModal";
 import { MainInput, MainSelect, PasswordInput } from "../../components/input/Input";
 import { Controller, useForm } from "react-hook-form";
 import { DateFormat } from "../../utils/DateFormat";
-import { DeleteUser, GetAllUsers, UpdateUser } from "../../api/users/Users";
+import { AddUser, DeleteUser, GetAllUsers, UpdateUser } from "../../api/users/Users";
 import { CONFIG } from "../../config/main.config";
 import { DropDown } from "../../components/dropdown/DropDown";
 
@@ -20,6 +20,7 @@ const UsersPage = () => {
         mode: "onSubmit",
     });
 
+    const [showAddForm, setShowAddForm] = useState(false);
     const [showEditForm, setShowEditForm] = useState(false);
     const [dataEdit, setDataEdit] = useState([]);
     const [usersList, setUsersList] = useState([]);
@@ -99,18 +100,18 @@ const UsersPage = () => {
 
             await UpdateUser(id, payload);
 
-            
+
             AddActivity({
                 title: "Memperbarui pengguna",
                 desc: `Berhasil memperbarui pengguna ${dataFormEdit.nama || ""}`,
                 type: "anggota",
             });
-            
+
             await fetchUsersList();
-            
+
             formEdit.reset();
             setShowEditForm(false);
-            
+
             await Swal.fire({
                 icon: "success",
                 title: "Berhasil",
@@ -130,6 +131,47 @@ const UsersPage = () => {
             });
         }
     };
+
+    const handleSubmitAdd = async (dataFormAdd) => {
+        try {
+            const { confirmPassword, ...payload } = dataFormAdd;
+
+            await AddUser(payload);
+
+            AddActivity({
+                title: "Menambahkan pengguna",
+                desc: `Berhasil menambahkan pengguna ${dataFormAdd.nama || ""}`,
+                type: "anggota",
+            });
+
+            await fetchUsersList();
+
+            formAdd.reset();
+            setShowAddForm(false);
+
+            await Swal.fire({
+                icon: "success",
+                title: "Berhasil",
+                text: `Pengguna ${dataFormAdd.nama} berhasil ditambahkan.`,
+            });
+
+        } catch (error) {
+            console.error("Add user error:", error.message);
+
+            await Swal.fire({
+                icon: "error",
+                title: "Gagal",
+                text: error.message || "Terjadi kesalahan saat menambahkan pengguna",
+            });
+
+            AddActivity({
+                title: "Menambahkan pengguna",
+                desc: `Gagal menambahkan pengguna ${dataFormAdd.nama || ""}`,
+                type: "anggota",
+            });
+        }
+    };
+
 
 
 
@@ -211,12 +253,13 @@ const UsersPage = () => {
                     data={dataTable}
                     rowsPerPage={5}
                     optionsField={
-                        <Button text="Tambah Pengguna" icon={<PersonAddOutlined />} />
+                        <Button text="Tambah Pengguna" onClick={() => setShowAddForm(true)} icon={<PersonAddOutlined />} />
                     }
                 />
             </div>
             {showEditForm && (
                 <FormModal onClose={() => setShowEditForm(false)} onSubmit={formEdit.handleSubmit(handleSubmitEdit)}>
+                    <h1 className="text-xl font-bold">Ubah Pengguna</h1>
                     <Controller
                         name="nama"
                         control={formEdit.control}
@@ -303,6 +346,99 @@ const UsersPage = () => {
                         )}
                     />
                     <Button type="submit" text="Simpan Perubahan" />
+                </FormModal>
+            )}
+            {showAddForm && (
+                <FormModal onClose={() => setShowAddForm(false)} onSubmit={formAdd.handleSubmit(handleSubmitAdd)}>
+                    <h1 className="text-xl font-bold">Tambah Pengguna</h1>
+                    <Controller
+                        name="nama"
+                        control={formAdd.control}
+                        rules={{ required: "Nama pengguna wajib diisi" }}
+                        render={({ field, fieldState: { error } }) => (
+                            <MainInput
+                                {...field}
+                                errorMsg={error?.message}
+                                text="Nama Pengguna"
+                                placeholder="Masukkan nama pengguna"
+                            />
+                        )}
+                    />
+                    <Controller
+                        name="email"
+                        control={formAdd.control}
+                        rules={{ required: "Email wajib diisi" }}
+                        render={({ field, fieldState: { error } }) => (
+                            <MainInput
+                                {...field}
+                                errorMsg={error?.message}
+                                text="Email"
+                                placeholder="Masukkan email pengguna"
+                            />
+                        )}
+                    />
+
+                    <Controller
+                        name="role"
+                        control={formAdd.control}
+                        rules={{ required: "Role wajib dipilih" }}
+                        render={({ field, fieldState: { error } }) => (
+                            <MainSelect
+                                {...field}
+                                errorMsg={error?.message}
+                                text="Role"
+                                placeholder="Pilih role pengguna"
+                                options={[
+                                    { value: "admin", label: "Admin" },
+                                    { value: "user", label: "User" },
+                                ]}
+                            />
+                        )}
+                    />
+                    <Controller
+                        name="password"
+                        control={formAdd.control}
+                        rules={{
+                            required: "Password wajib diisi",
+                            minLength: {
+                                value: 6,
+                                message: 'Password minimal 6 karakter',
+                            },
+                        }}
+                        render={({ field, fieldState: { error } }) => (
+                            <PasswordInput
+                                name="password"
+                                value={field.value}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                text="Password Baru"
+                                placeholder="••••••••"
+                                errorMsg={error?.message || ''}
+                            />
+                        )}
+                    />
+
+                    <Controller
+                        name="confirmPassword"
+                        control={formAdd.control}
+                        rules={{
+                            required: "Konfirmasi password wajib diisi",
+                            validate: (value) =>
+                                value === formAdd.getValues('password') || 'Konfirmasi password tidak cocok',
+                        }}
+                        render={({ field, fieldState: { error } }) => (
+                            <PasswordInput
+                                name="confirmPassword"
+                                value={field.value}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                text="Konfirmasi Password"
+                                placeholder="••••••••"
+                                errorMsg={error?.message || ''}
+                            />
+                        )}
+                    />
+                    <Button type="submit" text="Simpan" />
                 </FormModal>
             )}
         </AppLayout>

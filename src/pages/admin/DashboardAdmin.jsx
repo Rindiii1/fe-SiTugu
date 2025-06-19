@@ -13,6 +13,8 @@ import { useEffect, useState } from "react";
 import { GetAllActivity } from "../../utils/Activity";
 import { GetAllSurveys } from "../../api/survei/Survei";
 import { GetAllUsers } from "../../api/users/Users";
+import { GetAllAssessment } from "../../api/assessment/AssessmentData";
+import { toast } from "react-toastify";
 
 const SectionDashboard = ({ title, children }) => {
   return (
@@ -27,6 +29,7 @@ const DashboardAdmin = () => {
   const [isStatBoxLoading, setIsStatBoxLoading] = useState(true);
   const [surveyData, setSurveyData] = useState([]);
   const [usersData, setUsersData] = useState([]);
+  const [assessmentData, setAssessmentData] = useState([]);
 
   useEffect(() => {
     const fetchDataStat = async () => {
@@ -34,10 +37,40 @@ const DashboardAdmin = () => {
         setIsStatBoxLoading(true);
         const dataSurveys = await GetAllSurveys();
         const dataUsers = await GetAllUsers();
+        const dataAssessment = await GetAllAssessment();
+
+        const currentDate = new Date();
+        const currentMonth = currentDate.getMonth(); // 0-based (Januari = 0)
+        const currentYear = currentDate.getFullYear();
+
+        // Cek keamanan struktur dan isi
+        const filteredAssessment = Array.isArray(dataAssessment)
+          ? dataAssessment.filter((item) => {
+            const createdAt = new Date(item?.createdAt);
+            return (
+              createdAt instanceof Date &&
+              !isNaN(createdAt) &&
+              createdAt.getMonth() === currentMonth &&
+              createdAt.getFullYear() === currentYear
+            );
+          })
+          : [];
+
+
         setSurveyData(dataSurveys);
         setUsersData(dataUsers);
+        setAssessmentData(filteredAssessment);
       } catch (err) {
-        setError(err.message);
+        console.error(err.message);
+        toast.error(`Gagal memuat ringkasan statistik`, {
+          position: "bottom-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        });
+
       } finally {
         setIsStatBoxLoading(false);
       }
@@ -45,7 +78,7 @@ const DashboardAdmin = () => {
 
     fetchDataStat();
   }, []);
-  
+
   return (
     <AppLayout page="Dashboard">
       <div className="flex flex-col gap-10">
@@ -68,7 +101,7 @@ const DashboardAdmin = () => {
                 />
                 <StatBox
                   title="Total Penilaian"
-                  value={12}
+                  value={assessmentData?.length || 0}
                   subtitle="Bulan ini"
                   icon={<SummarizeOutlined sx={{ color: "#15A961" }} />}
                   color="#15A961"

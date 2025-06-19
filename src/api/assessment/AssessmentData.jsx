@@ -1,0 +1,26 @@
+import { CONFIG } from "../../config/main.config";
+import { fetchWithAuth } from "../../pages/auth/fetchWithAuth";
+
+export const GetAllAssessment = async () => {
+    try {
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+
+        const response = await fetchWithAuth(`${CONFIG.BASE_URL}/data-penilaian`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || result.error || 'Gagal mengambil data penilaian');
+        }
+
+        return result;
+    } catch (error) {
+        throw new Error(error.message || "Internal server error");
+    }
+};

@@ -57,6 +57,45 @@ export const DeleteSurvey = async (id) => {
 };
 
 
+export const DownloadSurvey = async (id) => {
+    try {
+        const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/export/${id}`, {
+            method: "GET",
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Gagal mengunduh file: ${errorText}`);
+        }
+
+        const blob = await response.blob();
+
+        // Ambil nama file dari header jika tersedia
+        const contentDisposition = response.headers.get("content-disposition");
+        let filename = "exported-survey.xlsx";
+        if (contentDisposition) {
+            const match = contentDisposition.match(/filename="?(.+)"?/);
+            if (match && match[1]) {
+                filename = match[1];
+            }
+        }
+
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+        console.error("Download error:", error.message);
+        throw new Error(error.message || "Gagal mengunduh survey");
+    }
+};
+
+
 export const SurveiDummy = [
     {
         id: 'SRV-01',

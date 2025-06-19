@@ -1,11 +1,11 @@
 import React from 'react';
 import styled from 'styled-components';
 
-const CheckBox = () => {
+const CheckBox = ({ checked, onchange }) => {
     return (
         <StyledWrapper>
             <div className="cntr">
-                <input defaultChecked type="checkbox" id="cbx" className="hidden-xs-up" />
+                <input defaultChecked onChange={onchange} checked={checked} type="checkbox" id="cbx" className="hidden-xs-up" />
                 <label htmlFor="cbx" className="cbx" />
             </div>
         </StyledWrapper>

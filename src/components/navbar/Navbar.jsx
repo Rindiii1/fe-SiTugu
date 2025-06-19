@@ -86,14 +86,14 @@ export const Navbar = ({
             <NavLink
               text={"Anggota Survei"}
               isActive={page === "Anggota Survei"}
-              hrefTo={"/admin/anggota/survei"}
+              hrefTo={"/admin/anggota-survei"}
             >
               <PeopleOutlineOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Data Penilaian"}
               isActive={page === "Data Penilaian"}
-              hrefTo={"/admin/penilaian"}
+              hrefTo={"/admin/data-penilaian"}
             >
               <SummarizeOutlined fontSize="small" color="currentColor" />
             </NavLink>

@@ -1,7 +1,7 @@
 import { Controller, useForm } from "react-hook-form";
 import { MainInput, PasswordInput } from "../../components/input/Input";
 import AuthLayout from "../../layouts/AuthLayout";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { getToken, isTokenExpired, saveToken } from "../../utils/TokenJWT";
 import { Link, useNavigate } from "react-router";
@@ -17,11 +17,35 @@ const LoginPage = () => {
     handleSubmit,
     control,
     formState: { errors },
+    setValue
   } = useForm();
 
   const { setIsLoggedIn, setUser } = useContext(AuthContext);
   const [isLoading, setIsLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const rememberedUserString = localStorage.getItem(CONFIG.REMEMBER_ME);
+
+    if (!rememberedUserString || rememberedUserString === "[]") return;
+
+    try {
+      const rememberedUser = JSON.parse(rememberedUserString);
+
+      const rememberedEmail = rememberedUser?.email || "";
+      const rememberedPassword = rememberedUser?.password || "";
+
+      if (rememberedEmail || rememberedPassword) {
+        setValue("email", rememberedEmail);
+        setValue("password", rememberedPassword);
+        setRememberMe(true);
+      }
+    } catch (error) {
+      console.warn("Gagal memuat data remember me:", error);
+      localStorage.removeItem(CONFIG.REMEMBER_ME);
+    }
+  }, [setValue]);
 
   const onFormSubmit = async (dataForm) => {
     setIsLoading(true);
@@ -56,13 +80,19 @@ const LoginPage = () => {
       localStorage.setItem(CONFIG.TOKEN_KEY, dataLogin.accessToken);
       localStorage.setItem(CONFIG.REFRESH_TOKEN_KEY, dataLogin.refreshToken);
 
-      await Swal.fire({ 
+      await Swal.fire({
         icon: 'success',
         title: 'Berhasil Masuk',
         text: `Selamat datang, ${dataLogin.user.nama}!`,
         timer: 2000,
         showConfirmButton: false,
       });
+
+      if (rememberMe) {
+        localStorage.setItem(CONFIG.REMEMBER_ME, JSON.stringify({ email: dataForm.email, password: dataForm.password }))
+      } else {
+        localStorage.removeItem(CONFIG.REMEMBER_ME);
+      }
 
       if (dataLogin.user.role === 'admin') {
         navigate('/admin');
@@ -102,6 +132,7 @@ const LoginPage = () => {
           <form
             className="w-full md:w-10/12 flex flex-col gap-4"
             onSubmit={handleSubmit(onFormSubmit)}
+            method="POST"
           >
             <Controller
               name="email"
@@ -140,7 +171,7 @@ const LoginPage = () => {
             />
             <div className="flex flex-row">
               <div className="flex-1 flex flex-row gap-2">
-                <CheckBox />
+                <CheckBox checked={rememberMe} onchange={() => setRememberMe(!rememberMe)} />
                 <p>Ingat saya</p>
               </div>
               <Link className="
@@ -151,7 +182,9 @@ const LoginPage = () => {
                 focus:outline
                 focus:outline-2
               focus:outline-blue-500
-              ">
+              "
+                to={"/forgot"}
+              >
                 Lupa kata sandi?
               </Link>
             </div>

@@ -8,6 +8,7 @@ import Swal from "sweetalert2";
 import { GetAllUsers, UpdateUser } from "../api/users/Users";
 import { AddActivity } from "../utils/Activity";
 import { AuthContext } from "../context/AuthContext";
+import { useNavigate } from "react-router";
 
 const BoxContainer = ({ children, title = "", subtitle = "" }) => {
     return (
@@ -24,6 +25,7 @@ const BoxContainer = ({ children, title = "", subtitle = "" }) => {
 const ProfilePage = () => {
 
     const { setUser } = useContext(AuthContext);
+    const navigate = useNavigate();
 
     const formProfile = useForm({
         mode: "onSubmit"
@@ -133,13 +135,47 @@ const ProfilePage = () => {
 
     const handleSubmitPassword = async (data) => {
         try {
-            // Simulasi sukses
-            Swal.fire({
-                title: 'Sukses!',
-                text: 'Password berhasil diubah.',
-                icon: 'success',
-                confirmButtonText: 'OK'
+            const userDataString = localStorage.getItem(CONFIG.DATA_USER);
+
+            if (!userDataString) return;
+
+            const { password } = data;
+
+            // Pastikan password tidak kosong sebelum mengirim
+            if (!password || password.trim() === "") {
+                Swal.fire({
+                    title: 'Validasi Gagal!',
+                    text: 'Password tidak boleh kosong.',
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            const payload = { password };
+            const userData = JSON.parse(userDataString);
+
+            await UpdateUser(userData.id, payload);
+
+            AddActivity({
+                title: "Mengubah password",
+                desc: "Berhasil mengganti password sendiri",
+                type: "profil",
             });
+
+            const result = await Swal.fire({
+                title: 'Sukses!',
+                text: 'Password berhasil diubah. Apakah Anda ingin login ulang sekarang?',
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, logout',
+                cancelButtonText: 'Tetap di halaman',
+            });
+
+            if (result.isConfirmed) {
+                navigate("/logout");
+            }
+
         } catch (error) {
             console.error("Error saat mengganti password:", error);
             Swal.fire({
@@ -147,6 +183,12 @@ const ProfilePage = () => {
                 text: 'Terjadi kesalahan saat mengganti password.',
                 icon: 'error',
                 confirmButtonText: 'Coba Lagi'
+            });
+
+            AddActivity({
+                title: "Gagal mengganti password",
+                desc: "Gagal mengganti password sendiri",
+                type: "profil",
             });
         }
     };
@@ -206,26 +248,7 @@ const ProfilePage = () => {
                 <BoxContainer title="Ganti Password" subtitle="Update password Anda">
                     <form onSubmit={formPassword.handleSubmit(handleSubmitPassword)} className="flex flex-col items-start gap-4">
                         <Controller
-                            name="oldPassword"
-                            control={formPassword.control}
-                            rules={{
-                                required: 'Password lama wajib diisi',
-                            }}
-                            render={({ field, fieldState: { error } }) => (
-                                <PasswordInput
-                                    name="oldPassword"
-                                    value={field.value}
-                                    onChange={field.onChange}
-                                    onBlur={field.onBlur}
-                                    text="Password Lama"
-                                    placeholder="••••••••"
-                                    errorMsg={error?.message || ''}
-                                />
-                            )}
-                        />
-
-                        <Controller
-                            name="newPassword"
+                            name="password"
                             control={formPassword.control}
                             rules={{
                                 required: 'Password baru wajib diisi',
@@ -236,7 +259,7 @@ const ProfilePage = () => {
                             }}
                             render={({ field, fieldState: { error } }) => (
                                 <PasswordInput
-                                    name="newPassword"
+                                    name="password"
                                     value={field.value}
                                     onChange={field.onChange}
                                     onBlur={field.onBlur}
@@ -253,7 +276,7 @@ const ProfilePage = () => {
                             rules={{
                                 required: 'Konfirmasi password wajib diisi',
                                 validate: (value) =>
-                                    value === formPassword.getValues('newPassword') || 'Konfirmasi password tidak cocok',
+                                    value === formPassword.getValues('password') || 'Konfirmasi password tidak cocok',
                             }}
                             render={({ field, fieldState: { error } }) => (
                                 <PasswordInput
@@ -261,7 +284,7 @@ const ProfilePage = () => {
                                     value={field.value}
                                     onChange={field.onChange}
                                     onBlur={field.onBlur}
-                                    text="Konfirmasi Password"
+                                    text="Konfirmasi Password Baru"
                                     placeholder="••••••••"
                                     errorMsg={error?.message || ''}
                                 />

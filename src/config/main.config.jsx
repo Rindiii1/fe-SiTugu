@@ -2,6 +2,7 @@ export const CONFIG = {
   TOKEN_KEY: "PRFMA360_TKN", // AccessToken
   REFRESH_TOKEN_KEY: "R_PRFMA360_TKN", // RefreshToken
   DATA_USER: "PRFMA360_USER",
+  REMEMBER_ME: "PRFMA360_REMEMBER",
   BASE_URL: "http://localhost:3000",
   // BASE_URL: "https://performa360-backend.vercel.app/api",
   LAST_ACT: "PRFMA360_LST_ACT",

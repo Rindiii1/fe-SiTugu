@@ -2,10 +2,8 @@ import { NoteAddOutlined } from "@mui/icons-material";
 import { Button } from "../../components/buttons/Button";
 import AppLayout from "../../layouts/admin/AdminLayout";
 import Table from "../../components/table/Table";
-import { DeleteSurvey, GetAllSurveys, SurveiDummy } from "../../api/survei/Survei";
-import { Status } from "../../components/indicator/Status";
+import { DeleteSurvey, DownloadSurvey, GetAllSurveys } from "../../api/survei/Survei";
 import { MoreButton } from "../../components/buttons/MoreButton";
-import { Link } from "react-router";
 import Swal from "sweetalert2";
 import { AddActivity } from "../../utils/Activity";
 import { useEffect, useState } from "react";
@@ -13,6 +11,7 @@ import { FormModal } from "../../components/form/FormModal";
 import { MainInput } from "../../components/input/Input";
 import { Controller, useForm } from "react-hook-form";
 import { DateFormat } from "../../utils/DateFormat";
+import { toast } from "react-toastify";
 
 export const SurveiPage = () => {
 
@@ -38,6 +37,57 @@ export const SurveiPage = () => {
     { header: 'Deskripsi', accessor: 'deskripsi' },
     { header: 'Aksi', accessor: 'aksi' },
   ];
+
+  const handleDownloadBtn = async (item) => {
+    const toastId = toast.loading("Mengunduh data survey...", {
+      position: "bottom-right",
+      closeOnClick: true,
+      draggable: true,
+    });
+
+    try {
+      await DownloadSurvey(item.id);
+
+      toast.update(toastId, {
+        render: "Berhasil mengunduh data survey.",
+        type: "success",
+        isLoading: false,
+        autoClose: 5000,
+        position: "bottom-right",
+      });
+
+      AddActivity({
+        title: "Mengunduh data survey",
+        desc: `Berhasil mengunduh file survey ${item?.nama_program || ""}`,
+        type: "data",
+      });
+
+    } catch (error) {
+      console.error("Gagal mengunduh:", error.message);
+
+      let parsedMessage = error.message;
+
+      try {
+        const parsed = JSON.parse(error.message);
+        parsedMessage = typeof parsed === 'string' ? parsed : JSON.stringify(parsed);
+      } catch {
+        console.error("Error while download: ", error);
+      }
+
+
+      toast.update(toastId, {
+        render: (
+          <p>
+            Gagal mengunduh survey: <i>{parsedMessage}</i>
+          </p>
+        ),
+        type: "error",
+        isLoading: false,
+        autoClose: 5000,
+        position: "bottom-right",
+      });
+    }
+  };
 
   const handleEditBtn = (item) => {
     setShowEditForm(true);
@@ -67,7 +117,7 @@ export const SurveiPage = () => {
         });
 
         await fetchSurveys();
-        
+
         await Swal.fire({
           title: 'Terhapus!',
           text: `Data ${item?.nama_program || ""} berhasil dihapus.`,
@@ -100,6 +150,13 @@ export const SurveiPage = () => {
     aksi: (
       <MoreButton
         items={[
+          <button
+            key="edit"
+            className="px-4 py-2 hover:bg-green-300 w-full flex justify-start items-center gap-2"
+            onClick={() => handleDownloadBtn(item)}
+          >
+            Download
+          </button>,
           <button
             key="edit"
             className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
