@@ -8,8 +8,8 @@ const FieldInput = ({ children, variant, isError = false }) => {
   return (
     <div
       className={`${variant} flex flex-row items-center rounded-lg w-full bg-white outline outline-1 outline-[#D0D5DD] ${isError
-          ? "focus-within:outline-[#ff0c0c] focus-within:shadow-[0_0_0_7px_rgba(255,0,0,0.15)]"
-          : "focus-within:outline-[#0087FF] focus-within:shadow-[0_0_0_7px_rgba(74,157,236,0.15)]"
+        ? "focus-within:outline-[#ff0c0c] focus-within:shadow-[0_0_0_7px_rgba(255,0,0,0.15)]"
+        : "focus-within:outline-[#0087FF] focus-within:shadow-[0_0_0_7px_rgba(74,157,236,0.15)]"
         } transition-all`}
     >
       {children}
@@ -100,5 +100,51 @@ const MainInput = ({
   );
 };
 
+const MainSelect = ({
+  name = "Select",
+  value,
+  onChange,
+  onBlur,
+  errorMsg = "",
+  placeholder = "Pilih opsi",
+  text = "Select",
+  options = [],
+  disabled = false,
+  readonly = false,
+}) => {
+  const isUnselected = value === "";
 
-export { MainInput, PasswordInput };
+  return (
+    <div className="form-control flex flex-col gap-1 w-full">
+      <label className="font-bold text-[0.9rem] w-fit" htmlFor={name}>
+        {text}
+      </label>
+      <FieldInput isError={errorMsg !== ""}>
+        <select
+          id={name}
+          name={name}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          disabled={disabled || readonly}
+          className={`${readonly || disabled ? "bg-gray-200" : "bg-white"
+            } ${StyleFieldInput} px-5 ${isUnselected ? "text-gray-400" : "text-gray-700"
+            }`}
+        >
+          <option value="">{placeholder}</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value} className="text-gray-700">
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </FieldInput>
+      <small className="text-red-500 text-[0.8rem] ml-3">{errorMsg}</small>
+    </div>
+  );
+};
+
+
+
+
+export { MainInput, MainSelect, PasswordInput };

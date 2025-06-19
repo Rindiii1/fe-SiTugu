@@ -1,5 +1,5 @@
 import { Controller, useForm } from "react-hook-form";
-import { MainInput } from "../components/input/Input";
+import { MainInput, PasswordInput } from "../components/input/Input";
 import AppLayout from "../layouts/admin/AdminLayout"
 import { Button } from "../components/buttons/Button";
 import { useEffect } from "react";
@@ -151,9 +151,11 @@ const ProfilePage = () => {
                                 required: 'Password lama wajib diisi',
                             }}
                             render={({ field, fieldState: { error } }) => (
-                                <MainInput
-                                    {...field}
-                                    type="password"
+                                <PasswordInput
+                                    name="oldPassword"
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
                                     text="Password Lama"
                                     placeholder="••••••••"
                                     errorMsg={error?.message || ''}
@@ -172,9 +174,11 @@ const ProfilePage = () => {
                                 },
                             }}
                             render={({ field, fieldState: { error } }) => (
-                                <MainInput
-                                    {...field}
-                                    type="password"
+                                <PasswordInput
+                                    name="newPassword"
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
                                     text="Password Baru"
                                     placeholder="••••••••"
                                     errorMsg={error?.message || ''}
@@ -191,16 +195,17 @@ const ProfilePage = () => {
                                     value === formPassword.getValues('newPassword') || 'Konfirmasi password tidak cocok',
                             }}
                             render={({ field, fieldState: { error } }) => (
-                                <MainInput
-                                    {...field}
-                                    type="password"
+                                <PasswordInput
+                                    name="confirmPassword"
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
                                     text="Konfirmasi Password"
                                     placeholder="••••••••"
                                     errorMsg={error?.message || ''}
                                 />
                             )}
                         />
-
                         <Button text="Ganti Password" type="submit" />
                     </form>
                 </BoxContainer>

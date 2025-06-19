@@ -5,6 +5,7 @@ import {
   AssignmentOutlined,
   DashboardOutlined,
   DescriptionOutlined,
+  GroupsOutlined,
   LogoutOutlined,
   PeopleOutlineOutlined,
   Person2Outlined,
@@ -85,7 +86,7 @@ export const Navbar = ({
             <NavLink
               text={"Anggota Survei"}
               isActive={page === "Anggota Survei"}
-              hrefTo={"/admin/anggota"}
+              hrefTo={"/admin/anggota/survei"}
             >
               <PeopleOutlineOutlined fontSize="small" color="currentColor" />
             </NavLink>
@@ -102,6 +103,13 @@ export const Navbar = ({
               hrefTo={"/admin/hasil"}
             >
               <AssignmentOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+            <NavLink
+              text={"Semua Anggota"}
+              isActive={page === "Semua Anggota"}
+              hrefTo={"/admin/anggota"}
+            >
+              <GroupsOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Profil Saya"}

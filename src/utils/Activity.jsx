@@ -1,7 +1,9 @@
 import { CONFIG } from "../config/main.config"
 
+// Type: [profil, survei, anggota, data]
+
 export const AddActivity = ({ title, desc, type = "data" }) => {
-    const maxItems = 6;
+    const maxItems = 10;
 
     const getFormattedDate = () => {
         const now = new Date();

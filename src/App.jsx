@@ -11,6 +11,7 @@ import "./styles/main.css";
 import { LogoutPage } from "./pages/LogoutPage";
 import { SurveiPage } from "./pages/admin/SurveiPage";
 import ProfilePage from "./pages/ProfilePage";
+import UsersPage from "./pages/admin/UsersPage";
 
 function App() {
   const myRouter = createBrowserRouter([
@@ -58,6 +59,10 @@ function App() {
         {
           path: "profil",
           element: <ProfilePage />,
+        },
+        {
+          path: "anggota",
+          element: <UsersPage />,
         },
       ],
     },
