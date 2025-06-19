@@ -128,7 +128,7 @@ export const SurveiPage = () => {
       Swal.fire({
         icon: 'error',
         title: 'Gagal Memuat Data',
-        text: error.message || 'Terjadi kesalahan saat mengambil data survei.',
+        text: 'Terjadi kesalahan saat mengambil data survei.',
       });
     } finally {
       setLoading(false);

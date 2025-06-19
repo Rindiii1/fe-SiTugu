@@ -61,7 +61,7 @@ function App() {
           element: <ProfilePage />,
         },
         {
-          path: "anggota",
+          path: "pengguna",
           element: <UsersPage />,
         },
       ],

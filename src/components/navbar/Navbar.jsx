@@ -105,9 +105,9 @@ export const Navbar = ({
               <AssignmentOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
-              text={"Semua Anggota"}
-              isActive={page === "Semua Anggota"}
-              hrefTo={"/admin/anggota"}
+              text={"Semua Pengguna"}
+              isActive={page === "Semua Pengguna"}
+              hrefTo={"/admin/pengguna"}
             >
               <GroupsOutlined fontSize="small" color="currentColor" />
             </NavLink>

@@ -2,9 +2,12 @@ import { Controller, useForm } from "react-hook-form";
 import { MainInput, PasswordInput } from "../components/input/Input";
 import AppLayout from "../layouts/admin/AdminLayout"
 import { Button } from "../components/buttons/Button";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { CONFIG } from "../config/main.config";
 import Swal from "sweetalert2";
+import { GetAllUsers, UpdateUser } from "../api/users/Users";
+import { AddActivity } from "../utils/Activity";
+import { AuthContext } from "../context/AuthContext";
 
 const BoxContainer = ({ children, title = "", subtitle = "" }) => {
     return (
@@ -19,6 +22,9 @@ const BoxContainer = ({ children, title = "", subtitle = "" }) => {
 }
 
 const ProfilePage = () => {
+
+    const { setUser } = useContext(AuthContext);
+
     const formProfile = useForm({
         mode: "onSubmit"
     });
@@ -30,28 +36,69 @@ const ProfilePage = () => {
     const { reset } = formProfile;
 
     useEffect(() => {
-        const userDataString = localStorage.getItem(CONFIG.DATA_USER);
-        if (userDataString) {
+        const initUserData = async () => {
+            const userDataString = localStorage.getItem(CONFIG.DATA_USER);
+
+            if (!userDataString) return;
+
             try {
                 const userData = JSON.parse(userDataString);
+
+                // Cek apakah sudah ada ID
+                if (!userData.id || userData.id === "") {
+                    try {
+                        const allUsers = await GetAllUsers(); // pastikan ini return array of users
+                        const matchedUser = allUsers.find(
+                            (u) => u.email === userData.email
+                        );
+
+                        if (matchedUser) {
+                            userData.id = matchedUser.id;
+
+                            localStorage.setItem(CONFIG.DATA_USER, JSON.stringify(userData));
+                        }
+                    } catch (fetchError) {
+                        console.error("Gagal fetch all users", fetchError);
+                    }
+                }
+
                 reset({
-                    email: userData.email || '',
-                    name: userData.name || ''
+                    id: userData.id || "",
+                    email: userData.email || "",
+                    name: userData.name || "",
                 });
-            } catch (error) {
-                console.error("Failed to parse user data from localStorage", error);
+
+            } catch (parseError) {
+                console.error("Failed to parse user data from localStorage", parseError);
             }
-        }
+        };
+
+        initUserData();
     }, [reset]);
 
     const handleSubmitProfile = async (data) => {
         try {
-            // Tempat untuk fetch ke API nanti
-            // const response = await fetch('/api/update-profile', {
-            //     method: 'POST',
-            //     headers: { 'Content-Type': 'application/json' },
-            //     body: JSON.stringify(data)
-            // });
+            const { id, ...payload } = data;
+            await UpdateUser(id, payload);
+
+            const currentUserString = localStorage.getItem(CONFIG.DATA_USER);
+            if (currentUserString) {
+                try {
+                    const currentUser = JSON.parse(currentUserString);
+
+                    const updatedUser = {
+                        ...currentUser,
+                        name: payload.name || currentUser.name,
+                        email: payload.email || currentUser.email,
+                    };
+
+                    setUser(updatedUser);
+
+                    localStorage.setItem(CONFIG.DATA_USER, JSON.stringify(updatedUser));
+                } catch (err) {
+                    console.error("Gagal update DATA_USER di localStorage:", err);
+                }
+            }
 
             Swal.fire({
                 title: 'Sukses!',
@@ -59,6 +106,13 @@ const ProfilePage = () => {
                 icon: 'success',
                 confirmButtonText: 'OK'
             });
+
+            AddActivity({
+                title: "Memperbarui profil",
+                desc: `Berhasil memperbarui pengguna`,
+                type: "profil",
+            });
+
         } catch (error) {
             console.error("Error saat mengirim data profil:", error);
             Swal.fire({
@@ -67,8 +121,15 @@ const ProfilePage = () => {
                 icon: 'error',
                 confirmButtonText: 'Coba Lagi'
             });
+
+            AddActivity({
+                title: "Gagal memperbarui profil",
+                desc: `Gagal memperbarui profil saya`,
+                type: "profil",
+            });
         }
     };
+
 
     const handleSubmitPassword = async (data) => {
         try {

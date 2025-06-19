@@ -65,7 +65,6 @@ const UsersPage = () => {
                     title: 'Menghapus pengguna',
                     desc: `Berhasil menghapus pengguna ${item?.nama || ""}`,
                     type: "anggota",
-                    level: "success"
                 });
 
                 await fetchUsersList();
@@ -105,7 +104,6 @@ const UsersPage = () => {
                 title: "Memperbarui pengguna",
                 desc: `Berhasil memperbarui pengguna ${dataFormEdit.nama || ""}`,
                 type: "anggota",
-                level: "success"
             });
             
             await fetchUsersList();
@@ -129,7 +127,6 @@ const UsersPage = () => {
                 title: "Memperbarui pengguna",
                 desc: `Gagal memperbarui pengguna ${dataFormEdit.nama || ""}`,
                 type: "anggota",
-                level: "danger"
             });
         }
     };
@@ -193,7 +190,7 @@ const UsersPage = () => {
             Swal.fire({
                 icon: 'error',
                 title: 'Gagal Memuat Data',
-                text: error.message || 'Terjadi kesalahan saat mengambil data user.',
+                text: 'Terjadi kesalahan saat mengambil data user.',
             });
         } finally {
             setLoading(false);
@@ -207,14 +204,14 @@ const UsersPage = () => {
 
 
     return (
-        <AppLayout page="Semua Anggota">
+        <AppLayout page="Semua Pengguna">
             <div className="flex flex-col gap-5">
                 <Table
                     columns={columnsTable}
                     data={dataTable}
                     rowsPerPage={5}
                     optionsField={
-                        <Button text="Tambah Anggota" icon={<PersonAddOutlined />} />
+                        <Button text="Tambah Pengguna" icon={<PersonAddOutlined />} />
                     }
                 />
             </div>

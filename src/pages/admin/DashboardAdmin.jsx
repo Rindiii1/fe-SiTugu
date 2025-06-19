@@ -12,6 +12,7 @@ import { LastActivityBox } from "../../components/box/LastActivityBox";
 import { useEffect, useState } from "react";
 import { GetAllActivity } from "../../utils/Activity";
 import { GetAllSurveys } from "../../api/survei/Survei";
+import { GetAllUsers } from "../../api/users/Users";
 
 const SectionDashboard = ({ title, children }) => {
   return (
@@ -25,13 +26,16 @@ const SectionDashboard = ({ title, children }) => {
 const DashboardAdmin = () => {
   const [isStatBoxLoading, setIsStatBoxLoading] = useState(true);
   const [surveyData, setSurveyData] = useState([]);
+  const [usersData, setUsersData] = useState([]);
 
   useEffect(() => {
-    const fetchSurveys = async () => {
+    const fetchDataStat = async () => {
       try {
         setIsStatBoxLoading(true);
-        const data = await GetAllSurveys();
-        setSurveyData(data);
+        const dataSurveys = await GetAllSurveys();
+        const dataUsers = await GetAllUsers();
+        setSurveyData(dataSurveys);
+        setUsersData(dataUsers);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -39,7 +43,7 @@ const DashboardAdmin = () => {
       }
     };
 
-    fetchSurveys();
+    fetchDataStat();
   }, []);
   
   return (
@@ -71,7 +75,7 @@ const DashboardAdmin = () => {
                 />
                 <StatBox
                   title="Total Anggota"
-                  value={176}
+                  value={usersData?.length || 0}
                   subtitle="Semua role"
                   icon={<PeopleOutline sx={{ color: "#E1B905" }} />}
                   color="#E1B905"
@@ -94,8 +98,8 @@ const DashboardAdmin = () => {
             <QuickAccessBox
               title="Manajemen Anggota Survei"
               desc="Kelola dan atur struktur tim survei"
-              actText="Kelola"
-              hrefTo="anggota"
+              actText="Kelola Anggota"
+              hrefTo="anggota/survei"
               color="#E1B905"
               icon={<PeopleOutline sx={{ color: "#E1B905" }} />}
             />
@@ -106,6 +110,14 @@ const DashboardAdmin = () => {
               hrefTo="survei"
               color="#0080E8"
               icon={<NoteAddOutlined sx={{ color: "#0080E8" }} />}
+            />
+            <QuickAccessBox
+              title="Manajemen Semua Pengguna"
+              desc="Kelola dan atur semua pengguna"
+              actText="Kelola Pengguna"
+              hrefTo="pengguna"
+              color="#15A961"
+              icon={<PeopleOutline sx={{ color: "#15A961" }} />}
             />
           </div>
         </SectionDashboard>
