@@ -2,6 +2,9 @@ import { Controller, useForm } from "react-hook-form";
 import { MainInput } from "../components/input/Input";
 import AppLayout from "../layouts/admin/AdminLayout"
 import { Button } from "../components/buttons/Button";
+import { useEffect } from "react";
+import { CONFIG } from "../config/main.config";
+import Swal from "sweetalert2";
 
 const BoxContainer = ({ children, title = "", subtitle = "" }) => {
     return (
@@ -16,17 +19,83 @@ const BoxContainer = ({ children, title = "", subtitle = "" }) => {
 }
 
 const ProfilePage = () => {
-    const formProfile = useForm();
+    const formProfile = useForm({
+        mode: "onSubmit"
+    });
 
-    const handleSubmitProfile = (data) => {
-        console.log(data)
-    }
+    const formPassword = useForm({
+        mode: "onSubmit"
+    });
+
+    const { reset } = formProfile;
+
+    useEffect(() => {
+        const userDataString = localStorage.getItem(CONFIG.DATA_USER);
+        if (userDataString) {
+            try {
+                const userData = JSON.parse(userDataString);
+                reset({
+                    email: userData.email || '',
+                    name: userData.name || ''
+                });
+            } catch (error) {
+                console.error("Failed to parse user data from localStorage", error);
+            }
+        }
+    }, [reset]);
+
+    const handleSubmitProfile = async (data) => {
+        try {
+            // Tempat untuk fetch ke API nanti
+            // const response = await fetch('/api/update-profile', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(data)
+            // });
+
+            Swal.fire({
+                title: 'Sukses!',
+                text: 'Profil berhasil diperbarui.',
+                icon: 'success',
+                confirmButtonText: 'OK'
+            });
+        } catch (error) {
+            console.error("Error saat mengirim data profil:", error);
+            Swal.fire({
+                title: 'Gagal!',
+                text: 'Terjadi kesalahan saat memperbarui profil.',
+                icon: 'error',
+                confirmButtonText: 'Coba Lagi'
+            });
+        }
+    };
+
+    const handleSubmitPassword = async (data) => {
+        try {
+            // Simulasi sukses
+            Swal.fire({
+                title: 'Sukses!',
+                text: 'Password berhasil diubah.',
+                icon: 'success',
+                confirmButtonText: 'OK'
+            });
+        } catch (error) {
+            console.error("Error saat mengganti password:", error);
+            Swal.fire({
+                title: 'Gagal!',
+                text: 'Terjadi kesalahan saat mengganti password.',
+                icon: 'error',
+                confirmButtonText: 'Coba Lagi'
+            });
+        }
+    };
 
     return (
         <AppLayout page="Profil Saya">
-            <div className="grid grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 pb-6 sm:pb-0 md:grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                {/* Informasi Akun */}
                 <BoxContainer title="Informasi Akun" subtitle="Update informasi profil Anda">
-                    <form onSubmit={formProfile.handleSubmit()} className="flex flex-col items-start gap-4">
+                    <form onSubmit={formProfile.handleSubmit(handleSubmitProfile)} className="flex flex-col items-start gap-4">
                         <Controller
                             name="email"
                             control={formProfile.control}
@@ -71,12 +140,73 @@ const ProfilePage = () => {
                         <Button text="Simpan Perubahan" type="submit" />
                     </form>
                 </BoxContainer>
-                <BoxContainer title="Ganti Password" subtitle="Update password Anda">
 
+                {/* Ganti Password */}
+                <BoxContainer title="Ganti Password" subtitle="Update password Anda">
+                    <form onSubmit={formPassword.handleSubmit(handleSubmitPassword)} className="flex flex-col items-start gap-4">
+                        <Controller
+                            name="oldPassword"
+                            control={formPassword.control}
+                            rules={{
+                                required: 'Password lama wajib diisi',
+                            }}
+                            render={({ field, fieldState: { error } }) => (
+                                <MainInput
+                                    {...field}
+                                    type="password"
+                                    text="Password Lama"
+                                    placeholder="••••••••"
+                                    errorMsg={error?.message || ''}
+                                />
+                            )}
+                        />
+
+                        <Controller
+                            name="newPassword"
+                            control={formPassword.control}
+                            rules={{
+                                required: 'Password baru wajib diisi',
+                                minLength: {
+                                    value: 6,
+                                    message: 'Password minimal 6 karakter',
+                                },
+                            }}
+                            render={({ field, fieldState: { error } }) => (
+                                <MainInput
+                                    {...field}
+                                    type="password"
+                                    text="Password Baru"
+                                    placeholder="••••••••"
+                                    errorMsg={error?.message || ''}
+                                />
+                            )}
+                        />
+
+                        <Controller
+                            name="confirmPassword"
+                            control={formPassword.control}
+                            rules={{
+                                required: 'Konfirmasi password wajib diisi',
+                                validate: (value) =>
+                                    value === formPassword.getValues('newPassword') || 'Konfirmasi password tidak cocok',
+                            }}
+                            render={({ field, fieldState: { error } }) => (
+                                <MainInput
+                                    {...field}
+                                    type="password"
+                                    text="Konfirmasi Password"
+                                    placeholder="••••••••"
+                                    errorMsg={error?.message || ''}
+                                />
+                            )}
+                        />
+
+                        <Button text="Ganti Password" type="submit" />
+                    </form>
                 </BoxContainer>
             </div>
         </AppLayout>
-    )
-}
+    );
+};
 
 export default ProfilePage;
