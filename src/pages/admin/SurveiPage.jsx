@@ -66,14 +66,14 @@ export const SurveiPage = () => {
           type: "survei",
         });
 
+        await fetchSurveys();
+        
         await Swal.fire({
           title: 'Terhapus!',
           text: `Data ${item?.nama_program || ""} berhasil dihapus.`,
           icon: 'success',
         });
 
-        // 🔄 Trigger refresh data list, jika kamu punya
-        // await fetchData(); // opsional
 
       }
     } catch (error) {
@@ -109,7 +109,7 @@ export const SurveiPage = () => {
           </button>,
           <button
             key="hapus"
-            className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
+            className="px-4 py-2 hover:bg-red-300 w-full flex justify-start"
             onClick={() => handleDeleteBtn(item)}
           >
             Hapus
@@ -119,24 +119,24 @@ export const SurveiPage = () => {
     ),
   }));
 
+  const fetchSurveys = async () => {
+    try {
+      const data = await GetAllSurveys();
+      setSurveys(data);
+    } catch (error) {
+      console.error("Gagal mengambil survei:", error.message);
+      Swal.fire({
+        icon: 'error',
+        title: 'Gagal Memuat Data',
+        text: error.message || 'Terjadi kesalahan saat mengambil data survei.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   useEffect(() => {
-    const fetchSurveys = async () => {
-      try {
-        const data = await GetAllSurveys();
-        setSurveys(data);
-      } catch (error) {
-        console.error("Gagal mengambil survei:", error.message);
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal Memuat Data',
-          text: error.message || 'Terjadi kesalahan saat mengambil data survei.',
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchSurveys();
   }, []);
 

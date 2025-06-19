@@ -2,7 +2,7 @@ import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { useState } from "react";
 
 const StyleFieldInput =
-  "w-full py-2.5 text-base placeholder:text-[0.9rem] bg-transparent focus:outline-none";
+  "w-full py-2.5 text-base placeholder:text-[0.9rem] focus:outline-none";
 
 const FieldInput = ({ children, variant, isError = false }) => {
   return (
@@ -69,6 +69,8 @@ const MainInput = ({
   placeholder = "",
   text = "Input",
   autofocus = false,
+  disabled = false,
+  readonly = false,
 }) => {
   return (
     <div className="form-control flex flex-col gap-1 w-full">
@@ -85,8 +87,10 @@ const MainInput = ({
           autoFocus={autofocus}
           type="text"
           autoComplete={name}
-          className={`${StyleFieldInput} px-5`}
+          className={`${readonly || disabled ? "bg-gray-200" : "bg-white"} ${StyleFieldInput} px-5`}
           placeholder={placeholder}
+          readOnly={readonly}
+          disabled={disabled}
         />
       </FieldInput>
       <small className="text-red-500 text-[0.8rem] ml-3">

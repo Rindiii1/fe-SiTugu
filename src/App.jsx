@@ -10,6 +10,7 @@ import HomePage from "./pages/HomePage";
 import "./styles/main.css";
 import { LogoutPage } from "./pages/LogoutPage";
 import { SurveiPage } from "./pages/admin/SurveiPage";
+import ProfilePage from "./pages/ProfilePage";
 
 function App() {
   const myRouter = createBrowserRouter([
@@ -20,9 +21,7 @@ function App() {
     {
       path: "/login",
       element: (
-        <RedirectIfLoggedIn>
-          <LoginPage />
-        </RedirectIfLoggedIn>
+        <LoginPage />
       ),
     },
     {
@@ -55,6 +54,10 @@ function App() {
         {
           path: "survei",
           element: <SurveiPage />,
+        },
+        {
+          path: "profil",
+          element: <ProfilePage />,
         },
       ],
     },

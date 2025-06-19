@@ -64,14 +64,14 @@ export const AppHeader = ({ pageTitle = "Performa 360", user = {}, onClickMenuBt
         {dropDownUser && (
           <div className="absolute right-0 top-14 w-44 bg-white rounded shadow-md border z-[901]">
             <Link
-              to="/profil"
+              to={`${user.role == "admin" ? "/admin/profil" : "/profil"}`}
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
             >
               Profil Saya
             </Link>
             <Link
               to="/logout"
-              className="block px-4 py-2 text-sm text-red-500 hover:bg-gray-100"
+              className="block px-4 py-2 text-sm text-red-500 hover:bg-red-300"
             >
               Logout
             </Link>
