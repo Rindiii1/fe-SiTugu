@@ -39,7 +39,7 @@ const PasswordInput = ({
           id={name}
           name={name}
           type={visible ? "text" : "password"}
-          value={value}
+          value={value ?? ''}
           onChange={onChange}
           onBlur={onBlur}
           autoComplete={name}
@@ -81,7 +81,7 @@ const MainInput = ({
         <input
           id={name}
           name={name}
-          value={value}
+          value={value ?? ''}
           onChange={onChange}
           onBlur={onBlur}
           autoFocus={autofocus}
