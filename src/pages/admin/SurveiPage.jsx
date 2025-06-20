@@ -33,8 +33,7 @@ export const SurveiPage = () => {
 
   const [anggotaSurvei, setAnggotaSurvei] = useState([]);
   const [selectedAnggota, setSelectedAnggota] = useState(null);
-
-
+  const [dibawahPengawasId, setDibawahPengawasId] = useState(null);
 
   const fetchUsersData = async () => {
     try {
@@ -152,22 +151,24 @@ export const SurveiPage = () => {
   }
 
   const generateHirarki = (anggotaList) => {
-    const pj = anggotaList.filter(a => a.role === "Penanggung Jawab");
+    const pj = anggotaList.find(a => a.role === "Penanggung Jawab");
     const pengawas = anggotaList.filter(a => a.role === "Pengawas");
     const pencacah = anggotaList.filter(a => a.role === "Pencacah");
 
     const hirarki = [];
 
-    pj.forEach(p => {
+    // Semua pengawas dan pencacah di bawah Penanggung Jawab
+    if (pj) {
       [...pengawas, ...pencacah].forEach(b => {
-        hirarki.push({ id_atasan: p.userId, id_bawahan: b.userId });
+        hirarki.push({ id_atasan: pj.userId, id_bawahan: b.userId });
       });
-    });
+    }
 
-    pengawas.forEach(p => {
-      pencacah.forEach(c => {
-        hirarki.push({ id_atasan: p.userId, id_bawahan: c.userId });
-      });
+    // Pencacah hanya satu pengawas
+    pencacah.forEach(pch => {
+      if (pch.pengawasId) {
+        hirarki.push({ id_atasan: pch.pengawasId, id_bawahan: pch.userId });
+      }
     });
 
     return hirarki;
@@ -439,7 +440,7 @@ export const SurveiPage = () => {
                 <option value="">- Pilih Anggota -</option>
                 {usersData.filter(u => u.role === 'user').map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.nama} ({u.email})
+                    [{u.id}] {u.nama}
                   </option>
                 ))}
               </select>
@@ -459,6 +460,28 @@ export const SurveiPage = () => {
               </select>
             </div>
 
+            {selectedAnggota?.surveiRole === "Pencacah" && (
+              <div className="mb-4">
+                <label className="block text-sm font-medium mb-1 text-gray-700">
+                  Pilih Pengawas Pembimbing
+                </label>
+                <select
+                  className="border border-gray-300 rounded-md px-4 py-2 w-full focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                  value={dibawahPengawasId || ''}
+                  onChange={(e) => setDibawahPengawasId(Number(e.target.value))}
+                >
+                  <option value="">- Pilih Pengawas -</option>
+                  {anggotaSurvei
+                    .filter(a => a.role === "Pengawas")
+                    .map((peng) => (
+                      <option key={peng.userId} value={peng.userId}>
+                        [{peng.userId}] {peng.nama}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
+
             <div className="flex">
               <Button type="success" onClick={(e) => {
                 e.preventDefault();
@@ -467,11 +490,22 @@ export const SurveiPage = () => {
                     const exist = prev.find(p => p.userId === selectedAnggota.id);
                     if (exist) return prev;
 
-                    return [...prev, {
+                    const newAnggota = {
                       userId: selectedAnggota.id,
                       nama: selectedAnggota.nama,
-                      role: selectedAnggota.surveiRole
-                    }];
+                      role: selectedAnggota.surveiRole,
+                    };
+
+                    // Jika pencacah, simpan pengawas pembimbingnya
+                    if (selectedAnggota.surveiRole === "Pencacah") {
+                      if (!dibawahPengawasId) {
+                        toast.error("Pencacah harus memilih satu pengawas.", { position: "bottom-right" });
+                        return prev;
+                      }
+                      newAnggota.pengawasId = dibawahPengawasId;
+                    }
+
+                    return [...prev, newAnggota];
                   });
                   setSelectedAnggota(null);
                 }
