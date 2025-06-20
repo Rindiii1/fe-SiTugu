@@ -55,7 +55,16 @@ function App() {
         },
         {
           path: "survei",
-          element: <SurveiPage />,
+          children: [
+            {
+              index: true,
+              element: <SurveiPage />,
+            },
+            {
+              path: "tambah",
+              element: <SurveiPage />,
+            }
+          ]
         },
         {
           path: "profil",

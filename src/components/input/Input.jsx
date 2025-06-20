@@ -100,6 +100,49 @@ const MainInput = ({
   );
 };
 
+const MainInputDate = ({
+  name = "tanggal",
+  value,
+  onChange,
+  onBlur,
+  errorMsg = "",
+  placeholder = "",
+  text = "Tanggal",
+  autofocus = false,
+  disabled = false,
+  readonly = false,
+}) => {
+  return (
+    <div className="form-control flex flex-col gap-1 w-full">
+      <label className="font-bold text-[0.9rem] w-fit" htmlFor={name}>
+        {text}
+      </label>
+      <FieldInput isError={errorMsg !== ""}>
+        <input
+          id={name}
+          name={name}
+          type="date"
+          value={value ?? ''}
+          onChange={onChange}
+          onBlur={onBlur}
+          autoFocus={autofocus}
+          autoComplete={name}
+          className={`${readonly || disabled ? "bg-gray-200" : "bg-white"} ${StyleFieldInput} px-5`}
+          placeholder={placeholder}
+          readOnly={readonly}
+          disabled={disabled}
+        />
+      </FieldInput>
+      <small className="text-red-500 text-[0.8rem] ml-3">
+        {errorMsg}
+      </small>
+    </div>
+  );
+};
+
+export default MainInputDate;
+
+
 const MainSelect = ({
   name = "Select",
   value,

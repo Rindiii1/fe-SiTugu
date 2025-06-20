@@ -31,6 +31,11 @@ const DashboardAdmin = () => {
   const [usersData, setUsersData] = useState([]);
   const [assessmentData, setAssessmentData] = useState([]);
 
+  const [showAllActivity, setShowAllActivity] = useState(false);
+
+  const allActivity = GetAllActivity();
+  const visibleActivity = showAllActivity ? allActivity : allActivity.slice(0, 5);
+
   useEffect(() => {
     const fetchDataStat = async () => {
       try {
@@ -140,7 +145,7 @@ const DashboardAdmin = () => {
               title="Tambah Survei Baru"
               desc="Mulai survei baru melalui formulir pembuatan."
               actText="Tambah survei"
-              hrefTo="survei"
+              hrefTo="survei/tambah"
               color="#0080E8"
               icon={<NoteAddOutlined sx={{ color: "#0080E8" }} />}
             />
@@ -157,35 +162,45 @@ const DashboardAdmin = () => {
 
         <SectionDashboard title="Aktivitas Terbaru">
           <div className="w-full bg-white rounded-md flex flex-col">
-            {GetAllActivity().length === 0 ? (
+            {allActivity.length === 0 ? (
               <div className="text-center text-gray-500 text-sm py-6">
                 Belum ada aktivitas terbaru.
               </div>
             ) : (
-              GetAllActivity().map((item, idx) => (
-                <LastActivityBox
-                  key={idx}
-                  title={item.title}
-                  desc={item.desc}
-                  date={item.date}
-                  type={item.type}
-                  color={
-                    item.type === 'profil'
-                      ? '#3b82f6'
-                      : item.type === 'survei'
-                        ? '#10b981'
-                        : item.type === 'anggota'
-                          ? '#f59e0b'
-                          : item.type === 'data'
-                            ? '#6366f1'
-                            : '#6b7280'
-                  }
-                />
-              ))
+              <>
+                {visibleActivity.map((item, idx) => (
+                  <LastActivityBox
+                    key={idx}
+                    title={item.title}
+                    desc={item.desc}
+                    date={item.date}
+                    type={item.type}
+                    color={
+                      item.type === 'profil'
+                        ? '#3b82f6'
+                        : item.type === 'survei'
+                          ? '#10b981'
+                          : item.type === 'anggota'
+                            ? '#f59e0b'
+                            : item.type === 'data'
+                              ? '#6366f1'
+                              : '#6b7280'
+                    }
+                  />
+                ))}
+
+                {allActivity.length > 5 && (
+                  <button
+                    onClick={() => setShowAllActivity(true)}
+                    className="text-blue-600 hover:bg-gray-200 py-3 w-full text-sm mt-3 self-center"
+                  >
+                    Tampilkan semua aktivitas
+                  </button>
+                )}
+              </>
             )}
           </div>
         </SectionDashboard>
-
 
       </div>
     </AppLayout>

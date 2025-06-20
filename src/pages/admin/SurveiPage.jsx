@@ -1,17 +1,20 @@
-import { NoteAddOutlined } from "@mui/icons-material";
+import { NoteAddOutlined, PersonAddOutlined } from "@mui/icons-material";
 import { Button } from "../../components/buttons/Button";
 import AppLayout from "../../layouts/admin/AdminLayout";
 import Table from "../../components/table/Table";
-import { DeleteSurvey, DownloadSurvey, GetAllSurveys } from "../../api/survei/Survei";
+import { AddSurvey, DeleteSurvey, DownloadSurvey, GetAllSurveys } from "../../api/survei/Survei";
 import { MoreButton } from "../../components/buttons/MoreButton";
 import Swal from "sweetalert2";
 import { AddActivity } from "../../utils/Activity";
 import { useEffect, useState } from "react";
 import { FormModal } from "../../components/form/FormModal";
-import { MainInput } from "../../components/input/Input";
+import MainInputDate, { MainInput } from "../../components/input/Input";
 import { Controller, useForm } from "react-hook-form";
 import { DateFormat } from "../../utils/DateFormat";
 import { toast } from "react-toastify";
+import { useLocation, useNavigate } from "react-router";
+import { GetAllUsers } from "../../api/users/Users";
+import { CONFIG } from "../../config/main.config";
 
 export const SurveiPage = () => {
 
@@ -23,7 +26,58 @@ export const SurveiPage = () => {
   const [dataEdit, setDataEdit] = useState([]);
   const [surveys, setSurveys] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [usersData, setUsersData] = useState([]);
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [anggotaSurvei, setAnggotaSurvei] = useState([]);
+  const [selectedAnggota, setSelectedAnggota] = useState(null);
+
+
+
+  const fetchUsersData = async () => {
+    try {
+      const cached = localStorage.getItem(CONFIG.DATA_USER_LIST);
+
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed)) {
+            setUsersData(parsed);
+            return;
+          }
+        } catch (parseError) {
+          console.warn("Gagal parse cache users:", parseError);
+        }
+      }
+
+      const getUsersData = await GetAllUsers();
+
+      if (Array.isArray(getUsersData)) {
+        const filteredUsers = getUsersData.filter(u => u.role === 'user');
+        setUsersData(filteredUsers);
+        localStorage.setItem(CONFIG.DATA_USER_LIST, JSON.stringify(filteredUsers));
+      }
+
+    } catch (error) {
+      console.error("Gagal mengambil data pengguna:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsersData();
+  }, [])
+
+  const isFormTambahOpen = location.pathname.endsWith("/tambah");
+
+  const handleOpenFormTambah = () => {
+    navigate("tambah");
+  };
+
+  const handleCloseFormTambah = () => {
+    navigate("/admin/survei");
+  };
 
   const formEdit = useForm({
     mode: "onSubmit",
@@ -97,6 +151,29 @@ export const SurveiPage = () => {
     setDataEdit(item)
   }
 
+  const generateHirarki = (anggotaList) => {
+    const pj = anggotaList.filter(a => a.role === "Penanggung Jawab");
+    const pengawas = anggotaList.filter(a => a.role === "Pengawas");
+    const pencacah = anggotaList.filter(a => a.role === "Pencacah");
+
+    const hirarki = [];
+
+    pj.forEach(p => {
+      [...pengawas, ...pencacah].forEach(b => {
+        hirarki.push({ id_atasan: p.userId, id_bawahan: b.userId });
+      });
+    });
+
+    pengawas.forEach(p => {
+      pencacah.forEach(c => {
+        hirarki.push({ id_atasan: p.userId, id_bawahan: c.userId });
+      });
+    });
+
+    return hirarki;
+  };
+
+
   const handleDeleteBtn = async (item) => {
     try {
       const resultConfirm = await Swal.fire({
@@ -137,6 +214,68 @@ export const SurveiPage = () => {
       });
     }
   };
+
+  const handleSubmitAdd = async (data) => {
+    if (anggotaSurvei.length === 0) {
+      toast.error("Minimal 1 anggota harus ditambahkan", {
+        type: "error",
+        isLoading: false,
+        autoClose: 5000,
+        closeOnClick: false,
+        draggable: true,
+        position: "bottom-right",
+      });
+      return;
+    }
+
+    const payload = {
+      ...data,
+      anggota: anggotaSurvei,
+      hirarki: generateHirarki(anggotaSurvei),
+    };
+
+    try {
+      setLoading(true);
+
+      const result = await AddSurvey(payload);
+
+      AddActivity({
+        title: "Menambahkan Survei",
+        desc: `Berhasil menambahkan survei ${data?.nama_program || ""}.`,
+        type: "survei",
+      });
+
+      await Swal.fire({
+        icon: "success",
+        title: "Berhasil!",
+        text: result?.message || "Survei berhasil ditambahkan.",
+      });
+
+
+      handleCloseFormTambah();
+      formAdd.reset();
+      setAnggotaSurvei([]);
+
+      await fetchSurveys();
+
+    } catch (error) {
+      AddActivity({
+        title: "Gagal Menambahkan Survei",
+        desc: `Terjadi kesalahan saat menambahkan survei.`,
+        type: "survei",
+      });
+
+      await Swal.fire({
+        icon: "error",
+        title: "Gagal Menambahkan Survei",
+        text: error.message || "Terjadi kesalahan saat menambahkan survei.",
+      });
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   const handleSubmitEdit = () => {
     alert("Handle Submit Edit");
@@ -209,7 +348,7 @@ export const SurveiPage = () => {
           data={dataTable}
           rowsPerPage={5}
           optionsField={
-            <Button text="Tambah Survei" icon={<NoteAddOutlined />} />
+            <Button text="Tambah Survei" onClick={handleOpenFormTambah} icon={<NoteAddOutlined />} />
           }
         />
       </div>
@@ -229,6 +368,142 @@ export const SurveiPage = () => {
             )}
           />
           <Button />
+        </FormModal>
+      )}
+      {isFormTambahOpen && (
+        <FormModal
+          onClose={handleCloseFormTambah}
+          onSubmit={formAdd.handleSubmit(handleSubmitAdd)}
+        >
+          <h1 className="text-xl font-bold">Mulai Survei Baru, Yuk</h1>
+          <Controller
+            name="nama_program"
+            control={formAdd.control}
+            rules={{ required: "Nama survei wajib diisi" }}
+            render={({ field, fieldState: { error } }) => (
+              <MainInput
+                {...field}
+                errorMsg={error?.message}
+                text="Nama Survei"
+                placeholder="Masukkan nama survei"
+              />
+            )}
+          />
+          <Controller
+            name="tanggal"
+            control={formAdd.control}
+            rules={
+              { required: "Deskrip wajib diisi" }
+            }
+            render={({ field, fieldState: { error } }) => (
+              <MainInputDate
+                {...field}
+                errorMsg={error?.message}
+                text="Tanggal Survei"
+                placeholder="Pilih tanggal"
+              />
+            )}
+          />
+          <Controller
+            name="deskripsi"
+            control={formAdd.control}
+            rules={{
+              maxLength: {
+                value: 255,
+                message: 'Deskripsi maksimal 255 karakter',
+              }
+            }}
+            render={({ field, fieldState: { error } }) => (
+              <MainInput
+                {...field}
+                errorMsg={error?.message}
+                text="Deskripsi Survei"
+                placeholder="Masukkan deskripsi survei"
+              />
+            )}
+          />
+
+          <div className="w-full flex flex-col gap-2 border-y-2 py-4 border-gray-300">
+            <h4 className="font-bold text-[0.9rem] w-fit">Tambah Anggota</h4>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-1 text-gray-700">Pilih Anggota</label>
+              <select
+                className="border border-gray-300 rounded-md px-4 py-2 w-full focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                value={selectedAnggota?.id || ''}
+                onChange={(e) => {
+                  const user = usersData.find(u => u.id === Number(e.target.value));
+                  setSelectedAnggota(user);
+                }}
+              >
+                <option value="">- Pilih Anggota -</option>
+                {usersData.filter(u => u.role === 'user').map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.nama} ({u.email})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-1 text-gray-700">Pilih Peran</label>
+              <select
+                className="border border-gray-300 rounded-md px-4 py-2 w-full focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                onChange={(e) => setSelectedAnggota(prev => ({ ...prev, surveiRole: e.target.value }))}
+                value={selectedAnggota?.surveiRole || ''}
+              >
+                <option value="">- Pilih Peran di Survei -</option>
+                <option value="Penanggung Jawab">Penanggung Jawab</option>
+                <option value="Pengawas">Pengawas</option>
+                <option value="Pencacah">Pencacah</option>
+              </select>
+            </div>
+
+            <div className="flex">
+              <Button type="success" onClick={(e) => {
+                e.preventDefault();
+                if (selectedAnggota && selectedAnggota.surveiRole) {
+                  setAnggotaSurvei(prev => {
+                    const exist = prev.find(p => p.userId === selectedAnggota.id);
+                    if (exist) return prev;
+
+                    return [...prev, {
+                      userId: selectedAnggota.id,
+                      nama: selectedAnggota.nama,
+                      role: selectedAnggota.surveiRole
+                    }];
+                  });
+                  setSelectedAnggota(null);
+                }
+              }} icon={<PersonAddOutlined />} text="Tambah Anggota" />
+            </div>
+
+            {anggotaSurvei.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="table-auto w-full border border-gray-300 text-sm">
+                  <thead className="bg-gray-100 text-left text-gray-700">
+                    <tr>
+                      <th className="px-4 py-2 border-b">#</th>
+                      <th className="px-4 py-2 border-b">ID</th>
+                      <th className="px-4 py-2 border-b">Nama</th>
+                      <th className="px-4 py-2 border-b">Peran</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {anggotaSurvei.map((a, i) => (
+                      <tr key={i} className="hover:bg-gray-50">
+                        <td className="px-4 py-2 border-b">{i + 1}</td>
+                        <td className="px-4 py-2 border-b">{a?.userId || "-"}</td>
+                        <td className="px-4 py-2 border-b">{a?.nama || "-"}</td>
+                        <td className="px-4 py-2 border-b">{a?.role || "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+          <Button text="Simpan" />
         </FormModal>
       )}
     </AppLayout>
