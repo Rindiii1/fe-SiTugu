@@ -1,54 +1,81 @@
 export const DateFormat = (isoString, options = {}) => {
-    const tanggal = new Date(isoString);
+  const tanggal = new Date(isoString);
 
-    const hariList = [
-        'Minggu', 'Senin', 'Selasa', 'Rabu',
-        'Kamis', 'Jumat', 'Sabtu'
-    ];
+  const hariList = [
+    'Minggu', 'Senin', 'Selasa', 'Rabu',
+    'Kamis', 'Jumat', 'Sabtu'
+  ];
 
-    const bulanList = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-    ];
+  const bulanList = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
 
-    const hariNama = hariList[tanggal.getDay()];
-    const tanggalAngka = tanggal.getDate();
-    const bulanNama = bulanList[tanggal.getMonth()];
-    const tahun = tanggal.getFullYear();
+  const hariNama = hariList[tanggal.getDay()];
+  const tanggalAngka = tanggal.getDate();
+  const bulanNama = bulanList[tanggal.getMonth()];
+  const tahun = tanggal.getFullYear();
 
-    const {
-        includeDay = true,
-        includeDate = true,
-        includeMonth = true,
-        includeYear = true,
-        only = null, // bisa 'day', 'date', 'month', 'year'
-    } = options;
+  const jam = tanggal.getHours().toString().padStart(2, '0');
+  const menit = tanggal.getMinutes().toString().padStart(2, '0');
+  const detik = tanggal.getSeconds().toString().padStart(2, '0');
+  const waktuLengkap = `${jam}:${menit}:${detik}`;
 
-    // Khusus untuk opsi "only"
-    if (only === 'day') return hariNama;
-    if (only === 'date') return `${tanggalAngka} ${bulanNama} ${tahun}`;
-    if (only === 'month') return bulanNama;
-    if (only === 'year') return `${tahun}`;
-    if (only === 'dateOnly') return `${tanggalAngka}`;
-    if (only === 'dayDate') return `${hariNama}, ${tanggalAngka}`;
+  const {
+    includeDay = true,
+    includeDate = true,
+    includeMonth = true,
+    includeYear = true,
+    includeTime = false,
+    only = null,
+  } = options;
 
-    // Default format: "Senin, 16 Juni 2025"
-    let parts = [];
+  // Mode khusus "only"
+  if (only === 'day') return hariNama;
+  if (only === 'date') return `${tanggalAngka} ${bulanNama} ${tahun}`;
+  if (only === 'month') return bulanNama;
+  if (only === 'year') return `${tahun}`;
+  if (only === 'dateOnly') return `${tanggalAngka}`;
+  if (only === 'dayDate') return `${hariNama}, ${tanggalAngka}`;
+  if (only === 'time') return waktuLengkap;
 
-    if (includeDay) parts.push(hariNama);
+  // Format default
+  let parts = [];
 
-    if (includeDate || includeMonth || includeYear) {
-        let datePart = [];
-        if (includeDate) datePart.push(tanggalAngka);
-        if (includeMonth) datePart.push(bulanNama);
-        if (includeYear) datePart.push(tahun);
-        parts.push(datePart.join(' '));
-    }
+  if (includeDay) parts.push(hariNama);
 
-    return parts.join(', ');
+  if (includeDate || includeMonth || includeYear) {
+    let datePart = [];
+    if (includeDate) datePart.push(tanggalAngka);
+    if (includeMonth) datePart.push(bulanNama);
+    if (includeYear) datePart.push(tahun);
+    parts.push(datePart.join(' '));
+  }
+
+  if (includeTime) {
+    parts[parts.length - 1] += ` (${waktuLengkap})`;
+  }
+
+  return parts.join(', ');
 };
 
 
+// DateFormat("2025-06-17T09:00:00.000Z")
+// // 👉 "Selasa, 17 Juni 2025"
+
+// DateFormat("2025-06-17T09:00:00.000Z", { includeTime: true })
+// // 👉 "Selasa, 17 Juni 2025 (09:00:00)"
+
+// DateFormat("2025-06-17T09:00:00.000Z", {
+//   includeDay: false,
+//   includeMonth: true,
+//   includeYear: false,
+//   includeTime: true
+// })
+// // 👉 "17 Juni (09:00:00)"
+
+// DateFormat("2025-06-17T09:00:00.000Z", { only: 'time' })
+// // 👉 "09:00:00"
 
 // DateFormat("2025-06-17T09:41:52.000Z")
 // // 👉 "Selasa, 17 Juni 2025"

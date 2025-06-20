@@ -89,6 +89,7 @@ const UsersPage = () => {
 
     const handleSubmitEdit = async (dataFormEdit) => {
         try {
+            setLoading(true);
             const { id, confirmPassword, newPassword, ...rest } = dataFormEdit;
             const payload = {
                 ...rest,
@@ -129,11 +130,14 @@ const UsersPage = () => {
                 desc: `Gagal memperbarui pengguna ${dataFormEdit.nama || ""}`,
                 type: "anggota",
             });
+        } finally {
+            setLoading(false);
         }
     };
 
     const handleSubmitAdd = async (dataFormAdd) => {
         try {
+            setLoading(true);
             const { confirmPassword, ...payload } = dataFormAdd;
 
             await AddUser(payload);
@@ -169,6 +173,8 @@ const UsersPage = () => {
                 desc: `Gagal menambahkan pengguna ${dataFormAdd.nama || ""}`,
                 type: "anggota",
             });
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -345,7 +351,7 @@ const UsersPage = () => {
                             />
                         )}
                     />
-                    <Button type="submit" text="Simpan Perubahan" />
+                    <Button type="submit" isLoading={loading} text="Simpan Perubahan" />
                 </FormModal>
             )}
             {showAddForm && (
@@ -438,7 +444,7 @@ const UsersPage = () => {
                             />
                         )}
                     />
-                    <Button type="submit" text="Simpan" />
+                    <Button type="submit" isLoading={loading} text="Simpan" />
                 </FormModal>
             )}
         </AppLayout>

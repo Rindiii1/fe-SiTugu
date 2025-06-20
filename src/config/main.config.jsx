@@ -4,6 +4,7 @@ export const CONFIG = {
   DATA_USER: "PRFMA360_USER",
   REMEMBER_ME: "PRFMA360_REMEMBER",
   BASE_URL: "http://localhost:3000",
+  // BASE_URL: "https://nm4rkgnc-3000.asse.devtunnels.ms",
   // BASE_URL: "https://performa360-backend.vercel.app/api",
   LAST_ACT: "PRFMA360_LST_ACT",
 };

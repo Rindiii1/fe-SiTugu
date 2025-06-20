@@ -119,7 +119,7 @@ const Table = ({ columns, data, rowsPerPage = 5, showFilter = true, optionsField
           {optionsField}
         </div>
         {showFilter && (
-          <div className="flex flex-row justify-end gap-2 items-center">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 items-end sm:items-center">
             {filterKey && (
               <input
                 type="text"
@@ -131,11 +131,11 @@ const Table = ({ columns, data, rowsPerPage = 5, showFilter = true, optionsField
                   setFilterText(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="filter-input"
+                className="w-full max-w-[600px] px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-400 bg-white"
               />
             )}
             <DropDown
-              label="Filter"
+              label="Pencarian"
               items={columns.slice(0, -1).map((col) => col.accessor)}
               onSelect={(val) => {
                 setFilterKey(val === "Semua" ? "" : val);

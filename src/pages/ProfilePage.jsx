@@ -2,7 +2,7 @@ import { Controller, useForm } from "react-hook-form";
 import { MainInput, PasswordInput } from "../components/input/Input";
 import AppLayout from "../layouts/admin/AdminLayout"
 import { Button } from "../components/buttons/Button";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { CONFIG } from "../config/main.config";
 import Swal from "sweetalert2";
 import { GetAllUsers, UpdateUser } from "../api/users/Users";
@@ -26,6 +26,7 @@ const ProfilePage = () => {
 
     const { setUser } = useContext(AuthContext);
     const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState(false);
 
     const formProfile = useForm({
         mode: "onSubmit"
@@ -80,6 +81,7 @@ const ProfilePage = () => {
 
     const handleSubmitProfile = async (data) => {
         try {
+            setIsLoading(true);
             const { id, ...payload } = data;
             await UpdateUser(id, payload);
 
@@ -129,19 +131,21 @@ const ProfilePage = () => {
                 desc: `Gagal memperbarui profil saya`,
                 type: "profil",
             });
+        } finally {
+            setIsLoading(false);
         }
     };
 
 
     const handleSubmitPassword = async (data) => {
         try {
+            setIsLoading(true);
             const userDataString = localStorage.getItem(CONFIG.DATA_USER);
 
             if (!userDataString) return;
 
             const { password } = data;
 
-            // Pastikan password tidak kosong sebelum mengirim
             if (!password || password.trim() === "") {
                 Swal.fire({
                     title: 'Validasi Gagal!',
@@ -149,6 +153,19 @@ const ProfilePage = () => {
                     icon: 'warning',
                     confirmButtonText: 'OK'
                 });
+                return;
+            }
+
+            const confirmResult = await Swal.fire({
+                title: 'Apakah Anda yakin?',
+                text: 'Anda akan mengganti password Anda.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, ganti password',
+                cancelButtonText: 'Batal'
+            });
+
+            if (!confirmResult.isConfirmed) {
                 return;
             }
 
@@ -190,8 +207,11 @@ const ProfilePage = () => {
                 desc: "Gagal mengganti password sendiri",
                 type: "profil",
             });
+        } finally {
+            setIsLoading(false);
         }
     };
+
 
     return (
         <AppLayout page="Profil Saya">
@@ -234,13 +254,13 @@ const ProfilePage = () => {
                             render={({ field, fieldState: { error } }) => (
                                 <MainInput
                                     {...field}
-                                    text="Masukkan Nama"
-                                    placeholder="Nama Lengkap"
+                                    text="Nama"
+                                    placeholder="Masukkan Nama"
                                     errorMsg={error?.message || ''}
                                 />
                             )}
                         />
-                        <Button text="Simpan Perubahan" type="submit" />
+                        <Button isLoading={isLoading} text="Simpan Perubahan" type="submit" />
                     </form>
                 </BoxContainer>
 
@@ -290,7 +310,7 @@ const ProfilePage = () => {
                                 />
                             )}
                         />
-                        <Button text="Ganti Password" type="submit" />
+                        <Button isLoading={isLoading} text="Ganti Password" type="submit" />
                     </form>
                 </BoxContainer>
             </div>

@@ -71,8 +71,6 @@ export const UpdateUser = async (id, data) => {
             body: JSON.stringify(data),
         });
 
-        console.log("Response", response)
-
         const isJson = response.headers.get("content-type")?.includes("application/json");
         const result = isJson ? await response.json() : null;
 

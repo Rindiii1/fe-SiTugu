@@ -69,7 +69,8 @@ export const SurveiPage = () => {
 
       try {
         const parsed = JSON.parse(error.message);
-        parsedMessage = typeof parsed === 'string' ? parsed : JSON.stringify(parsed);
+        console.log("parsed: ", parsed)
+        parsedMessage = parsed.message;
       } catch {
         console.error("Error while download: ", error);
       }
@@ -78,12 +79,14 @@ export const SurveiPage = () => {
       toast.update(toastId, {
         render: (
           <p>
-            Gagal mengunduh survey: <i>{parsedMessage}</i>
+            Pesan kesalahan: <i>{parsedMessage}</i>
           </p>
         ),
         type: "error",
         isLoading: false,
         autoClose: 5000,
+        closeOnClick: false,
+        draggable: true,
         position: "bottom-right",
       });
     }

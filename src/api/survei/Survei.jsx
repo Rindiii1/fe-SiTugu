@@ -65,7 +65,7 @@ export const DownloadSurvey = async (id) => {
 
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(`Gagal mengunduh file: ${errorText}`);
+            throw new Error(`${errorText}`);
         }
 
         const blob = await response.blob();

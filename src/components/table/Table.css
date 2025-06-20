@@ -41,21 +41,6 @@
   transition-duration: 150ms;
 }
 
-.filter-input {
-  padding: 8px;
-  width: 300px;
-  max-width: 600px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-.filter-input:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
-  background-color: #fff;
-}
-
 .pagination-container {
   display: flex;
   justify-content: space-between;

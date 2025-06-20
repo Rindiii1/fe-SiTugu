@@ -5,7 +5,7 @@ const CheckBox = ({ checked, onchange }) => {
     return (
         <StyledWrapper>
             <div className="cntr">
-                <input defaultChecked onChange={onchange} checked={checked ?? false} type="checkbox" id="cbx" className="hidden-xs-up" />
+                <input onChange={onchange} checked={checked ?? false} type="checkbox" id="cbx" className="hidden-xs-up" />
                 <label htmlFor="cbx" className="cbx" />
             </div>
         </StyledWrapper>
