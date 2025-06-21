@@ -272,6 +272,8 @@ export const SurveiPage = () => {
         text: error.message || "Terjadi kesalahan saat menambahkan survei.",
       });
 
+      formAdd.reset();
+
     } finally {
       setLoading(false);
     }
@@ -482,34 +484,69 @@ export const SurveiPage = () => {
               </div>
             )}
 
-            <div className="flex">
-              <Button type="success" onClick={(e) => {
-                e.preventDefault();
-                if (selectedAnggota && selectedAnggota.surveiRole) {
-                  setAnggotaSurvei(prev => {
-                    const exist = prev.find(p => p.userId === selectedAnggota.id);
-                    if (exist) return prev;
-
-                    const newAnggota = {
-                      userId: selectedAnggota.id,
-                      nama: selectedAnggota.nama,
-                      role: selectedAnggota.surveiRole,
-                    };
-
-                    // Jika pencacah, simpan pengawas pembimbingnya
-                    if (selectedAnggota.surveiRole === "Pencacah") {
-                      if (!dibawahPengawasId) {
-                        toast.error("Pencacah harus memilih satu pengawas.", { position: "bottom-right" });
+            <div className="flex flex-row w-full">
+              <div className="flex-1">
+                <Button typeVariant="success" onClick={(e) => {
+                  e.preventDefault();
+                  if (selectedAnggota && selectedAnggota.surveiRole) {
+                    setAnggotaSurvei(prev => {
+                      const exist = prev.find(p => p.userId === selectedAnggota.id);
+                      if (exist) {
+                        toast.error("Anggota sudah terpilih. Silakan pilih anggota lain", {
+                          type: "error",
+                          isLoading: false,
+                          autoClose: 5000,
+                          closeOnClick: false,
+                          draggable: true,
+                          position: "bottom-right",
+                        })
                         return prev;
                       }
-                      newAnggota.pengawasId = dibawahPengawasId;
-                    }
 
-                    return [...prev, newAnggota];
-                  });
-                  setSelectedAnggota(null);
-                }
-              }} icon={<PersonAddOutlined />} text="Tambah Anggota" />
+                      const newAnggota = {
+                        userId: selectedAnggota.id,
+                        nama: selectedAnggota.nama,
+                        role: selectedAnggota.surveiRole,
+                      };
+
+                      // Jika pencacah, simpan pengawas pembimbingnya
+                      if (selectedAnggota.surveiRole === "Pencacah") {
+                        if (!dibawahPengawasId) {
+                          toast.error("Pencacah harus memilih satu pengawas.", { position: "bottom-right" });
+                          return prev;
+                        }
+                        newAnggota.pengawasId = dibawahPengawasId;
+                      }
+
+                      return [...prev, newAnggota];
+                    });
+                    setSelectedAnggota(null);
+                  }
+                }} icon={<PersonAddOutlined />} text="Tambah Anggota" />
+              </div>
+              {anggotaSurvei.length > 0 && (
+                <div>
+                  <Button
+                    onClick={() => {
+                      Swal.fire({
+                        title: 'Apakah Anda yakin?',
+                        text: "Semua anggota dalam tabel saat ini akan dihapus.",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Ya, reset',
+                        cancelButtonText: 'Batal',
+                      }).then((result) => {
+                        if (result.isConfirmed) {
+                          setAnggotaSurvei([]);
+                          Swal.fire('Direset!', 'Data anggota telah direset.', 'success');
+                        }
+                      });
+                    }}
+                    text="Reset anggota"
+                    typeVariant="ghost"
+                  />
+                </div>
+              )}
             </div>
 
             {anggotaSurvei.length > 0 && (

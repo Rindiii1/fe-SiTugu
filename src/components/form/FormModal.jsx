@@ -6,7 +6,10 @@ export const FormModal = ({ children, onClose, onSubmit }) => {
 
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (modalRef.current && !modalRef.current.contains(event.target)) {
+            const isClickInsideModal = modalRef.current && modalRef.current.contains(event.target);
+            const isSwalElement = event.target.closest('.swal2-container');
+
+            if (!isClickInsideModal && !isSwalElement) {
                 onClose?.();
             }
         };
