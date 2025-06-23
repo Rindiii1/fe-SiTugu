@@ -63,6 +63,10 @@ function App() {
             {
               path: "tambah",
               element: <SurveiPage />,
+            },
+            {
+              path: "ubah/:id",
+              element: <SurveiPage />,
             }
           ]
         },

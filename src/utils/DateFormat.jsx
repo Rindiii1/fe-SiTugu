@@ -102,3 +102,11 @@ export const DateFormat = (isoString, options = {}) => {
 //   includeYear: false
 // })
 // // 👉 "17 Juni"
+
+
+
+
+
+export const formatDateToInput = (isoDateStr) => {
+  return isoDateStr.split('T')[0]; // dari "2024-05-20T00:00:00.000Z" jadi "2024-05-20"
+};

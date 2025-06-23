@@ -140,7 +140,6 @@ const MainInputDate = ({
   );
 };
 
-export default MainInputDate;
 
 
 const MainSelect = ({
@@ -190,4 +189,4 @@ const MainSelect = ({
 
 
 
-export { MainInput, MainSelect, PasswordInput };
+export { MainInput, MainSelect, PasswordInput, MainInputDate };
