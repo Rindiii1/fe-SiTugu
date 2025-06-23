@@ -194,7 +194,7 @@ const DashboardAdmin = () => {
                     onClick={() => setShowAllActivity(true)}
                     className="text-blue-600 hover:bg-gray-200 py-3 w-full text-sm mt-3 self-center"
                   >
-                    Tampilkan semua aktivitas
+                    {showAllActivity ? "Semua aktivitas sudah ditampilkan" : "Tampilkan semua aktivitas"}
                   </button>
                 )}
               </>

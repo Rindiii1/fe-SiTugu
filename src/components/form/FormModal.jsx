@@ -8,8 +8,9 @@ export const FormModal = ({ children, onClose, onSubmit }) => {
         const handleClickOutside = (event) => {
             const isClickInsideModal = modalRef.current && modalRef.current.contains(event.target);
             const isSwalElement = event.target.closest('.swal2-container');
+            const isToastElement = event.target.closest('.Toastify__toast-container');
 
-            if (!isClickInsideModal && !isSwalElement) {
+            if (!isClickInsideModal && !isSwalElement && !isToastElement) {
                 onClose?.();
             }
         };

@@ -52,7 +52,7 @@ const LoginPage = () => {
 
     const slowNetworkToastTimeout = setTimeout(() => {
       toast.warning('Koneksi lambat atau server tidak merespon. Mohon tunggu atau coba lagi nanti.', {
-        autoClose: 5000,
+        autoClose: 10000,
         position: 'top-right',
       });
       console.error("Slow Network");
@@ -106,10 +106,16 @@ const LoginPage = () => {
     } catch (error) {
       console.error("Terjadi kesalahan saat login:", error.message);
 
+      let errorMessage = 'Terjadi kesalahan saat proses login.';
+
+      if (error.message.toLowerCase().includes('email') || error.message.toLowerCase().includes('password')) {
+        errorMessage = 'Email atau password yang dimasukkan salah. Silakan coba kembali.';
+      }
+
       Swal.fire({
         icon: 'error',
         title: 'Login Gagal',
-        text: error.message || 'Terjadi kesalahan tidak diketahui.',
+        text: errorMessage,
       });
 
       throw error;

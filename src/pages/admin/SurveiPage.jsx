@@ -174,6 +174,25 @@ export const SurveiPage = () => {
     return hirarki;
   };
 
+  const sortAnggotaSurveiByHirarki = (anggotaList) => {
+    const pj = anggotaList.find(a => a.role === "Penanggung Jawab");
+    const pengawasList = anggotaList.filter(a => a.role === "Pengawas");
+    const pencacahList = anggotaList.filter(a => a.role === "Pencacah");
+
+    const sorted = [];
+
+    if (pj) {
+      sorted.push(pj);
+    }
+
+    pengawasList.forEach(pengawas => {
+      sorted.push(pengawas);
+      const pencacahDiBawah = pencacahList.filter(p => p.pengawasId === pengawas.userId);
+      sorted.push(...pencacahDiBawah);
+    });
+
+    return sorted;
+  };
 
   const handleDeleteBtn = async (item) => {
     try {
@@ -396,7 +415,7 @@ export const SurveiPage = () => {
             name="tanggal"
             control={formAdd.control}
             rules={
-              { required: "Deskrip wajib diisi" }
+              { required: "Deskripsi wajib diisi" }
             }
             render={({ field, fieldState: { error } }) => (
               <MainInputDate
@@ -440,11 +459,14 @@ export const SurveiPage = () => {
                 }}
               >
                 <option value="">- Pilih Anggota -</option>
-                {usersData.filter(u => u.role === 'user').map((u) => (
-                  <option key={u.id} value={u.id}>
-                    [{u.id}] {u.nama}
-                  </option>
-                ))}
+                {usersData
+                  .filter(u => u.role === 'user')
+                  .sort((a, b) => a.nama.localeCompare(b.nama))
+                  .map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.nama}
+                    </option>
+                  ))}
               </select>
             </div>
 
@@ -538,7 +560,14 @@ export const SurveiPage = () => {
                       }).then((result) => {
                         if (result.isConfirmed) {
                           setAnggotaSurvei([]);
-                          Swal.fire('Direset!', 'Data anggota telah direset.', 'success');
+                          toast.info("Data tabel anggota telah direset!", {
+                            type: "success",
+                            isLoading: false,
+                            autoClose: 3000,
+                            position: "bottom-right",
+                            draggable: true,
+                            closeOnClick: true,
+                          })
                         }
                       });
                     }}
@@ -561,11 +590,13 @@ export const SurveiPage = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {anggotaSurvei.map((a, i) => (
+                    {sortAnggotaSurveiByHirarki(anggotaSurvei).map((a, i) => (
                       <tr key={i} className="hover:bg-gray-50">
                         <td className="px-4 py-2 border-b">{i + 1}</td>
                         <td className="px-4 py-2 border-b">{a?.userId || "-"}</td>
-                        <td className="px-4 py-2 border-b">{a?.nama || "-"}</td>
+                        <td className="px-4 py-2 border-b">
+                          {a?.role === "Pencacah" ? `↳ ${a?.nama}` : a?.nama}
+                        </td>
                         <td className="px-4 py-2 border-b">{a?.role || "-"}</td>
                       </tr>
                     ))}
