@@ -228,4 +228,4 @@ const MainSelect = ({
 
 
 
-export { MainInput, MainSelect, PasswordInput, MainInputDate };
+export { MainInput, MainSelect, PasswordInput, MainInputDate, DescriptionInput };

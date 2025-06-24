@@ -8,7 +8,7 @@ import Swal from "sweetalert2";
 import { AddActivity } from "../../utils/Activity";
 import { useEffect, useState } from "react";
 import { FormModal } from "../../components/form/FormModal";
-import { MainInput, MainInputDate } from "../../components/input/Input";
+import { DescriptionInput, MainInput, MainInputDate } from "../../components/input/Input";
 import { Controller, useForm } from "react-hook-form";
 import { DateFormat, formatDateToInput } from "../../utils/DateFormat";
 import { toast } from "react-toastify";
@@ -154,13 +154,12 @@ export const SurveiPage = () => {
   };
 
   const handleEditBtn = async (item) => {
-    console.group("handleEditBtn");
     setAnggotaSurvei([]);
     handleOpenFormEdit(item.id);
 
     try {
       const result = await GetSurveyById(item.id);
-      
+
 
       // Map anggota
       const anggotaMapped = result.anggota_surveys.map(a => ({
@@ -209,7 +208,7 @@ export const SurveiPage = () => {
         tanggal: formatDateToInput(result.tanggal),
         deskripsi: result.deskripsi,
       });
-      
+
 
     } catch (err) {
       handleCloseForm();
@@ -219,19 +218,17 @@ export const SurveiPage = () => {
         text: err.message || 'Terjadi kesalahan saat memuat data survei.',
       });
     }
-    console.groupEnd();
   };
 
   const editSurveyId = matchEdit?.params.id;
   useEffect(() => {
-    console.group("fetchEditData");
     const fetchEditData = async () => {
       if (!isFormEditOpen || !editSurveyId) return;
 
       try {
-        
+
         const result = await GetSurveyById(editSurveyId);
-        
+
 
         const anggotaMapped = result.anggota_surveys.map(a => ({
           userId: a.id_user,
@@ -269,7 +266,6 @@ export const SurveiPage = () => {
         });
       } finally {
       }
-      console.groupEnd();
     };
 
     fetchEditData();
@@ -325,8 +321,8 @@ export const SurveiPage = () => {
   };
 
   const sortAnggotaSurveiByHirarki = (anggotaList) => {
-    
-    
+
+
     const pj = anggotaList.find(a => a.role === "Penanggung Jawab");
     const pengawasList = anggotaList.filter(a => a.role === "Pengawas");
     const pencacahList = anggotaList.filter(a => a.role === "Pencacah");
@@ -343,13 +339,11 @@ export const SurveiPage = () => {
       sorted.push(...pencacahDiBawah);
     });
 
-    console.groupEnd();
     return sorted;
   };
 
 
   const handleSubmitEdit = async (data) => {
-    console.group("handleSubmitEdit");
 
     if (anggotaSurvei.length === 0) {
       toast.error("Minimal 1 anggota harus ditambahkan", {
@@ -395,11 +389,11 @@ export const SurveiPage = () => {
     };
 
     // Debugging logs
-    
-    
-    
-    
-    
+
+
+
+
+
 
     try {
       setLoading(true);
@@ -440,7 +434,6 @@ export const SurveiPage = () => {
 
     } finally {
       setLoading(false);
-      console.groupEnd();
     }
   };
 
@@ -487,8 +480,6 @@ export const SurveiPage = () => {
   };
 
   const handleSubmitAdd = async (data) => {
-    console.group("handleSubmitAdd");
-
     if (anggotaSurvei.length === 0) {
       toast.error("Minimal 1 anggota harus ditambahkan", {
         type: "error",
@@ -507,15 +498,23 @@ export const SurveiPage = () => {
       hirarki: generateHirarki(anggotaSurvei),
     };
 
+    const confirm = await Swal.fire({
+      title: "Konfirmasi Tambah Survei",
+      text: "Pastikan data anggota survei telah benar, karena tidak bisa diubah lagi setelah ini.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Ya, lanjutkan",
+      cancelButtonText: "Batal",
+    });
+
+    if (!confirm.isConfirmed) {
+      return; // Batal submit
+    }
+
     try {
       setLoading(true);
 
-      
-      
-
       const result = await AddSurvey(payload);
-
-      
 
       AddActivity({
         title: "Menambahkan Survei",
@@ -553,7 +552,6 @@ export const SurveiPage = () => {
 
     } finally {
       setLoading(false);
-      console.groupEnd();
     }
   };
 
@@ -673,7 +671,7 @@ export const SurveiPage = () => {
               },
             }}
             render={({ field, fieldState: { error } }) => (
-              <MainInput
+              <DescriptionInput
                 {...field}
                 errorMsg={error?.message}
                 text="Deskripsi Survei"
@@ -757,11 +755,11 @@ export const SurveiPage = () => {
             rules={{
               maxLength: {
                 value: 255,
-                message: 'Deskripsi maksimal 255 karakter',
-              }
+                message: "Deskripsi maksimal 255 karakter",
+              },
             }}
             render={({ field, fieldState: { error } }) => (
-              <MainInput
+              <DescriptionInput 
                 {...field}
                 errorMsg={error?.message}
                 text="Deskripsi Survei"
@@ -835,7 +833,6 @@ export const SurveiPage = () => {
               <div className="flex-1">
                 <Button typeVariant="success" onClick={(e) => {
                   e.preventDefault();
-                  console.group("Button Tambah Anggota")
                   if (selectedAnggota && selectedAnggota.surveiRole) {
                     setAnggotaSurvei(prev => {
                       const exist = prev.find(p => p.userId === selectedAnggota.id);
@@ -862,7 +859,7 @@ export const SurveiPage = () => {
                           return prev;
                         }
                       }
-                      
+
                       const newAnggota = {
                         userId: selectedAnggota.id,
                         nama: selectedAnggota.nama,
@@ -878,7 +875,6 @@ export const SurveiPage = () => {
                         newAnggota.pengawasId = dibawahPengawasId;
                       }
 
-                      console.groupEnd();
                       return [...prev, newAnggota];
                     });
                     setSelectedAnggota(null);
