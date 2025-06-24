@@ -59,6 +59,45 @@ const PasswordInput = ({
   );
 };
 
+const DescriptionInput = ({
+  name = "deskripsi",
+  value,
+  onChange,
+  onBlur,
+  errorMsg = "",
+  placeholder = "",
+  text = "Deskripsi",
+  autofocus = false,
+  disabled = false,
+  readonly = false,
+}) => {
+  return (
+    <div className="form-control flex flex-col gap-1 w-full">
+      <label className="font-bold text-[0.9rem] w-fit" htmlFor={name}>
+        {text}
+      </label>
+      <FieldInput isError={errorMsg !== ""}>
+        <textarea
+          id={name}
+          name={name}
+          value={value ?? ''}
+          onChange={onChange}
+          onBlur={onBlur}
+          autoFocus={autofocus}
+          autoComplete={name}
+          placeholder={placeholder}
+          readOnly={readonly}
+          disabled={disabled}
+          className={`${readonly || disabled ? "bg-gray-200" : "bg-white"} ${StyleFieldInput} px-5 py-3 resize-none h-28`}
+        />
+      </FieldInput>
+      <small className="text-red-500 text-[0.8rem] ml-3">
+        {errorMsg}
+      </small>
+    </div>
+  );
+};
+
 
 const MainInput = ({
   name = "Input",
