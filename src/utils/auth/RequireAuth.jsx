@@ -30,7 +30,7 @@ const RequireAuth = () => {
       const now = Date.now() / 1000;
       if (parsedToken.exp < now) {
         // Token expired, coba refresh
-        const refreshToken = localStorage.getItem(CONFIG.REFRESH_TOKEN_KEY);
+        const refreshToken = localStorage.getItem(CONFIG.TOKEN_KEY);
         if (!refreshToken) return redirectToLogin();
 
         try {
@@ -47,9 +47,8 @@ const RequireAuth = () => {
           const result = await response.json();
 
           // Simpan token baru
-          localStorage.setItem(CONFIG.TOKEN_KEY, result.access_token);
-          if (result.refresh_token) {
-            localStorage.setItem(CONFIG.REFRESH_TOKEN_KEY, result.refresh_token);
+          if (result.accessToken) {
+            localStorage.setItem(CONFIG.REFRESH_TOKEN_KEY, result.accessToken?.accessToken || NULL);
           }
 
           setIsLoggedIn(true);
