@@ -388,12 +388,6 @@ export const SurveiPage = () => {
       hirarki: mergedHirarki,
     };
 
-    // Debugging logs
-
-
-
-
-
 
     try {
       setLoading(true);

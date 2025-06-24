@@ -1,7 +1,7 @@
 // Halaman: Data Penilaian
 
 import { useEffect, useState } from "react";
-import { MainSelect } from "../../components/input/Input";
+import { DescriptionInput, MainInput, MainSelect } from "../../components/input/Input";
 import AppLayout from "../../layouts/admin/AdminLayout"
 import { DeleteAssessment, GetAllAssessment } from "../../api/assessment/AssessmentData";
 import Table from "../../components/table/Table";
@@ -10,10 +10,17 @@ import { DateFormat } from "../../utils/DateFormat";
 import Swal from "sweetalert2";
 import { Button } from "../../components/buttons/Button";
 import { SummarizeOutlined } from "@mui/icons-material";
+import { useMatch, useNavigate } from "react-router";
+import { FormModal } from "../../components/form/FormModal";
+import { toast } from "react-toastify";
 
 const AssesmentDataPage = () => {
     const [assessmentData, setAssessmentData] = useState([]);
     const [selectedSurvey, setSelectedSurvey] = useState("");
+
+    const [detailPenilaian, setDetailPenilaian] = useState(null);
+
+    const navigate = useNavigate();
 
     const fetchAssessmentList = async () => {
         try {
@@ -27,6 +34,8 @@ const AssesmentDataPage = () => {
     useEffect(() => {
         fetchAssessmentList();
     }, []);
+
+    const openFormDetailMatchId = useMatch("/admin/data-penilaian/detail/:id");
 
     // Tidak filter dataPenilaian === null agar tetap ditampilkan
     const validAssessment = assessmentData;
@@ -59,9 +68,35 @@ const AssesmentDataPage = () => {
         { header: 'Aksi', accessor: 'aksi' },
     ];
 
+    const handleOpenFormDetail = (id) => { // open by URL
+        navigate(`detail/${id}`);
+    }
+
+    const handleCloseFormDetail = () => {
+        navigate("/admin/data-penilaian");
+    };
+
     // Handler aksi
-    const handleEditBtn = (item) => {
-        console.log('Edit', item);
+    const handleDetailBtn = (item) => {
+        if (!item || Object.keys(item).length === 0) {
+            toast.error("Data penilaian tidak tersedia.", {
+                position: "bottom-right",
+                autoClose: 5000,
+                closeOnClick: true,
+            });
+            return;
+        }
+
+        try {
+            setDetailPenilaian(item);
+            handleOpenFormDetail(item.id);
+        } catch (err) {
+            toast.error("Terjadi kesalahan saat membuka detail.", {
+                position: "bottom-right",
+                autoClose: 5000,
+                closeOnClick: true,
+            });
+        }
     };
 
     const handleDeleteBtn = async (item) => {
@@ -79,9 +114,8 @@ const AssesmentDataPage = () => {
         try {
             await DeleteAssessment(item.id);
             Swal.fire("Berhasil", "Data berhasil dihapus", "success");
-            console.log("Berhasil");
         } catch (err) {
-            console.log("Gagal saat delete");
+            console.error("Gagal saat delete");
             Swal.fire("Gagal", err.message, "error");
             return;
         }
@@ -106,9 +140,9 @@ const AssesmentDataPage = () => {
                     <button
                         key="edit"
                         className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
-                        onClick={() => handleEditBtn(item)}
+                        onClick={() => handleDetailBtn(item)}
                     >
-                        Edit
+                        Lihat Detail
                     </button>,
                     <button
                         key="hapus"
@@ -126,21 +160,21 @@ const AssesmentDataPage = () => {
     return (
         <AppLayout page="Data Penilaian">
             <div className="flex flex-col gap-5">
-                <div className="max-w-[100%] sm:max-w-[75%] md:max-w-[50%] lg:max-w-[35%]">
-                    <MainSelect
-                        name="survey"
-                        text="Filter Survey"
-                        value={selectedSurvey}
-                        onChange={(e) => setSelectedSurvey(e.target.value)}
-                        options={surveyOptions}
-                        placeholder="Pilih survey"
-                        errorMsg=""
-                    />
-                </div>
+
 
                 <Table
                     optionsField={
-                        <Button text="Tambah Penilaian" icon={<SummarizeOutlined />} />
+                        <div className="max-w-[100%] sm:max-w-[75%] md:max-w-[50%] lg:max-w-[45%]">
+                            <MainSelect
+                                name="survey"
+                                text="Filter Survey"
+                                value={selectedSurvey}
+                                onChange={(e) => setSelectedSurvey(e.target.value)}
+                                options={surveyOptions}
+                                placeholder="Pilih survey"
+                                errorMsg=""
+                            />
+                        </div>
                     }
                     showFilter={true}
                     columns={columnsTable}
@@ -148,6 +182,49 @@ const AssesmentDataPage = () => {
                     rowsPerPage={5}
                 />
             </div>
+            {openFormDetailMatchId && (
+                <FormModal onClose={handleCloseFormDetail}>
+                    {detailPenilaian && (<>
+                        <div className="w-full flex flex-col gap-5">
+                            <h1 className="text-xl font-bold">Detail Penilaian</h1>
+
+                            <div className="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p className="text-gray-500">Nama Dinilai</p>
+                                    <p className="font-medium">{detailPenilaian?.dataPenilaian?.dinilai?.nama || '-'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-gray-500">Nama Penilai</p>
+                                    <p className="font-medium">{detailPenilaian?.dataPenilaian?.penilai?.nama || '-'}</p>
+                                </div>
+                                <div className="col-span-2">
+                                    <p className="text-gray-500">Nama Survei</p>
+                                    <p className="font-medium">{detailPenilaian?.dataPenilaian?.survey?.nama_program || '-'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-gray-500">Tanggal Penilaian</p>
+                                    <p className="font-medium">{DateFormat(detailPenilaian?.createdAt)}</p>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm py-4 border-y-2 border-gray-300">
+                                {["ketepatan_waktu", "variabel2", "variabel3", "variabel4", "variabel5", "variabel6", "variabel7"].map((key, i) => (
+                                    <div key={i}>
+                                        <p className="text-gray-500 capitalize">{key.replaceAll('_', ' ')}</p>
+                                        <p className="font-medium">{detailPenilaian?.[key] ?? '-'}</p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div>
+                                <p className="text-gray-500">Catatan</p>
+                                <p className="font-medium whitespace-pre-wrap">{detailPenilaian?.catatan || '-'}</p>
+                            </div>
+                        </div>
+                    </>
+                    )}
+                </FormModal>
+            )}
         </AppLayout>
     );
 };

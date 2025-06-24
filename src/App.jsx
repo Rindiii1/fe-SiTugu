@@ -80,7 +80,16 @@ function App() {
         },
         {
           path: "data-penilaian",
-          element: <AssessmentDataPage />,
+          children: [
+            {
+              index: true,
+              element: <AssessmentDataPage />,
+            },
+            {
+              path: "detail/:id",
+              element: <AssessmentDataPage />,
+            }
+          ]
         },
       ],
     },

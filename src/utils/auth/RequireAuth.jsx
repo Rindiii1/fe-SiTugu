@@ -3,6 +3,7 @@ import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { CONFIG } from "../../config/main.config";
 import { jwtDecode } from "jwt-decode";
+import Swal from "sweetalert2";
 
 
 const RequireAuth = () => {
@@ -84,8 +85,15 @@ const RequireAuth = () => {
     };
 
     const redirectToLogin = () => {
-      setIsAuthChecked(true);
-      setAllowAccess(false);
+      Swal.fire({
+        icon: "warning",
+        title: "Sesi Telah Habis",
+        text: "Silakan login kembali untuk melanjutkan.",
+        confirmButtonText: "Login",
+      }).then(() => {
+        setIsAuthChecked(true);
+        setAllowAccess(false);
+      });
     };
 
     const navigateToLogout = () => {
