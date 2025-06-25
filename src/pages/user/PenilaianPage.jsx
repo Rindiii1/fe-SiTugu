@@ -84,8 +84,8 @@ export const PenilaianPage = () => {
 
     const onSubmitAssessment = async (data) => {
         try {
-            console.group("onSubmitAssessment PenilaianPage");
-            console.log("data: ", data);
+             const selectedSurveyId = getValues("survey");
+
             const payload = {
                 penilaian: data.penilaian.map((item) => ({
                     dinilaiId: item.dinilaiId || 0,
@@ -100,15 +100,13 @@ export const PenilaianPage = () => {
                 })),
             };
 
-            console.log("payload AddManyAssessment: ", payload);
-
-            await AddManyAssessment(61, payload);
+            await AddManyAssessment(selectedSurveyId, payload);
 
             Swal.fire({
                 icon: "success",
                 title: "Berhasil",
                 text: "Penilaian berhasil dikirim.",
-                timer: 1500,
+                timer: 850,
                 showConfirmButton: false,
             });
             
@@ -118,7 +116,6 @@ export const PenilaianPage = () => {
                 type: "data",
             });
             
-            console.groupEnd();
             localStorage.removeItem(CONFIG.DRAFT_PENILAIAN);
         } catch (error) {
             console.error("Error saat submit:", error);
