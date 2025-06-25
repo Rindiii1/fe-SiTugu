@@ -10,7 +10,7 @@ import { DateFormat } from "../../utils/DateFormat";
 import Swal from "sweetalert2";
 import { Button } from "../../components/buttons/Button";
 import { SummarizeOutlined } from "@mui/icons-material";
-import { useMatch, useNavigate } from "react-router";
+import { useMatch, useNavigate, useParams } from "react-router";
 import { FormModal } from "../../components/form/FormModal";
 import { toast } from "react-toastify";
 
@@ -35,7 +35,18 @@ const AssesmentDataPage = () => {
         fetchAssessmentList();
     }, []);
 
-    const openFormDetailMatchId = useMatch("/admin/data-penilaian/detail/:id");
+    const { id: detailIdFromURL } = useParams();
+
+    useEffect(() => {
+        if (!detailIdFromURL || !assessmentData.length) return;
+
+        const match = assessmentData.find(item => String(item.id) === String(detailIdFromURL));
+
+        if (match) {
+            setDetailPenilaian(match);
+        }
+    }, [detailIdFromURL, assessmentData]);
+
 
     // Tidak filter dataPenilaian === null agar tetap ditampilkan
     const validAssessment = assessmentData;
@@ -182,7 +193,7 @@ const AssesmentDataPage = () => {
                     rowsPerPage={5}
                 />
             </div>
-            {openFormDetailMatchId && (
+            {detailIdFromURL && detailPenilaian && (
                 <FormModal onClose={handleCloseFormDetail}>
                     {detailPenilaian && (<>
                         <div className="w-full flex flex-col gap-5">
