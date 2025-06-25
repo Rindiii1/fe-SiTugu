@@ -90,7 +90,7 @@ const LoginPage = () => {
         icon: 'success',
         title: 'Berhasil Masuk',
         text: `Selamat datang, ${dataLogin.user.nama}!`,
-        timer: 2000,
+        timer: 900,
         showConfirmButton: false,
       });
 

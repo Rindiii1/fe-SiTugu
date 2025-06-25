@@ -134,12 +134,12 @@ const DashboardAdmin = () => {
               icon={<DescriptionOutlined sx={{ color: "#1643F3" }} />}
             />
             <QuickAccessBox
-              title="Manajemen Anggota Survei"
-              desc="Kelola dan atur struktur tim survei"
-              actText="Kelola Anggota"
-              hrefTo="anggota/survei"
+              title="Manajemen Data Penilaian"
+              desc="Kelola dan atur data penilaian"
+              actText="Kelola Data Penilaian"
+              hrefTo="data-penilaian"
               color="#E1B905"
-              icon={<PeopleOutline sx={{ color: "#E1B905" }} />}
+              icon={<SummarizeOutlined sx={{ color: "#E1B905" }} />}
             />
             <QuickAccessBox
               title="Tambah Survei Baru"

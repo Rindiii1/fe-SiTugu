@@ -40,6 +40,7 @@ export const PenilaianPage = () => {
         trigger,
         getValues,
         setValue,
+        reset,
         formState: { errors },
     } = useForm();
     const selectedIds = getValues("person") || [];
@@ -84,7 +85,7 @@ export const PenilaianPage = () => {
 
     const onSubmitAssessment = async (data) => {
         try {
-             const selectedSurveyId = getValues("survey");
+            const selectedSurveyId = getValues("survey");
 
             const payload = {
                 penilaian: data.penilaian.map((item) => ({
@@ -109,17 +110,20 @@ export const PenilaianPage = () => {
                 timer: 850,
                 showConfirmButton: false,
             });
-            
+
             AddActivity({
                 title: "Berhasil Submit",
                 desc: `Gagal submit penilaian`,
                 type: "data",
             });
-            
+
             localStorage.removeItem(CONFIG.DRAFT_PENILAIAN);
+            reset();
+            setCurrentStep(1);
+
         } catch (error) {
             console.error("Error saat submit:", error);
-            
+
             Swal.fire({
                 icon: "error",
                 title: "Gagal Submit",
