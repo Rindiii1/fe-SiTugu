@@ -8,4 +8,5 @@ export const CONFIG = {
   // BASE_URL: "https://nm4rkgnc-3000.asse.devtunnels.ms",
   // BASE_URL: "https://performa360-backend.vercel.app/api",
   LAST_ACT: "PRFMA360_LST_ACT",
+  DRAFT_PENILAIAN: "PRFMA360_DRAFT_PENILAIAN",
 };

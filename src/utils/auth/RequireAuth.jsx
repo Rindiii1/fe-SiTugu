@@ -31,7 +31,7 @@ const RequireAuth = () => {
       const now = Date.now() / 1000;
       if (parsedToken.exp < now) {
         // Token expired, coba refresh
-        const refreshToken = localStorage.getItem(CONFIG.TOKEN_KEY);
+        const refreshToken = localStorage.getItem(CONFIG.REFRESH_TOKEN_KEY);
         if (!refreshToken) return redirectToLogin();
 
         try {

@@ -225,7 +225,57 @@ const MainSelect = ({
   );
 };
 
+const NumberInput = ({
+  name = "nilai",
+  value,
+  onChange,
+  onBlur,
+  errorMsg = "",
+  placeholder = "Masukkan nilai 1 - 100",
+  text = "Nilai",
+  autofocus = false,
+  disabled = false,
+  readonly = false,
+}) => {
+  const handleChange = (e) => {
+    const newValue = e.target.value;
+    // Hanya izinkan angka atau kosong
+    if (/^\d{0,3}$/.test(newValue)) {
+      onChange(e);
+    }
+  };
+
+  return (
+    <div className="form-control flex flex-col gap-1 w-full">
+      <label className="font-bold text-[0.9rem] w-fit" htmlFor={name}>
+        {text}
+      </label>
+      <FieldInput isError={errorMsg !== ""}>
+        <input
+          id={name}
+          name={name}
+          value={value ?? ""}
+          onChange={handleChange}
+          onBlur={onBlur}
+          autoFocus={autofocus}
+          type="text"
+          autoComplete="off"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          className={`${
+            readonly || disabled ? "bg-gray-200" : "bg-white"
+          } ${StyleFieldInput} px-5`}
+          placeholder={placeholder}
+          readOnly={readonly}
+          disabled={disabled}
+        />
+      </FieldInput>
+      <small className="text-red-500 text-[0.8rem] ml-3">
+        {errorMsg}
+      </small>
+    </div>
+  );
+};
 
 
-
-export { MainInput, MainSelect, PasswordInput, MainInputDate, DescriptionInput };
+export { MainInput, MainSelect, PasswordInput, MainInputDate, DescriptionInput, NumberInput };

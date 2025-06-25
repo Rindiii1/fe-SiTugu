@@ -115,34 +115,58 @@ export const AddSurvey = async (data) => {
 
 
 export const UpdateSurvey = async (id, data) => {
-  try {
-    const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+    try {
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
 
-    const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
-      method: "PUT",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(data)
-    });
+        const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
+            method: "PUT",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
 
-    const isJson = response.headers.get("content-type")?.includes("application/json");
-    let result = null;
+        const isJson = response.headers.get("content-type")?.includes("application/json");
+        let result = null;
 
-    if (isJson) {
-      result = await response.json();
+        if (isJson) {
+            result = await response.json();
+        }
+
+        if (!response.ok) {
+            throw new Error(result?.message || result?.error || "Gagal memperbarui survei");
+        }
+
+        return result || { message: "Survei berhasil diperbarui." };
+
+    } catch (error) {
+        throw new Error(error.message || "Internal server error");
     }
+};
 
-    if (!response.ok) {
-      throw new Error(result?.message || result?.error || "Gagal memperbarui survei");
+export const GetSurveyByMe = async () => {
+    try {
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+
+        const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/my-survey`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || result.error || "Gagal mengambil survei milik saya");
+        }
+
+        return result;
+    } catch (error) {
+        throw new Error(error.message || "Internal server error");
     }
-
-    return result || { message: "Survei berhasil diperbarui." };
-
-  } catch (error) {
-    throw new Error(error.message || "Internal server error");
-  }
 };
 
 

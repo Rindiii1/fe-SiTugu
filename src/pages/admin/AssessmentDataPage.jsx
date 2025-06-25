@@ -158,7 +158,7 @@ const AssesmentDataPage = () => {
 
 
     return (
-        <AppLayout page="Data Penilaian">
+        <AppLayout page="Data Penilaian" title="Data Penilaian">
             <div className="flex flex-col gap-5">
 
 

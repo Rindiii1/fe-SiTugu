@@ -609,7 +609,7 @@ export const SurveiPage = () => {
 
 
   return (
-    <AppLayout page="Survei">
+    <AppLayout page="Survei" title="Survei">
       <div className="flex flex-col gap-5">
         <Table
           columns={columnsTable}

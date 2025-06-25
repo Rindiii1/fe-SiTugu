@@ -17,7 +17,7 @@ export const Navbar = ({
   role = "user",
   page,
   isShow = true,
-  setIsShow = () => {},
+  setIsShow = () => { },
 }) => {
   const asideRef = useRef(null);
 
@@ -120,9 +120,14 @@ export const Navbar = ({
             </NavLink>
           </>
         ) : role === "user" ? (
-          <NavLink text={"Dashboard"} isActive={page === "Dashboard"}>
-            <DashboardOutlined fontSize="small" color="currentColor" />
-          </NavLink>
+          <>
+            <NavLink hrefTo={"/dashboard"} text={"Dashboard"} isActive={page === "Dashboard"}>
+              <DashboardOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+            <NavLink hrefTo={"/nilai"} text={"Penilaian"} isActive={page === "Penilaian"}>
+              <AssignmentOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+          </>
         ) : null}
       </nav>
       <div className="px-4 my-6">

@@ -85,7 +85,7 @@ const DashboardAdmin = () => {
   }, []);
 
   return (
-    <AppLayout page="Dashboard">
+    <AppLayout page="Dashboard" title="Dashboard">
       <div className="flex flex-col gap-10">
         <SectionDashboard title={"Ringkasan Statistik"}>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-2 md:gap-3 lg:gap-5">

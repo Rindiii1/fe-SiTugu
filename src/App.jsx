@@ -13,6 +13,7 @@ import { SurveiPage } from "./pages/admin/SurveiPage";
 import ProfilePage from "./pages/ProfilePage";
 import UsersPage from "./pages/admin/UsersPage";
 import AssessmentDataPage from "./pages/admin/AssessmentDataPage";
+import { DashboardPage } from "./pages/user/DashboardPage";
 
 function App() {
   const myRouter = createBrowserRouter([
@@ -36,7 +37,7 @@ function App() {
       children: [
         {
           path: "/dashboard",
-          element: <h1>Dashboard User</h1>,
+          element: <DashboardPage />,
         },
         {
           path: "/nilai",

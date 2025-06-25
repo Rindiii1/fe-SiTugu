@@ -11,6 +11,7 @@ import { Button } from "../../components/buttons/Button";
 import CheckBox from "../../components/checkbox/CheckBox";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
+import { jwtDecode } from "jwt-decode";
 
 const LoginPage = () => {
   const {
@@ -64,13 +65,18 @@ const LoginPage = () => {
         password: dataForm.password,
       });
 
+
+      const decodedToken = jwtDecode(dataLogin.accessToken);
+      const userId = decodedToken.id;
       setUser({
+        id: userId || "",
         name: dataLogin.user.nama,
         email: dataLogin.user.email,
         role: dataLogin.user.role,
       });
 
       localStorage.setItem(CONFIG.DATA_USER, JSON.stringify({
+        id: userId || "",
         name: dataLogin.user.nama,
         email: dataLogin.user.email,
         role: dataLogin.user.role,

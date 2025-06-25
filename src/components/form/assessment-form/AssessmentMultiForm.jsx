@@ -1,0 +1,165 @@
+import { Controller, useForm } from "react-hook-form";
+import { useEffect } from "react";
+import { DescriptionInput, NumberInput } from "../../input/Input";
+import { Button } from "../../buttons/Button";
+import { CONFIG } from "../../../config/main.config";
+import { toast } from "react-toastify";
+import { AddActivity } from "../../../utils/Activity";
+
+const defaultPayload = (person) => ({
+    dinilaiId: person.id,
+    nama: person.nama,
+    variabel1: "",
+    variabel2: "",
+    variabel3: "",
+    variabel4: "",
+    variabel5: "",
+    variabel6: "",
+    variabel7: "",
+    catatan: "",
+});
+
+export const AssessmentMultiForm = ({
+    selectedPeople = [],
+    onBack,
+    onSubmit,
+    control,
+    getValues,
+    setValue,
+}) => {
+    // const { handleSubmit, setValue, getValues } = useForm({
+    //     defaultValues: {
+    //         penilaian: selectedPeople.map(defaultPayload),
+    //     },
+    // });
+
+    // Load dari localStorage jika ada
+    useEffect(() => {
+        const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
+        if (draft) {
+            try {
+                const parsed = JSON.parse(draft);
+                setValue("penilaian", parsed);
+
+            } catch (e) {
+                console.error("Failed to parse draft:", e);
+            }
+        }
+    }, [setValue]);
+
+    const handleSaveDraft = () => {
+        const data = getValues("penilaian");
+
+        localStorage.setItem(CONFIG.DRAFT_PENILAIAN, JSON.stringify(data));
+
+        toast.info("Data penilaian telah disimpan ke draft (penyimpanan lokal).", {
+            type: "success",
+            isLoading: false,
+            autoClose: 2000,
+            position: "bottom-right",
+            draggable: true,
+            closeOnClick: true,
+        })
+
+        AddActivity({
+            title: "Menyimpan Penilaian",
+            desc: `Berhasil menyimpan data penilaian ke draft (penyimpanan lokal)`,
+            type: "data",
+        });
+    };
+
+    useEffect(() => {
+        selectedPeople.forEach((person, index) => {
+            setValue(`penilaian.${index}.dinilaiId`, person.id);
+        });
+    }, [selectedPeople, setValue]);
+
+
+    const handleFinalSubmit = () => {
+        console.group("handleFinalSubmit");
+        const data = getValues();
+        console.log("data: ", data);
+        const payload = {
+            penilaian: data.penilaian.map((item) => ({
+                dinilaiId: item.dinilaiId,
+                ketepatan_waktu: Number(item.variabel1),
+                variabel2: Number(item.variabel2),
+                variabel3: Number(item.variabel3),
+                variabel4: Number(item.variabel4),
+                variabel5: Number(item.variabel5),
+                variabel6: Number(item.variabel6),
+                variabel7: Number(item.variabel7),
+                catatan: item.catatan,
+            })),
+        };
+
+        onSubmit(payload);
+        console.groupEnd();
+    };
+
+    return (
+        <form onSubmit={(e) => { e.preventDefault(); handleFinalSubmit(); }} className="flex flex-col gap-10">
+            <h2 className="text-2xl font-bold">Penilaian Anggota</h2>
+
+            {selectedPeople.map((person, index) => (
+                <div key={person.id} className="border rounded-lg p-5 space-y-4">
+                    <h3 className="font-semibold text-lg">{person.nama} ({person.role})</h3>
+
+                    <Controller
+                        name={`penilaian.${index}.dinilaiId`}
+                        control={control}
+                        render={({ field }) => <input type="hidden" {...field} />}
+                    />
+
+                    {Array.from({ length: 7 }).map((_, i) => (
+                        <Controller
+                            key={`penilaian.${index}.variabel${i + 1}`}
+                            name={`penilaian.${index}.variabel${i + 1}`}
+                            control={control}
+                            rules={{
+                                required: `Variabel ${i + 1} wajib diisi`,
+                                validate: (val) =>
+                                    val >= 0 && val <= 100 || "Nilai harus antara 0 - 100",
+                            }}
+                            render={({ field, fieldState: { error } }) => (
+                                <NumberInput
+                                    {...field}
+                                    text={`Variabel ${i + 1}`}
+                                    placeholder="Masukkan nilai 0-100"
+                                    errorMsg={error?.message}
+                                />
+                            )}
+                        />
+                    ))}
+
+                    <Controller
+                        name={`penilaian.${index}.catatan`}
+                        control={control}
+                        rules={{
+                            maxLength: {
+                                value: 255,
+                                message: "Catatan maksimal 255 karakter",
+                            },
+                        }}
+                        render={({ field, fieldState: { error } }) => (
+                            <DescriptionInput
+                                {...field}
+                                text="Catatan Penilaian"
+                                placeholder="Tambahkan catatan"
+                                errorMsg={error?.message}
+                            />
+                        )}
+                    />
+                </div>
+            ))}
+
+            <div className="flex justify-between">
+                <Button text="Kembali" onClick={onBack} typeVariant="ghost" />
+                <div className="flex gap-3">
+                    <Button text="Simpan Draft" onClick={handleSaveDraft} type="button" />
+                    <Button text="Kirim Semua" type="submit" typeVariant="success" />
+                </div>
+            </div>
+        </form>
+    );
+};

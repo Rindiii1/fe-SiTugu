@@ -9,7 +9,7 @@ export const AppHeader = ({ pageTitle = "Performa 360", user = {}, onClickMenuBt
   const toggleDropdown = () => {
     setDropDownUser((prev) => !prev);
   };
-  
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -31,7 +31,7 @@ export const AppHeader = ({ pageTitle = "Performa 360", user = {}, onClickMenuBt
       {/* Breadcrumb / Page Title */}
       <div className="text-sm text-gray-500">
         <div onClick={onClickMenuBtn} className="cursor-pointer block sm:hidden duration-75 active:bg-gray-200 hover:bg-gray-100 p-2 rounded-md">
-        <MenuOutlined color="inherit" />
+          <MenuOutlined color="inherit" />
         </div>
         <span className="hidden sm:block font-medium text-gray-700">{pageTitle}</span>
       </div>
@@ -63,17 +63,19 @@ export const AppHeader = ({ pageTitle = "Performa 360", user = {}, onClickMenuBt
         {/* Dropdown */}
         {dropDownUser && (
           <div className="absolute right-0 top-14 w-44 bg-white rounded shadow-md border z-[901]">
-            <Link
-              to={`${user.role == "admin" ? "/admin/profil" : "/profil"}`}
-              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-            >
-              Profil Saya
-            </Link>
+            {user.role == "admin" ? (<>
+              <Link
+                to={`${user.role == "admin" ? "/admin/profil" : "/profil"}`}
+                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Profil Saya
+              </Link>
+            </>) : ""}
             <Link
               to="/logout"
               className="block px-4 py-2 text-sm text-red-500 hover:bg-red-300"
             >
-              Logout
+              Keluar
             </Link>
           </div>
         )}
