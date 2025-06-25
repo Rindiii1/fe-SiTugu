@@ -14,6 +14,7 @@ import ProfilePage from "./pages/ProfilePage";
 import UsersPage from "./pages/admin/UsersPage";
 import AssessmentDataPage from "./pages/admin/AssessmentDataPage";
 import { DashboardPage } from "./pages/user/DashboardPage";
+import HasilPenilaianPage from "./pages/user/HasilPenilaianPage";
 
 function App() {
   const myRouter = createBrowserRouter([
@@ -42,6 +43,10 @@ function App() {
         {
           path: "/nilai",
           element: <PenilaianPage />,
+        },
+        {
+          path: "/hasil",
+          element: <HasilPenilaianPage />,
         },
       ],
     },

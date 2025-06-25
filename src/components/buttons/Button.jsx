@@ -54,7 +54,7 @@ export const Button = ({
       {isLoading ? (
         <CircularProgress size={20} color="inherit" />
       ) : (
-        <div className="flex items-center gap-2 text-inherit">
+        <div className="flex items-center justify-center gap-2 text-inherit">
           {icon && <span className="text-lg">{icon}</span>}
           <span className="text-inherit">{text}</span>
         </div>

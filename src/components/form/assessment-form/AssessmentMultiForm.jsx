@@ -1,23 +1,11 @@
 import { Controller, useForm } from "react-hook-form";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { DescriptionInput, NumberInput } from "../../input/Input";
 import { Button } from "../../buttons/Button";
 import { CONFIG } from "../../../config/main.config";
 import { toast } from "react-toastify";
 import { AddActivity } from "../../../utils/Activity";
 
-const defaultPayload = (person) => ({
-    dinilaiId: person.id,
-    nama: person.nama,
-    variabel1: "",
-    variabel2: "",
-    variabel3: "",
-    variabel4: "",
-    variabel5: "",
-    variabel6: "",
-    variabel7: "",
-    catatan: "",
-});
 
 export const AssessmentMultiForm = ({
     selectedPeople = [],
@@ -34,6 +22,8 @@ export const AssessmentMultiForm = ({
     // });
 
     // Load dari localStorage jika ada
+
+    const [loading, setIsLoading] = useState(false);
     useEffect(() => {
         const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
         if (draft) {
@@ -153,9 +143,11 @@ export const AssessmentMultiForm = ({
                 </div>
             ))}
 
-            <div className="flex justify-between">
+            <div className="flex flex-row gap-3">
+                <div className=""> 
                 <Button text="Kembali" onClick={onBack} typeVariant="ghost" />
-                <div className="flex gap-3">
+                </div>
+                <div className="sm:flex-1 flex w-full flex-col-reverse items-end sm:flex-row gap-3 justify-end">
                     <Button text="Simpan Draft" onClick={handleSaveDraft} type="button" />
                     <Button text="Kirim Semua" type="submit" typeVariant="success" />
                 </div>
