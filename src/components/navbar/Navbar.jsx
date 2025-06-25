@@ -3,6 +3,7 @@ import { Icons } from "../../assets/icons/Icons";
 import { NavLink } from "./NavLink";
 import {
   AssignmentOutlined,
+  AssignmentTurnedInOutlined,
   DashboardOutlined,
   DescriptionOutlined,
   GroupsOutlined,
@@ -84,25 +85,11 @@ export const Navbar = ({
               <DescriptionOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
-              text={"Anggota Survei"}
-              isActive={page === "Anggota Survei"}
-              hrefTo={"/admin/anggota-survei"}
-            >
-              <PeopleOutlineOutlined fontSize="small" color="currentColor" />
-            </NavLink>
-            <NavLink
               text={"Data Penilaian"}
               isActive={page === "Data Penilaian"}
               hrefTo={"/admin/data-penilaian"}
             >
               <SummarizeOutlined fontSize="small" color="currentColor" />
-            </NavLink>
-            <NavLink
-              text={"Hasil Penilaian"}
-              isActive={page === "Hasil Penilaian"}
-              hrefTo={"/admin/hasil"}
-            >
-              <AssignmentOutlined fontSize="small" color="currentColor" />
             </NavLink>
             <NavLink
               text={"Semua Pengguna"}
@@ -126,6 +113,13 @@ export const Navbar = ({
             </NavLink>
             <NavLink hrefTo={"/nilai"} text={"Penilaian"} isActive={page === "Penilaian"}>
               <AssignmentOutlined fontSize="small" color="currentColor" />
+            </NavLink>
+            <NavLink
+              text={"Hasil Penilaian"}
+              isActive={page === "Hasil Penilaian"}
+              hrefTo={"/hasil"}
+            >
+              <AssignmentTurnedInOutlined fontSize="small" color="currentColor" />
             </NavLink>
           </>
         ) : null}
