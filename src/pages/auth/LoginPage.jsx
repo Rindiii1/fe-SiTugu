@@ -90,7 +90,7 @@ const LoginPage = () => {
         icon: 'success',
         title: 'Berhasil Masuk',
         text: `Selamat datang, ${dataLogin.user.nama}!`,
-        timer: 900,
+        timer: 800,
         showConfirmButton: false,
       });
 
@@ -121,6 +121,7 @@ const LoginPage = () => {
       Swal.fire({
         icon: 'error',
         title: 'Login Gagal',
+        timer: 1500,
         text: errorMessage,
       });
 

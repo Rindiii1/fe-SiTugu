@@ -214,6 +214,7 @@ export const SurveiPage = () => {
       handleCloseForm();
       Swal.fire({
         icon: 'error',
+        timer: 1500,
         title: 'Gagal mengambil data',
         text: err.message || 'Terjadi kesalahan saat memuat data survei.',
       });
@@ -262,6 +263,7 @@ export const SurveiPage = () => {
         Swal.fire({
           icon: 'error',
           title: 'Gagal mengambil data',
+          timer: 1500,
           text: err.message || 'Terjadi kesalahan saat memuat data survei.',
         });
       } finally {
@@ -402,6 +404,7 @@ export const SurveiPage = () => {
 
       await Swal.fire({
         icon: "success",
+        timer: 800,
         title: "Berhasil!",
         text: result?.message || "Survei berhasil diubah.",
       });
@@ -420,6 +423,7 @@ export const SurveiPage = () => {
 
       await Swal.fire({
         icon: "error",
+        timer: 1500,
         title: "Gagal Mengubah Survei",
         text: error.message || "Terjadi kesalahan saat mengubah survei.",
       });
@@ -458,6 +462,7 @@ export const SurveiPage = () => {
 
         await Swal.fire({
           title: 'Terhapus!',
+          timer: 800,
           text: `Data ${item?.nama_program || ""} berhasil dihapus.`,
           icon: 'success',
         });
@@ -467,6 +472,7 @@ export const SurveiPage = () => {
     } catch (error) {
       await Swal.fire({
         title: 'Gagal!',
+        timer: 1500,
         text: error.message || 'Terjadi kesalahan saat menghapus.',
         icon: 'error',
       });
@@ -519,6 +525,7 @@ export const SurveiPage = () => {
       await Swal.fire({
         icon: "success",
         title: "Berhasil!",
+        timer: 800,
         text: result?.message || "Survei berhasil ditambahkan.",
       });
 
@@ -539,6 +546,7 @@ export const SurveiPage = () => {
       await Swal.fire({
         icon: "error",
         title: "Gagal Menambahkan Survei",
+        timer: 1500,
         text: error.message || "Terjadi kesalahan saat menambahkan survei.",
       });
 
@@ -595,6 +603,7 @@ export const SurveiPage = () => {
       console.error("Gagal mengambil survei:", error.message);
       Swal.fire({
         icon: 'error',
+        timer: 1500,
         title: 'Gagal Memuat Data',
         text: 'Terjadi kesalahan saat mengambil data survei.',
       });

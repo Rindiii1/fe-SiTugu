@@ -108,6 +108,7 @@ const ProfilePage = () => {
                 title: 'Sukses!',
                 text: 'Profil berhasil diperbarui.',
                 icon: 'success',
+                timer: 800,
                 confirmButtonText: 'OK'
             });
 
@@ -123,6 +124,7 @@ const ProfilePage = () => {
                 title: 'Gagal!',
                 text: 'Terjadi kesalahan saat memperbarui profil.',
                 icon: 'error',
+                timer: 1500,
                 confirmButtonText: 'Coba Lagi'
             });
 
@@ -151,6 +153,7 @@ const ProfilePage = () => {
                     title: 'Validasi Gagal!',
                     text: 'Password tidak boleh kosong.',
                     icon: 'warning',
+                    timer: 1500,
                     confirmButtonText: 'OK'
                 });
                 return;

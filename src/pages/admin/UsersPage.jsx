@@ -72,6 +72,7 @@ const UsersPage = () => {
 
                 await Swal.fire({
                     title: 'Terhapus!',
+                    timer: 800,
                     text: `Data ${item?.nama || ""} berhasil dihapus.`,
                     icon: 'success',
                 });
@@ -81,6 +82,7 @@ const UsersPage = () => {
         } catch (error) {
             await Swal.fire({
                 title: 'Gagal!',
+                timer: 1500,
                 text: error.message || 'Terjadi kesalahan saat menghapus.',
                 icon: 'error',
             });
@@ -116,12 +118,14 @@ const UsersPage = () => {
             await Swal.fire({
                 icon: "success",
                 title: "Berhasil",
+                timer: 800,
                 text: `Pengguna ${dataFormEdit.nama} berhasil diperbarui`,
             });
         } catch (error) {
             console.error("Update error:", error.message);
             await Swal.fire({
                 icon: "error",
+                timer: 1500,
                 title: "Gagal",
                 text: error.message || "Terjadi kesalahan saat memperbarui pengguna",
             });
@@ -156,6 +160,7 @@ const UsersPage = () => {
             await Swal.fire({
                 icon: "success",
                 title: "Berhasil",
+                timer: 800,
                 text: `Pengguna ${dataFormAdd.nama} berhasil ditambahkan.`,
             });
 
@@ -165,6 +170,7 @@ const UsersPage = () => {
             await Swal.fire({
                 icon: "error",
                 title: "Gagal",
+                timer: 1500,
                 text: error.message || "Terjadi kesalahan saat menambahkan pengguna",
             });
 
@@ -238,6 +244,7 @@ const UsersPage = () => {
             Swal.fire({
                 icon: 'error',
                 title: 'Gagal Memuat Data',
+                timer: 1500,
                 text: 'Terjadi kesalahan saat mengambil data user.',
             });
         } finally {
