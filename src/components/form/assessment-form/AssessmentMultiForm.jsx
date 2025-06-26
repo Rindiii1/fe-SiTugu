@@ -15,13 +15,6 @@ export const AssessmentMultiForm = ({
     getValues,
     setValue,
 }) => {
-    // const { handleSubmit, setValue, getValues } = useForm({
-    //     defaultValues: {
-    //         penilaian: selectedPeople.map(defaultPayload),
-    //     },
-    // });
-
-    // Load dari localStorage jika ada
 
     const [loading, setIsLoading] = useState(false);
     useEffect(() => {
@@ -65,27 +58,34 @@ export const AssessmentMultiForm = ({
     }, [selectedPeople, setValue]);
 
 
-    const handleFinalSubmit = () => {
-        console.group("handleFinalSubmit");
-        const data = getValues();
-        console.log("data: ", data);
-        const payload = {
-            penilaian: data.penilaian.map((item) => ({
-                dinilaiId: item.dinilaiId,
-                ketepatan_waktu: Number(item.variabel1),
-                variabel2: Number(item.variabel2),
-                variabel3: Number(item.variabel3),
-                variabel4: Number(item.variabel4),
-                variabel5: Number(item.variabel5),
-                variabel6: Number(item.variabel6),
-                variabel7: Number(item.variabel7),
-                catatan: item.catatan,
-            })),
-        };
+    const handleFinalSubmit = async () => {
+        setIsLoading(true);
 
-        onSubmit(payload);
-        console.groupEnd();
+        try {
+            const data = getValues();
+            const payload = {
+                penilaian: data.penilaian.map((item) => ({
+                    dinilaiId: item.dinilaiId,
+                    ketepatan_waktu: Number(item.variabel1),
+                    variabel2: Number(item.variabel2),
+                    variabel3: Number(item.variabel3),
+                    variabel4: Number(item.variabel4),
+                    variabel5: Number(item.variabel5),
+                    variabel6: Number(item.variabel6),
+                    variabel7: Number(item.variabel7),
+                    catatan: item.catatan,
+                })),
+            };
+
+            await onSubmit(payload);
+        } catch (error) {
+            console.error("Gagal submit:", error);
+            toast.error("Terjadi kesalahan saat mengirim data.");
+        } finally {
+            setIsLoading(false);
+        }
     };
+
 
     return (
         <form onSubmit={(e) => { e.preventDefault(); handleFinalSubmit(); }} className="flex flex-col gap-10">
@@ -144,12 +144,12 @@ export const AssessmentMultiForm = ({
             ))}
 
             <div className="flex flex-row gap-3">
-                <div className=""> 
-                <Button text="Kembali" onClick={onBack} typeVariant="ghost" />
+                <div className="">
+                    <Button text="Kembali" onClick={onBack} typeVariant="ghost" />
                 </div>
                 <div className="sm:flex-1 flex w-full flex-col-reverse items-end sm:flex-row gap-3 justify-end">
                     <Button text="Simpan Draft" onClick={handleSaveDraft} type="button" />
-                    <Button text="Kirim Semua" type="submit" typeVariant="success" />
+                    <Button text="Kirim Semua" isLoading={loading} type="submit" typeVariant="success" />
                 </div>
             </div>
         </form>
