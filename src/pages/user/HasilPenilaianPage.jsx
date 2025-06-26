@@ -4,7 +4,6 @@ import { MainSelect } from "../../components/input/Input";
 import { useContext, useEffect, useState } from "react";
 import { GetSurveyByMe } from "../../api/survei/Survei";
 import { toast } from "react-toastify";
-import { Button } from "../../components/buttons/Button";
 import { GetAssessmentByMeAndSurveyId } from "../../api/assessment/AssessmentData";
 import { DateFormat } from "../../utils/DateFormat";
 import Table from "../../components/table/Table";
@@ -14,7 +13,7 @@ import { FormModal } from "../../components/form/FormModal";
 import { AuthContext } from "../../context/AuthContext";
 
 const HasilPenilaianPage = () => {
-    const { control, handleSubmit, formState: { errors }, watch } = useForm();
+    const { control, formState: { errors }, watch } = useForm();
     const { user: currentUser } = useContext(AuthContext);
     const selectedSurvey = watch("survey");
     const [surveys, setSurveys] = useState([]);
@@ -35,8 +34,8 @@ const HasilPenilaianPage = () => {
     // Fetch survey saat komponen dimount
     useEffect(() => {
         const fetchSurveys = async () => {
-            setLoading(true);
             try {
+                setLoading(true);
                 const data = await GetSurveyByMe();
                 setSurveys(data || []);
                 if (data.length === 0) {

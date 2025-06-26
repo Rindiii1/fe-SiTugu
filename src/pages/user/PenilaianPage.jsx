@@ -113,7 +113,7 @@ export const PenilaianPage = () => {
 
             AddActivity({
                 title: "Berhasil Submit",
-                desc: `Gagal submit penilaian`,
+                desc: `Berhasil submit penilaian`,
                 type: "data",
             });
 

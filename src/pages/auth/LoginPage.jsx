@@ -186,7 +186,7 @@ const LoginPage = () => {
                 <CheckBox checked={rememberMe} onchange={() => setRememberMe(!rememberMe)} />
                 <p>Ingat saya</p>
               </div>
-              <Link className="
+              {/* <Link className="
               text-blue-600
               hover:text-blue-800
                 hover:underline
@@ -198,7 +198,7 @@ const LoginPage = () => {
                 to={"/forgot"}
               >
                 Lupa kata sandi?
-              </Link>
+              </Link> */}
             </div>
             <div className="flex">
               <Button isLoading={isLoading} variant={"px-5 py-2"} name={"submit"} type="submit" text="Masuk" />
