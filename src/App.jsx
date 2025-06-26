@@ -46,7 +46,16 @@ function App() {
         },
         {
           path: "/hasil",
-          element: <HasilPenilaianPage />,
+          children: [
+            {
+              index: true,
+              element: <HasilPenilaianPage />,
+            },
+            {
+              path: "detail/:id",
+              element: <HasilPenilaianPage />,
+            }
+          ],
         },
       ],
     },

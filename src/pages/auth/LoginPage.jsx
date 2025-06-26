@@ -54,7 +54,7 @@ const LoginPage = () => {
     const slowNetworkToastTimeout = setTimeout(() => {
       toast.warning('Koneksi lambat atau server tidak merespon. Mohon tunggu atau coba lagi nanti.', {
         autoClose: 10000,
-        position: 'top-right',
+        position: 'bottom-right',
       });
       console.error("Slow Network");
     }, 30000);

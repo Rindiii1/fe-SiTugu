@@ -80,7 +80,7 @@ export const AssessmentMultiForm = ({
             await onSubmit(payload);
         } catch (error) {
             console.error("Gagal submit:", error);
-            toast.error("Terjadi kesalahan saat mengirim data.");
+            toast.error("Terjadi kesalahan saat mengirim data.", { position: "bottom-right" });
         } finally {
             setIsLoading(false);
         }

@@ -114,7 +114,7 @@ export const SurveiPage = () => {
         render: "Berhasil mengunduh data survey.",
         type: "success",
         isLoading: false,
-        autoClose: 5000,
+        autoClose: 1000,
         position: "bottom-right",
       });
 
@@ -892,7 +892,7 @@ export const SurveiPage = () => {
                           toast.info("Data tabel anggota telah direset!", {
                             type: "success",
                             isLoading: false,
-                            autoClose: 3000,
+                            autoClose: 1000,
                             position: "bottom-right",
                             draggable: true,
                             closeOnClick: true,
