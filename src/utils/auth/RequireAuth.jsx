@@ -17,7 +17,7 @@ const RequireAuth = () => {
     const checkAuth = async () => {
       const token = localStorage.getItem(CONFIG.TOKEN_KEY);
       if (!token) {
-        return redirectToLogin();
+        return redirectToLogin(false);
       }
 
       let parsedToken;
@@ -84,17 +84,23 @@ const RequireAuth = () => {
       setIsAuthChecked(true);
     };
 
-    const redirectToLogin = () => {
-      Swal.fire({
-        icon: "warning",
-        title: "Sesi Telah Habis",
-        text: "Silakan login kembali untuk melanjutkan.",
-        confirmButtonText: "Login",
-      }).then(() => {
+    const redirectToLogin = (isSwal = true) => {
+      if (isSwal) {
+        Swal.fire({
+          icon: "warning",
+          title: "Sesi Telah Habis",
+          text: "Silakan login kembali untuk melanjutkan.",
+          confirmButtonText: "Login",
+        }).then(() => {
+          setIsAuthChecked(true);
+          setAllowAccess(false);
+        });
+      } else {
         setIsAuthChecked(true);
         setAllowAccess(false);
-      });
+      }
     };
+
 
     const navigateToLogout = () => {
       setIsAuthChecked(true);
