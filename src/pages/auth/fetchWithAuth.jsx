@@ -40,17 +40,17 @@ export const fetchWithAuth = async (url, options = {}) => {
 
     const result = await refreshRes.json();
     localStorage.setItem(CONFIG.TOKEN_KEY, result.access_token);
-    if (result.refresh_token) {
-      localStorage.setItem(CONFIG.REFRESH_TOKEN_KEY, result.refresh_token);
+    if (result.accessToken) {
+      localStorage.setItem(CONFIG.TOKEN_KEY, result.accessToken?.accessToken);
     }
 
     // Coba ulangi fetch asli dengan token baru
     const retryRes = await fetch(url, {
       ...options,
       headers: {
-        ...authHeaders,
-        Authorization: `Bearer ${result.access_token}`,
-      },
+        ...(options.headers || {}),
+        Authorization: `Bearer ${result.accessToken?.accessToken}`,
+      }
     });
 
     return retryRes;

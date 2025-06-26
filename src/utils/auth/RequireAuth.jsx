@@ -49,7 +49,7 @@ const RequireAuth = () => {
 
           // Simpan token baru
           if (result.accessToken) {
-            localStorage.setItem(CONFIG.REFRESH_TOKEN_KEY, result.accessToken?.accessToken || NULL);
+            localStorage.setItem(CONFIG.TOKEN_KEY, result.accessToken?.accessToken || null);
           }
 
           setIsLoggedIn(true);
