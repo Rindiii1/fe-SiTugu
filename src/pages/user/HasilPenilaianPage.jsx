@@ -11,6 +11,7 @@ import { MoreButton } from "../../components/buttons/MoreButton";
 import { useNavigate, useParams } from "react-router";
 import { FormModal } from "../../components/form/FormModal";
 import { AuthContext } from "../../context/AuthContext";
+import { UtilityContext } from "../../context/UtilityContext";
 
 const HasilPenilaianPage = () => {
     const { control, formState: { errors }, watch } = useForm();
@@ -20,6 +21,7 @@ const HasilPenilaianPage = () => {
     const [assessmentData, setAssessmentData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [tableLoading, setTableLoading] = useState(false);
+    const { isLoading: BackdropLoading, setIsLoading: setBackdropLoading } = useContext(UtilityContext);
 
     const [detailPenilaian, setDetailPenilaian] = useState(null);
     const navigate = useNavigate();
@@ -100,9 +102,17 @@ const HasilPenilaianPage = () => {
     ];
 
     const handleDetailBtn = (item) => {
-        if (!item) return toast.error("Data tidak tersedia");
-        setDetailPenilaian(item);
-        handleOpenFormDetail(item.id);
+        try {
+            setBackdropLoading(true);
+            if (!item) throw new Error("Data tidak tersedia");
+            
+            setDetailPenilaian(item);
+            handleOpenFormDetail(item.id);
+        } catch (error) {
+            toast.error(error.message || "Terjadi kesalahan saat membuka detail");
+        } finally {
+            setBackdropLoading(false);
+        }
     };
 
     useEffect(() => {
@@ -137,7 +147,10 @@ const HasilPenilaianPage = () => {
                 <h2 className="text-xl font-bold">Hasil Penilaian</h2>
 
                 {loading ? (
-                    <p className="text-sm text-gray-500">Memuat survei...</p>
+                    <div className="form-control flex flex-col gap-1 w-full animate-pulse">
+                        <div className="shimmer w-32 h-5 rounded-md" />
+                        <div className="shimmer w-full h-10 rounded-lg mt-1" />
+                    </div>
                 ) : surveys.length === 0 ? (
                     <p className="text-sm text-gray-500">Tidak ada survei yang tersedia untuk Anda.</p>
                 ) : (
@@ -159,7 +172,12 @@ const HasilPenilaianPage = () => {
                 {selectedSurvey && (
                     <>
                         {tableLoading ? (
-                            <p className="text-sm text-gray-500">Memuat hasil penilaian...</p>
+                            <div className="flex flex-col gap-3">
+                                <div className="shimmer w-full h-10 rounded-lg" />
+                                {[...Array(5)].map((_, idx) => (
+                                    <div key={idx} className="shimmer w-full h-10 rounded-lg" />
+                                ))}
+                            </div>
                         ) : (
                             <Table
                                 columns={columnsTable}
@@ -170,6 +188,7 @@ const HasilPenilaianPage = () => {
                         )}
                     </>
                 )}
+
             </div>
 
             {/* ✅ Modal detail penilaian */}
