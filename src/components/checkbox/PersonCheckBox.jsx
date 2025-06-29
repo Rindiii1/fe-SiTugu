@@ -9,7 +9,7 @@ export const PersonCheckbox = ({ id, name, role, checked, onChange }) => {
       <input
         type="checkbox"
         value={id || ""}
-        checked={checked}
+        checked={!!checked}
         onChange={onChange}
         className="mt-1 accent-blue-600 w-4 h-4"
       />

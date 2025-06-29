@@ -29,19 +29,25 @@ import { toast } from "react-toastify";
 
 export const PenilaianPage = () => {
     const [currentStep, setCurrentStep] = useState(() => {
-        toast.info("Mengambil data dari draft sebelumnya.", {
-            position: "bottom-right",
-            autoClose: 1500,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-        });
         const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
         return draft ? 3 : 1;
     });
 
+    useEffect(() => {
+        const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
+        if (draft) {
+            toast.info("Mengambil data dari draft sebelumnya.", {
+                position: "bottom-right",
+                autoClose: 1500,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+            });
+        }
+    }, []);
+    
     const [surveys, setSurveys] = useState([]);
     const [peopleData, setPeopleData] = useState([]);
 
