@@ -7,11 +7,23 @@ import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 
 const AppLayout = ({ children, title = "App", page = "Home" }) => {
-  const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-  const { user } = useContext(AuthContext); 
-  const tokenParsed = jwtDecode(token);
-  const role = tokenParsed.role;
+  const { user } = useContext(AuthContext);
   const [isShowNavbar, setIsShowNavbar] = useState(false);
+
+  const rawToken = localStorage.getItem(CONFIG.TOKEN_KEY);
+  let tokenParsed = null;
+  let role = null;
+
+  if (rawToken && rawToken !== "[]" && rawToken !== "null" && rawToken.trim() !== "") {
+    try {
+      tokenParsed = jwtDecode(rawToken);
+      role = tokenParsed?.role || null;
+    } catch (error) {
+      console.warn("Token tidak valid atau gagal di-decode:", error);
+    }
+  } else {
+    console.warn("Token kosong atau tidak ditemukan.");
+  }
 
   return (
     <div className="flex flex-row">

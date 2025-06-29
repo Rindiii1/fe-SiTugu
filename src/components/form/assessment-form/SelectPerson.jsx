@@ -25,26 +25,35 @@ const SelectPerson = ({ control, errors, onNext, onBack, peopleData = [] }) => {
           return (
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {peopleData.map((person) => (
-                <PersonCheckbox
-                  key={person.id}
-                  id={person.id}
-                  name={person.nama}
-                  role={person.role}
-                  checked={field.value?.includes(person.id)}
-                  onChange={(e) => {
-                    const selected = field.value || [];
-                    const newValue = e.target.checked
-                      ? [...selected, person.id]
-                      : selected.filter((id) => id !== person.id);
-                    field.onChange(newValue);
-                  }}
-                />
-              ))}
-              <small className="text-red-500 text-[0.8rem] ml-1">
+              {peopleData && peopleData.length > 0 ? (
+                peopleData.map((person) => (
+                  <PersonCheckbox
+                    key={person.id}
+                    id={person.id}
+                    name={person.nama}
+                    role={person.role}
+                    checked={field.value?.includes(person.id)}
+                    onChange={(e) => {
+                      const selected = field.value || [];
+                      const newValue = e.target.checked
+                        ? [...selected, person.id]
+                        : selected.filter((id) => id !== person.id);
+                      field.onChange(newValue);
+                    }}
+                  />
+                ))
+              ) : (
+
+                <p className="text-sm text-red-500 col-span-full">
+                  Tidak ada anggota yang tersedia. Silakan tekan tombol <strong>Kembali</strong> untuk memilih survei.
+                </p>
+              )}
+
+              <small className="text-red-500 text-[0.8rem] ml-1 col-span-full">
                 {errors.person?.message}
               </small>
             </div>
+
           )
         }}
       />
@@ -84,7 +93,7 @@ const SelectPerson = ({ control, errors, onNext, onBack, peopleData = [] }) => {
                   progress: undefined,
                 });
               }
-              
+
               onNext();
             } catch (e) {
               console.error("Gagal membaca draft:", e);

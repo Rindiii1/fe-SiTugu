@@ -27,7 +27,11 @@ import { GetSurveyByMe } from "../../api/survei/Survei";
 // ];
 
 export const PenilaianPage = () => {
-    const [currentStep, setCurrentStep] = useState(1);
+    const [currentStep, setCurrentStep] = useState(() => {
+        const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
+        return draft ? 3 : 1;
+    });
+
     const [surveys, setSurveys] = useState([]);
     const [peopleData, setPeopleData] = useState([]);
 

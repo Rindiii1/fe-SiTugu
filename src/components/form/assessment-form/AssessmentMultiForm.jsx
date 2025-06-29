@@ -17,6 +17,29 @@ export const AssessmentMultiForm = ({
 }) => {
 
     const [loading, setIsLoading] = useState(false);
+
+    const [localSelectedPeople, setLocalSelectedPeople] = useState(selectedPeople);
+
+    useEffect(() => {
+        if (selectedPeople.length > 0) {
+            setLocalSelectedPeople(selectedPeople);
+            return;
+        }
+
+        const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
+        if (draft) {
+            try {
+                const parsed = JSON.parse(draft);
+                const uniquePeople = parsed
+                    .filter((p) => p.id && p.nama)
+                    .map(({ id, nama, role }) => ({ id, nama, role }));
+                setLocalSelectedPeople(uniquePeople);
+            } catch (e) {
+                console.error("Gagal membaca orang dari draft:", e);
+            }
+        }
+    }, [selectedPeople]);
+
     useEffect(() => {
         const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
         if (draft) {
@@ -33,7 +56,18 @@ export const AssessmentMultiForm = ({
     const handleSaveDraft = () => {
         const data = getValues("penilaian");
 
-        localStorage.setItem(CONFIG.DRAFT_PENILAIAN, JSON.stringify(data));
+        const withPeople = data.map((item, i) => {
+            const person = localSelectedPeople[i] || {};
+            return {
+                ...item,
+                id: person.id,
+                nama: person.nama,
+                role: person.role,
+            };
+        });
+
+
+        localStorage.setItem(CONFIG.DRAFT_PENILAIAN, JSON.stringify(withPeople));
 
         toast.info("Data penilaian telah disimpan ke draft (penyimpanan lokal).", {
             type: "success",
@@ -97,7 +131,7 @@ export const AssessmentMultiForm = ({
         <form onSubmit={(e) => { e.preventDefault(); handleFinalSubmit(); }} className="flex flex-col gap-10">
             <h2 className="text-2xl font-bold">Penilaian Anggota</h2>
 
-            {selectedPeople.map((person, index) => (
+            {localSelectedPeople.map((person, index) => (
                 <div key={person.id} className="border rounded-lg p-5 space-y-4">
                     <h3 className="font-semibold text-lg">{person.nama} ({person.role})</h3>
 
