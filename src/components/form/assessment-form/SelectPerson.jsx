@@ -7,21 +7,6 @@ import Swal from "sweetalert2";
 import { useRef, useEffect } from "react";
 import { toast } from "react-toastify";
 
-
-// const peopleData = [
-//   { id: 1, nama: "Rizky Hidayat", role: "Penanggung Jawab" },
-//   { id: 2, nama: "Dewi Lestari", role: "Pengawas" },
-//   { id: 3, nama: "Andi Saputra", role: "Pencacah" },
-//   { id: 4, nama: "Budi Santoso", role: "Pencacah" },
-//   { id: 5, nama: "Nina Putri", role: "Pengawas" },
-//   { id: 6, nama: "Fajar Pratama", role: "Pencacah" },
-//   { id: 7, nama: "Siti Rahma", role: "Pencacah" },
-//   { id: 8, nama: "Galih Nugraha", role: "Pencacah" },
-//   { id: 9, nama: "Mega Ayu", role: "Pencacah" },
-//   { id: 10, nama: "Dian Kartika", role: "Pencacah" },
-// ];
-
-
 const SelectPerson = ({ control, errors, onNext, onBack, peopleData = [] }) => {
   const fieldRef = useRef();
 

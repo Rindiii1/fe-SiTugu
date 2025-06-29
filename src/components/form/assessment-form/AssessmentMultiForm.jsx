@@ -57,6 +57,12 @@ export const AssessmentMultiForm = ({
         });
     }, [selectedPeople, setValue]);
 
+    useEffect(() => {
+        const currentPenilaian = getValues("penilaian") || [];
+        const sliced = currentPenilaian.slice(0, selectedPeople.length);
+        setValue("penilaian", sliced);
+    }, [selectedPeople, getValues, setValue]);
+
 
     const handleFinalSubmit = async () => {
         setIsLoading(true);
