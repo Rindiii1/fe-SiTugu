@@ -38,7 +38,7 @@ export const PenilaianPage = () => {
         if (draft) {
             toast.info("Mengambil data dari draft sebelumnya.", {
                 position: "bottom-right",
-                autoClose: 1500,
+                autoClose: 1000,
                 hideProgressBar: false,
                 closeOnClick: true,
                 pauseOnHover: true,
@@ -47,7 +47,7 @@ export const PenilaianPage = () => {
             });
         }
     }, []);
-    
+
     const [surveys, setSurveys] = useState([]);
     const [peopleData, setPeopleData] = useState([]);
 
