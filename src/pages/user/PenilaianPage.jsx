@@ -10,6 +10,7 @@ import Swal from "sweetalert2";
 import { AddActivity } from "../../utils/Activity";
 import { AddManyAssessment } from "../../api/assessment/AssessmentData";
 import { GetSurveyByMe } from "../../api/survei/Survei";
+import { toast } from "react-toastify";
 
 // const steps = ["Pilih Survei", "Pilih Anggota", "Penilaian"];
 
@@ -28,6 +29,15 @@ import { GetSurveyByMe } from "../../api/survei/Survei";
 
 export const PenilaianPage = () => {
     const [currentStep, setCurrentStep] = useState(() => {
+        toast.info("Mengambil data dari draft sebelumnya.", {
+            position: "bottom-right",
+            autoClose: 1500,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+        });
         const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
         return draft ? 3 : 1;
     });

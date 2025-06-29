@@ -125,7 +125,7 @@ const HasilPenilaianPage = () => {
         id: item.id,
         nama_dinilai: item.dataPenilaian?.dinilai?.nama || "-",
         tanggal: DateFormat(item.createdAt, { includeTime: true }),
-        catatan: item.catatan,
+        catatan: item.catatan || "-",
         aksi: (
             <MoreButton
                 items={[
