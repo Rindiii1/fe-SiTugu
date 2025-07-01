@@ -1,24 +1,85 @@
-# FrontEnd - Performa 360
-> Project Manager: David Sugiarto <br>
-> Frontend Developer: Haydar Hilmy <br>
-> Backend Developer: Yunus Saifullah
+# 🚀 FrontEnd - Performa 360
+
+> 👨‍💼 **Project Manager**: David Sugiarto  
+> 🎨 **Frontend Developer**: Haydar Hilmy  
+> 🛠️ **Backend Developer**: Yunus Saifullah
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Project-Vite_React-blueviolet?style=for-the-badge&logo=vite&logoColor=white" />
+  <img src="https://img.shields.io/badge/Status-In_Development-yellow?style=for-the-badge&logo=github" />
+  <img src="https://img.shields.io/badge/Frontend-JavaScript-blue?style=for-the-badge&logo=javascript&logoColor=white" />
+</p>
 
 ---
 
-## Spesification
-1. Same Level Role: Mitra, Pengawas, Pencacah
+## 📋 Specification
+
+- 🧑 **High Level Role**:  
+  `Admin`
+- 🧑‍🤝‍🧑 **Same Level Role**:  
+  `Mitra`, `Pengawas`, `Pencacah`
 
 ---
 
-## Documentation
-### Initialize Project
-1. `npm create vite@latest`
-2. project name: `fe-performa-360`
-3. framework: `react`
-4. variant: `javascript`
+## 📦 Project Setup
 
-### How to Install and Run
-1. git clone `<thisRepoLink>`
-2. cd `<projectName>` move to your root project folder
-3. npm install
-4. npm run dev
+### ⚙️ Initialize Project with Vite
+```bash
+npm create vite@latest
+
+````
+
+> **Project Name**: `fe-performa-360`
+> **Framework**: `React`
+> **Variant**: `JavaScript`
+
+---
+
+### 🛠️ How to Install and Run
+
+```bash
+# Clone this repository
+git clone <thisRepoLink>
+
+# Move into the project directory
+cd <projectName>
+
+# Install dependencies
+npm install --legacy-peer-deps
+
+# Run development server
+npm run dev
+```
+
+---
+
+## 📁 Folder Structure
+
+You can add a tree-like structure if needed, such as:
+
+```bash
+fe-performa-360/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── components/
+│   ├── pages/
+│   └── ...
+├── index.html
+└── package.json
+```
+
+---
+
+## 🧑‍💻 Tech Stack
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=react,vite,js,tailwind,npm,git" />
+</p>
+
+---
+
+> 💡 *Keep it clean, keep it modular, and enjoy the flow.*
+> — *Frontend by Haydar Hilmy*
+
+```
