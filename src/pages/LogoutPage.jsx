@@ -28,6 +28,7 @@ export const LogoutPage = () => {
         localStorage.removeItem(CONFIG.REFRESH_TOKEN_KEY);
         localStorage.removeItem(CONFIG.DRAFT_PENILAIAN);
         localStorage.removeItem(CONFIG.DATA_USER_LIST);
+        localStorage.removeItem(CONFIG.NOTIF_PASSWORD);
         setIsLoggedIn(false);
 
         navigate("/login");

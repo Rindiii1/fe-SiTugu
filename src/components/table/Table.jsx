@@ -96,6 +96,7 @@ const Table = ({ columns, data, rowsPerPage = 5, showFilter = true, optionsField
             className="page-btn"
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
+            title="Previous"
           >
             <ArrowBackIosOutlined fontSize="small" />
           </button>
@@ -104,6 +105,7 @@ const Table = ({ columns, data, rowsPerPage = 5, showFilter = true, optionsField
             className="page-btn"
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
+            title="Next"
           >
             <ArrowForwardIosOutlined fontSize="small" />
           </button>

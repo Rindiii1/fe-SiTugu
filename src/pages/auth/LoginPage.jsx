@@ -68,6 +68,13 @@ const LoginPage = () => {
 
       const decodedToken = jwtDecode(dataLogin.accessToken);
       const userId = decodedToken.id;
+      // Check if password is same to default
+      if (String(dataForm.password) === String(userId)) {
+        localStorage.setItem(CONFIG.NOTIF_PASSWORD, "true");
+      } else {
+        localStorage.removeItem(CONFIG.NOTIF_PASSWORD);
+      }
+      
       setUser({
         id: userId || "",
         name: dataLogin.user.nama,
