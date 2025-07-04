@@ -150,6 +150,7 @@ const AssesmentDataPage = () => {
                 items={[
                     <button
                         key="edit"
+                        title="Detail Data Penilaian"
                         className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
                         onClick={() => handleDetailBtn(item)}
                     >
@@ -157,6 +158,7 @@ const AssesmentDataPage = () => {
                     </button>,
                     <button
                         key="hapus"
+                        title="Hapus Data Penilaian"
                         className="px-4 py-2 hover:bg-red-300 w-full flex justify-start"
                         onClick={() => handleDeleteBtn(item)}
                     >

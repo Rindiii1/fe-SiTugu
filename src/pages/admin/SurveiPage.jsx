@@ -578,6 +578,7 @@ export const SurveiPage = () => {
           </button>,
           <button
             key="edit"
+            title="Edit Data Penilaian"
             className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
             onClick={() => handleEditBtn(item)}
           >
@@ -585,6 +586,7 @@ export const SurveiPage = () => {
           </button>,
           <button
             key="hapus"
+            title="Hapus Data Penilaian"
             className="px-4 py-2 hover:bg-red-300 w-full flex justify-start"
             onClick={() => handleDeleteBtn(item)}
           >

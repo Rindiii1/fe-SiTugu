@@ -216,6 +216,7 @@ const UsersPage = () => {
                 <MoreButton
                     items={[
                         <button
+                            title="Edit Profil Pengguna"
                             key="edit"
                             className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
                             onClick={() => handleEditBtn(item)}
@@ -223,6 +224,7 @@ const UsersPage = () => {
                             Edit
                         </button>,
                         <button
+                            title="Hapus Pengguna"
                             key="hapus"
                             className="px-4 py-2 hover:bg-red-300 w-full flex justify-start"
                             onClick={() => handleDeleteBtn(item)}

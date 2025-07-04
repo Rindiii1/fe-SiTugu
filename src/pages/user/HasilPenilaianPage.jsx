@@ -131,6 +131,7 @@ const HasilPenilaianPage = () => {
                 items={[
                     <button
                         key="detail"
+                        title="Lihat Detail Hasil Penilaian"
                         className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
                         onClick={() => handleDetailBtn(item)}
                     >
