@@ -1,6 +1,40 @@
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router";
 import HomePageBtn from "../components/buttons/HomePageBtn";
+import { useEffect, useState } from "react";
+
+function CarouselHomePage() {
+  const images = [
+    "/img/bps/depan_bpskotasemarang.jpeg",
+    "/img/bps/aulabps.jpeg",
+    "/img/bps/bps_tampak_bawah_depan.jpg",
+  ];
+
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % images.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <section className="flex-1 relative overflow-hidden rounded-2xl">
+      {images.map((src, index) => (
+        <img
+          key={index}
+          src={src}
+          alt={`Slide ${index}`}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+            index === current ? "opacity-100 z-10" : "opacity-0 z-0"
+          }`}
+          style={{ aspectRatio: "2/1" }}
+        />
+      ))}
+    </section>
+  );
+}
 
 const HomePage = () => {
   return (
@@ -49,17 +83,10 @@ const HomePage = () => {
             dengan melakukan evaluasi dua arah, yaitu PML menilai masing-masing
             PPL yang dibawahi dan PPL menilai PML yang menjadi koordinatornya.
           </p>
-          <HomePageBtn hrefTo="/nilai" variant={"w-fit"} text="Nilai PPL" />
+          <HomePageBtn hrefTo="/nilai" variant={"w-fit"} text="Mulai Penilaian" />
         </section>
 
-        <section className="flex-1">
-          <img
-            style={{ aspectRatio: "2/1", height: "100%" }}
-            className="object-cover rounded-2xl"
-            src="/img/bps/depan_bpskotasemarang.jpeg"
-            alt="BPS Kota Semarang"
-          />
-        </section>
+        <CarouselHomePage />
       </div>
     </main>
   );
