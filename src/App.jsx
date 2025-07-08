@@ -57,6 +57,10 @@ function App() {
             }
           ],
         },
+        {
+          path: "/profil",
+          element: <ProfilePage />
+        },
       ],
     },
 

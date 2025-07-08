@@ -24,9 +24,11 @@ const BoxContainer = ({ children, title = "", subtitle = "" }) => {
 
 const ProfilePage = () => {
 
-    const { setUser } = useContext(AuthContext);
+    const { setUser, user: userContext } = useContext(AuthContext);
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
+
+    const roleUser = userContext?.role || "user";
 
     const formProfile = useForm({
         mode: "onSubmit"
@@ -120,9 +122,15 @@ const ProfilePage = () => {
 
         } catch (error) {
             console.error("Error saat mengirim data profil:", error);
+
+            let errorMessage = "Terjadi kesalahan saat memperbarui profil.";
+            if (error.response && error.response.data && error.response.data.message) {
+                errorMessage = error.response.data.message;
+            }
+
             Swal.fire({
                 title: 'Gagal!',
-                text: 'Terjadi kesalahan saat memperbarui profil.',
+                text: errorMessage,
                 icon: 'error',
                 timer: 1500,
                 confirmButtonText: 'Coba Lagi'
@@ -130,7 +138,7 @@ const ProfilePage = () => {
 
             AddActivity({
                 title: "Gagal memperbarui profil",
-                desc: `Gagal memperbarui profil saya`,
+                desc: `Gagal memperbarui profil saya: ${errorMessage}`,
                 type: "profil",
             });
         } finally {
@@ -217,7 +225,7 @@ const ProfilePage = () => {
 
 
     return (
-        <AppLayout page="Profil Saya">
+        <AppLayout page="Profil Saya" title="Profil">
             <div className="grid grid-cols-1 pb-6 sm:pb-0 md:grid-cols-1 lg:grid-cols-2 gap-4 items-start">
                 {/* Informasi Akun */}
                 <BoxContainer title="Informasi Akun" subtitle="Update informasi profil Anda">
@@ -258,12 +266,13 @@ const ProfilePage = () => {
                                 <MainInput
                                     {...field}
                                     text="Nama"
+                                    disabled={roleUser === "admin" ? false : true}
                                     placeholder="Masukkan Nama"
                                     errorMsg={error?.message || ''}
                                 />
                             )}
                         />
-                        <Button isLoading={isLoading} text="Simpan Perubahan" type="submit" />
+                        <Button isLoading={isLoading} isDisabled={roleUser === "admin" ? false : true} text="Simpan Perubahan" type="submit" />
                     </form>
                 </BoxContainer>
 

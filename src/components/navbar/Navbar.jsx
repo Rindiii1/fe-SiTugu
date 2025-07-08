@@ -121,6 +121,13 @@ export const Navbar = ({
             >
               <AssignmentTurnedInOutlined fontSize="small" color="currentColor" />
             </NavLink>
+            <NavLink
+              text={"Profil"}
+              isActive={page === "Profil Saya"}
+              hrefTo={"/profil"}
+            >
+              <Person2Outlined fontSize="small" color="currentColor" />
+            </NavLink>
           </>
         ) : null}
       </nav>

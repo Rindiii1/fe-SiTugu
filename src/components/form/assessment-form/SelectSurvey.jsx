@@ -13,7 +13,21 @@ const SelectSurvey = ({ control, errors, onNext, surveys = [] }) => {
     <div className="flex flex-col gap-6">
       <h2 className="text-xl font-bold">Pilih Survei</h2>
       {surveys.length === 0 ? (
-        <p className="text-sm text-gray-500">Tidak ada survei yang tersedia untuk Anda.</p>
+        <Controller
+          name="survey"
+          control={control}
+          rules={{ required: "Survei harus dipilih" }}
+          render={({ field }) => (
+            <MainSelect
+              {...field}
+              disabled
+              placeholder="Tidak ada survei yang tersedia untuk Anda."
+              text="Pilih survei untuk dievaluasi"
+              options={surveyOptions}
+              errorMsg={errors.survey?.message}
+            />
+          )}
+        />
       ) : (
         <Controller
           name="survey"

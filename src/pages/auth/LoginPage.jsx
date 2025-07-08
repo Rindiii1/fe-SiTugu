@@ -65,16 +65,9 @@ const LoginPage = () => {
         password: dataForm.password,
       });
 
-
       const decodedToken = jwtDecode(dataLogin.accessToken);
       const userId = decodedToken.id;
-      // Check if password is same to default
-      if (String(dataForm.password) === String(userId)) {
-        localStorage.setItem(CONFIG.NOTIF_PASSWORD, "true");
-      } else {
-        localStorage.removeItem(CONFIG.NOTIF_PASSWORD);
-      }
-      
+
       setUser({
         id: userId || "",
         name: dataLogin.user.nama,
@@ -100,6 +93,25 @@ const LoginPage = () => {
         timer: 800,
         showConfirmButton: false,
       });
+
+      // Check if password is same to default
+      if (String(dataForm.password) === String(userId)) {
+        localStorage.setItem(CONFIG.NOTIF_PASSWORD, "true");
+        toast.info(
+          "Ganti password default Anda.\nPassword default terlalu panjang. Ubah di tab Profil.",
+          {
+            type: "info",
+            isLoading: false,
+            autoClose: 8000,
+            position: "bottom-right",
+            draggable: true,
+            closeOnClick: true,
+          }
+        );
+      } else {
+        localStorage.removeItem(CONFIG.NOTIF_PASSWORD);
+      }
+
 
       if (rememberMe) {
         localStorage.setItem(CONFIG.REMEMBER_ME, JSON.stringify({ email: dataForm.email, password: dataForm.password }))

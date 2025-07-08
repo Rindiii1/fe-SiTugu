@@ -261,7 +261,7 @@ const UsersPage = () => {
 
 
     return (
-        <AppLayout page="Semua Pengguna">
+        <AppLayout page="Semua Pengguna" title="Pengguna">
             <div className="flex flex-col gap-5">
                 <Table
                     columns={columnsTable}
