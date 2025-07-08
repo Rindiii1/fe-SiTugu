@@ -156,7 +156,9 @@ const LoginPage = () => {
     <AuthLayout title="Masuk">
       <div className="flex flex-col md:flex-row w-full h-full md:h-screen gap-6">
         <aside className="flex-1 p-6 md:px-12 py-10 lg:py-8 md:py-12 justify-center flex hide-scrollbar overflow-y-auto flex-col gap-6">
-          <img className="w-64" src="/logos/bps_logo/logo bps kota semarang hitam.png" alt="BPS Kota Semarang Logo" />
+          <Link to={"/"}>
+            <img className="w-64" src="/logos/bps_logo/logo bps kota semarang hitam.png" alt="BPS Kota Semarang Logo" />
+          </Link>
           <div className="flex flex-col gap-1">
             <h1 className="text-4xl font-black">Selamat Datang Kembali</h1>
             <h4>Masuk aplikasi <b>Performa 360</b> dengan akun anda yang sudah terdaftar pada BPS.</h4>
