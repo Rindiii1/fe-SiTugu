@@ -98,7 +98,7 @@ const LoginPage = () => {
       if (String(dataForm.password) === String(userId)) {
         localStorage.setItem(CONFIG.NOTIF_PASSWORD, "true");
         toast.info(
-          "Ganti password default Anda.\nPassword default terlalu panjang. Ubah di tab Profil.",
+          "Ganti password default Anda.\nUbah di tab Profil.",
           {
             type: "info",
             isLoading: false,
