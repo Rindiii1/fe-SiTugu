@@ -141,8 +141,8 @@ const AssesmentDataPage = () => {
     // Siapkan data untuk tabel
     const dataTable = filteredAssessment.map(item => ({
         id: item.id,
-        nama_dinilai: item.dataPenilaian?.dinilai?.nama || 'Tidak tersedia',
-        nama_program: item.dataPenilaian?.survey?.nama_program || 'Tidak tersedia',
+        nama_dinilai: item.dataPenilaian?.dinilai?.nama || '-',
+        nama_program: item.dataPenilaian?.survey?.nama_program || '-',
         catatan: item.catatan || '-',
         tanggal: DateFormat(item.createdAt, { includeTime: true }),
         aksi: (

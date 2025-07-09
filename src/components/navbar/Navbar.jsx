@@ -65,6 +65,7 @@ export const Navbar = ({
           src="/logos/bps_logo/logo bps kota semarang putih.png"
           className="w-52"
           alt="BPS Logo"
+          loading="lazy"
         />
       </Link>
       <nav className="px-4 flex flex-col gap-1 h-full">

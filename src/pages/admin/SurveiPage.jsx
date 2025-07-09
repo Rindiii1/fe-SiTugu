@@ -8,7 +8,7 @@ import Swal from "sweetalert2";
 import { AddActivity } from "../../utils/Activity";
 import { useEffect, useState } from "react";
 import { FormModal } from "../../components/form/FormModal";
-import { DescriptionInput, MainInput, MainInputDate } from "../../components/input/Input";
+import { DescriptionInput, MainInput, MainInputDate, SearchableSelect } from "../../components/input/Input";
 import { Controller, useForm } from "react-hook-form";
 import { DateFormat, formatDateToInput } from "../../utils/DateFormat";
 import { toast } from "react-toastify";
@@ -398,7 +398,7 @@ export const SurveiPage = () => {
 
       AddActivity({
         title: "Mengubah Survei",
-        desc: `Berhasil mengubah survei ${data?.nama_program || ""}.`,
+        desc: `Berhasil mengubah ${data?.nama_program || ""}.`,
         type: "survei",
       });
 
@@ -743,7 +743,7 @@ export const SurveiPage = () => {
             name="tanggal"
             control={formAdd.control}
             rules={
-              { required: "Deskripsi wajib diisi" }
+              { required: "Tanggal wajib diisi" }
             }
             render={({ field, fieldState: { error } }) => (
               <MainInputDate
@@ -764,7 +764,7 @@ export const SurveiPage = () => {
               },
             }}
             render={({ field, fieldState: { error } }) => (
-              <DescriptionInput 
+              <DescriptionInput
                 {...field}
                 errorMsg={error?.message}
                 text="Deskripsi Survei"
@@ -778,24 +778,30 @@ export const SurveiPage = () => {
 
             <div className="mb-4">
               <label className="block text-sm font-medium mb-1 text-gray-700">Pilih Anggota</label>
-              <select
+              {/* <select
                 className="border border-gray-300 rounded-md px-4 py-2 w-full focus:ring-2 focus:ring-blue-400 focus:outline-none"
                 value={selectedAnggota?.id || ''}
                 onChange={(e) => {
                   const user = usersData.find(u => u.id === Number(e.target.value));
                   setSelectedAnggota(user);
                 }}
+              > */}
+              <SearchableSelect
+                usersData={usersData}
+                selectedAnggota={selectedAnggota}
+                setSelectedAnggota={setSelectedAnggota}
               >
                 <option value="">- Pilih Anggota -</option>
                 {usersData
                   .filter(u => u.role === 'user')
                   .sort((a, b) => a.nama.localeCompare(b.nama))
                   .map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.nama}
+                    <option key={u.id} value={u.id} title={`ID: ${u.id || "-"}`}>
+                      [{String(u.id).slice(-4)}] - {u.nama}
                     </option>
                   ))}
-              </select>
+              </ SearchableSelect>
+              {/* </select> */}
             </div>
 
             <div className="mb-4">

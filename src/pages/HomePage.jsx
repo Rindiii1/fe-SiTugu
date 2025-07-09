@@ -20,7 +20,7 @@ function CarouselHomePage() {
   }, []);
 
   return (
-    <section className="flex-1 relative overflow-hidden rounded-2xl">
+    <section className="hidden md:block flex-1 relative overflow-hidden rounded-2xl">
       {images.map((src, index) => (
         <img
           key={index}

@@ -29,3 +29,4 @@ release.js
 /documentation/
 .env.development
 .env.production
+/cypress/

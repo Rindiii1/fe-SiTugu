@@ -17,6 +17,70 @@ const FieldInput = ({ children, variant, isError = false }) => {
   );
 };
 
+// NON-CONTROLLER
+const SearchableSelect = ({ usersData, selectedAnggota, setSelectedAnggota }) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasTyped, setHasTyped] = useState(false);
+
+  const filteredUsers = usersData
+    .filter(u => u.role === 'user')
+    .filter(u =>
+      u.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      String(u.id).includes(searchTerm)
+    )
+    .sort((a, b) => a.nama.localeCompare(b.nama));
+
+  const handleSelect = (user) => {
+    setSelectedAnggota(user);
+    setSearchTerm('');
+    setHasTyped(false);
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="relative">
+      <input
+        type="text"
+        className="border border-gray-300 rounded-md px-4 py-2 w-full focus:ring-2 focus:ring-blue-400 focus:outline-none"
+        value={
+          hasTyped
+            ? searchTerm
+            : selectedAnggota
+              ? `[${String(selectedAnggota.id).slice(-4)}] - ${selectedAnggota.nama}`
+              : ''
+        }
+        onFocus={() => setIsOpen(true)}
+        onChange={(e) => {
+          setSearchTerm(e.target.value);
+          setHasTyped(true);
+          setIsOpen(true);
+        }}
+        placeholder="Cari anggota..."
+      />
+
+      {isOpen && (
+        <ul className="absolute z-10 w-full max-h-60 overflow-y-auto bg-white border border-gray-300 rounded-md mt-1 shadow">
+          {filteredUsers.length > 0 ? (
+            filteredUsers.map((u) => (
+              <li
+                key={u.id}
+                className="px-4 py-2 hover:bg-blue-100 cursor-pointer"
+                onClick={() => handleSelect(u)}
+                title={`ID: ${u.id}`}
+              >
+                [{String(u.id).slice(-4)}] - {u.nama}
+              </li>
+            ))
+          ) : (
+            <li className="px-4 py-2 text-gray-500 italic">Tidak ditemukan</li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 const PasswordInput = ({
   name = "password",
   value,
@@ -262,9 +326,8 @@ const NumberInput = ({
           autoComplete="off"
           inputMode="numeric"
           pattern="[0-9]*"
-          className={`${
-            readonly || disabled ? "bg-gray-200" : "bg-white"
-          } ${StyleFieldInput} px-5`}
+          className={`${readonly || disabled ? "bg-gray-200" : "bg-white"
+            } ${StyleFieldInput} px-5`}
           placeholder={placeholder}
           readOnly={readonly}
           disabled={disabled}
@@ -278,4 +341,4 @@ const NumberInput = ({
 };
 
 
-export { MainInput, MainSelect, PasswordInput, MainInputDate, DescriptionInput, NumberInput };
+export { MainInput, MainSelect, PasswordInput, MainInputDate, DescriptionInput, NumberInput, SearchableSelect };

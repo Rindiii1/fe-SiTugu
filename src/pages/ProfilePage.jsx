@@ -39,6 +39,7 @@ const ProfilePage = () => {
     });
 
     const { reset } = formProfile;
+    const { reset: resetFormPassword } = formPassword;
 
     useEffect(() => {
         const initUserData = async () => {
@@ -85,7 +86,7 @@ const ProfilePage = () => {
         try {
             setIsLoading(true);
             const { id, ...payload } = data;
-            
+
             await UpdateProfileRoleUser(id, payload);
 
             const currentUserString = localStorage.getItem(CONFIG.DATA_USER);
@@ -205,6 +206,20 @@ const ProfilePage = () => {
                 navigate("/logout");
             }
 
+            const rememberedUserString = localStorage.getItem(CONFIG.REMEMBER_ME);
+
+            if (rememberedUserString) {
+                try {
+                    const rememberedUser = JSON.parse(rememberedUserString);
+                    rememberedUser.password = `${password}`;
+                    localStorage.setItem(CONFIG.REMEMBER_ME, JSON.stringify(rememberedUser));
+                } catch (err) {
+                    console.warn("Gagal meng-update remembered user:", err);
+                }
+            }
+
+            resetFormPassword();
+
         } catch (error) {
             console.error("Error saat mengganti password:", error);
             Swal.fire({
@@ -266,13 +281,14 @@ const ProfilePage = () => {
                             render={({ field, fieldState: { error } }) => (
                                 <MainInput
                                     {...field}
+                                    disabled={roleUser === "admin" ? false : true}
                                     text="Nama"
                                     placeholder="Masukkan Nama"
                                     errorMsg={error?.message || ''}
                                 />
                             )}
                         />
-                        <Button isLoading={isLoading}  text="Simpan Perubahan" type="submit" />
+                        <Button isLoading={isLoading} isDisabled={roleUser === "admin" ? false : true} text="Simpan Perubahan" type="submit" />
                     </form>
                 </BoxContainer>
 

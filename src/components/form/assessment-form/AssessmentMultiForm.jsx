@@ -126,6 +126,18 @@ export const AssessmentMultiForm = ({
         }
     };
 
+    const pertanyaanPenilaian = [
+        "Apakah petugas hadir tepat waktu sesuai jadwal tugas?",
+        "Apakah petugas menyelesaikan pekerjaan sesuai target waktu?",
+        "Apakah jumlah unit yang diselesaikan sesuai dengan target harian?",
+        "Apakah data yang dikumpulkan lengkap dan masuk akal?",
+        "Apakah petugas mengikuti SOP dan tidak melakukan pelanggaran?",
+        "Apakah petugas aktif berkomunikasi dan bekerjasama dalam tim?",
+        "Apakah petugas memahami instrumen dan mampu menangani kasus sulit?",
+        "Apakah petugas menunjukkan tanggung jawab dan semangat kerja?",
+    ];
+
+
 
     return (
         <form onSubmit={(e) => { e.preventDefault(); handleFinalSubmit(); }} className="flex flex-col gap-10">
@@ -147,14 +159,14 @@ export const AssessmentMultiForm = ({
                             name={`penilaian.${index}.variabel${i + 1}`}
                             control={control}
                             rules={{
-                                required: `Variabel ${i + 1} wajib diisi`,
+                                required: `Pertanyaan wajib diisi`,
                                 validate: (val) =>
                                     val >= 0 && val <= 100 || "Nilai harus antara 0 - 100",
                             }}
                             render={({ field, fieldState: { error } }) => (
                                 <NumberInput
                                     {...field}
-                                    text={`Variabel ${i + 1}`}
+                                    text={`${pertanyaanPenilaian[i]} *`}
                                     placeholder="Masukkan nilai 0-100"
                                     errorMsg={error?.message}
                                 />
