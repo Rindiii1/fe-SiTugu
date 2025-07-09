@@ -143,6 +143,7 @@ const UsersPage = () => {
         try {
             setLoading(true);
             const { confirmPassword, ...payload } = dataFormAdd;
+            payload.userId = payload.password;
 
             await AddUser(payload);
 

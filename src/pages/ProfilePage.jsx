@@ -5,7 +5,7 @@ import { Button } from "../components/buttons/Button";
 import { useContext, useEffect, useState } from "react";
 import { CONFIG } from "../config/main.config";
 import Swal from "sweetalert2";
-import { GetAllUsers, UpdateUser } from "../api/users/Users";
+import { GetAllUsers, UpdateProfileRoleUser } from "../api/users/Users";
 import { AddActivity } from "../utils/Activity";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router";
@@ -85,7 +85,8 @@ const ProfilePage = () => {
         try {
             setIsLoading(true);
             const { id, ...payload } = data;
-            await UpdateUser(id, payload);
+            
+            await UpdateProfileRoleUser(id, payload);
 
             const currentUserString = localStorage.getItem(CONFIG.DATA_USER);
             if (currentUserString) {
@@ -183,7 +184,7 @@ const ProfilePage = () => {
             const payload = { password };
             const userData = JSON.parse(userDataString);
 
-            await UpdateUser(userData.id, payload);
+            await UpdateProfileRoleUser(userData.id, payload);
 
             AddActivity({
                 title: "Mengubah password",
@@ -266,13 +267,12 @@ const ProfilePage = () => {
                                 <MainInput
                                     {...field}
                                     text="Nama"
-                                    disabled={roleUser === "admin" ? false : true}
                                     placeholder="Masukkan Nama"
                                     errorMsg={error?.message || ''}
                                 />
                             )}
                         />
-                        <Button isLoading={isLoading} isDisabled={roleUser === "admin" ? false : true} text="Simpan Perubahan" type="submit" />
+                        <Button isLoading={isLoading}  text="Simpan Perubahan" type="submit" />
                     </form>
                 </BoxContainer>
 

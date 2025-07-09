@@ -85,6 +85,33 @@ export const UpdateUser = async (id, data) => {
     }
 };
 
+export const UpdateProfileRoleUser = async (id, data) => {
+    try {
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+
+        const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users/update-profile`, {
+            method: "PATCH",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data),
+        });
+
+        const isJson = response.headers.get("content-type")?.includes("application/json");
+        const result = isJson ? await response.json() : null;
+
+        if (!response.ok) {
+            throw new Error(result?.message || result?.error || 'Gagal memperbarui pengguna');
+        }
+
+        return result || { message: "Pengguna berhasil diperbarui." };
+
+    } catch (error) {
+        throw new Error(error.message || "Internal server error");
+    }
+};
+
 export const AddUser = async (data) => {
   try {
     const token = localStorage.getItem(CONFIG.TOKEN_KEY);
