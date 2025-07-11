@@ -227,14 +227,16 @@ export const SurveiPage = () => {
       if (!isFormEditOpen || !editSurveyId) return;
 
       try {
+        const getUsersData = await GetAllUsers();
+
+        if (!Array.isArray(getUsersData)) return;
 
         const result = await GetSurveyById(editSurveyId);
-
 
         const anggotaMapped = result.anggota_surveys.map(a => ({
           userId: a.id_user,
           role: a.role_di_survey,
-          nama: usersData.find(u => u.id === a.id_user)?.nama || `User ${a.id_user}`,
+          nama: getUsersData.find(u => u.id === a.id_user)?.nama || `User ${a.id_user}`,
         }));
 
         const hirarkisMapped = result.hirarkis.map(h => ({
@@ -454,7 +456,7 @@ export const SurveiPage = () => {
 
         AddActivity({
           title: 'Menghapus Survei',
-          desc: `Berhasil menghapus survei ${item?.nama_program || ""}`,
+          desc: `Berhasil menghapus ${item?.nama_program || ""}`,
           type: "survei",
         });
 
