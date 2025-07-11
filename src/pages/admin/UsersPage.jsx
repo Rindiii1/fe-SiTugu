@@ -244,7 +244,7 @@ const UsersPage = () => {
             setUsersList(data);
         } catch (error) {
             console.error("Gagal mengambil User List:", error.message);
-            Swal.fire({
+            await Swal.fire({
                 icon: 'error',
                 title: 'Gagal Memuat Data',
                 timer: 1500,

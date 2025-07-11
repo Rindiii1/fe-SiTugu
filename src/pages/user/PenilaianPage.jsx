@@ -127,7 +127,7 @@ export const PenilaianPage = () => {
                 icon: "success",
                 title: "Berhasil",
                 text: "Penilaian berhasil dikirim.",
-                timer: 850,
+                timer: 800,
                 showConfirmButton: false,
             });
 

@@ -226,6 +226,7 @@ const ProfilePage = () => {
                 title: 'Gagal!',
                 text: 'Terjadi kesalahan saat mengganti password.',
                 icon: 'error',
+                timer: 800,
                 confirmButtonText: 'Coba Lagi'
             });
 

@@ -124,10 +124,23 @@ const AssesmentDataPage = () => {
 
         try {
             await DeleteAssessment(item.id);
-            Swal.fire("Berhasil", "Data berhasil dihapus", "success");
+            Swal.fire({
+                title: 'Berhasil',
+                text: 'Data berhasil dihapus.',
+                icon: 'success',
+                timer: 800,
+                confirmButtonText: 'OK'
+            });
+
         } catch (err) {
             console.error("Gagal saat delete");
-            Swal.fire("Gagal", err.message, "error");
+            Swal.fire({
+                title: 'Gagal',
+                text: err.message,
+                icon: 'error',
+                timer: 1000,
+                confirmButtonText: 'OK'
+            });
             return;
         }
 

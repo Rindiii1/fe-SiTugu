@@ -895,6 +895,7 @@ export const SurveiPage = () => {
               {anggotaSurvei.length > 0 && (
                 <div>
                   <Button
+                    type={"button"}
                     onClick={() => {
                       Swal.fire({
                         title: 'Apakah Anda yakin?',
