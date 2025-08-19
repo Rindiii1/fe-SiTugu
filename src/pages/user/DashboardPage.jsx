@@ -1,30 +1,34 @@
 import { useEffect, useState } from "react";
-import { QuickAccessBox } from "../../components/box/QuickAccessBox";
+import { toast } from "react-toastify";
+
+import AppLayout from "../../layouts/admin/AdminLayout";
 import { StatBox, StatBoxLoading } from "../../components/box/StatBox";
-import AppLayout from "../../layouts/admin/AdminLayout"
-import { AssessmentOutlined, AssignmentOutlined, AssignmentTurnedInOutlined, DescriptionOutlined, SummarizeOutlined } from "@mui/icons-material";
-import { GetAllActivity } from "../../utils/Activity";
+import { QuickAccessBox } from "../../components/box/QuickAccessBox";
 import { LastActivityBox } from "../../components/box/LastActivityBox";
+
+import { GetAllActivity } from "../../utils/Activity";
 import { GetSurveyByMe } from "../../api/survei/Survei";
 import { GetAssessmentByMeAndSurveyId } from "../../api/assessment/AssessmentData";
-import { toast } from "react-toastify";
+
+import { 
+    AssignmentOutlined, 
+    AssignmentTurnedInOutlined, 
+    DescriptionOutlined, 
+    SummarizeOutlined 
+} from "@mui/icons-material";
 
 export const DashboardPage = () => {
     const [isStatBoxLoading, setIsStatBoxLoading] = useState(true);
     const [showAllActivity, setShowAllActivity] = useState(false);
-    const allActivity = GetAllActivity();
-    const visibleActivity = showAllActivity ? allActivity : allActivity.slice(0, 5);
-
-    // State baru yang sebelumnya belum ada
-    const [surveyData, setSurveyData] = useState([]);
-    const [assessmentData, setAssessmentData] = useState([]);
     const [totalSurvei, setTotalSurvei] = useState(0);
     const [totalPenilaian, setTotalPenilaian] = useState(0);
 
-    const fetchDataStat = async () => {
-        try {
-            setIsStatBoxLoading(true);
+    const allActivity = GetAllActivity();
+    const visibleActivity = showAllActivity ? allActivity : allActivity.slice(0, 5);
 
+    const fetchDataStat = async () => {
+        setIsStatBoxLoading(true);
+        try {
             // 1. Ambil survei
             const dataSurveys = await GetSurveyByMe();
             const surveyIds = dataSurveys.map((survey) => survey.id);
@@ -35,7 +39,7 @@ export const DashboardPage = () => {
             );
             const mergedAssessments = assessments.flat();
 
-            // 3. Filter hanya untuk bulan & tahun ini (opsional)
+            // 3. Filter hanya untuk bulan & tahun ini
             const currentDate = new Date();
             const currentMonth = currentDate.getMonth();
             const currentYear = currentDate.getFullYear();
@@ -51,8 +55,6 @@ export const DashboardPage = () => {
             });
 
             // 4. Set data
-            setSurveyData(dataSurveys);
-            setAssessmentData(filteredAssessment);
             setTotalSurvei(dataSurveys.length);
             setTotalPenilaian(filteredAssessment.length);
         } catch (err) {
@@ -88,7 +90,6 @@ export const DashboardPage = () => {
                     <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-2 md:gap-3 lg:gap-5">
                         {isStatBoxLoading ? (
                             <>
-                                <StatBoxLoading />
                                 <StatBoxLoading />
                                 <StatBoxLoading />
                             </>
@@ -162,13 +163,12 @@ export const DashboardPage = () => {
                                         }
                                     />
                                 ))}
-
                                 {allActivity.length > 5 && (
                                     <button
-                                        onClick={() => setShowAllActivity(true)}
+                                        onClick={() => setShowAllActivity(!showAllActivity)}
                                         className="text-blue-600 hover:bg-gray-200 py-3 w-full text-sm mt-3 self-center"
                                     >
-                                        {showAllActivity ? "Semua aktivitas sudah ditampilkan" : "Tampilkan semua aktivitas"}
+                                        {showAllActivity ? "Tampilkan lebih sedikit" : "Tampilkan semua aktivitas"}
                                     </button>
                                 )}
                             </>
@@ -177,5 +177,5 @@ export const DashboardPage = () => {
                 </SectionDashboard>
             </div>
         </AppLayout>
-    )
-}
+    );
+};

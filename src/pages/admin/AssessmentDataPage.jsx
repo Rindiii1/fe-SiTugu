@@ -1,26 +1,28 @@
 // Halaman: Data Penilaian
 
 import { useEffect, useState } from "react";
-import { DescriptionInput, MainInput, MainSelect } from "../../components/input/Input";
-import AppLayout from "../../layouts/admin/AdminLayout"
-import { DeleteAssessment, GetAllAssessment } from "../../api/assessment/AssessmentData";
+import { useNavigate, useParams } from "react-router-dom";
+import Swal from "sweetalert2";
+import { toast } from "react-toastify";
+import { SummarizeOutlined } from "@mui/icons-material";
+
+import AppLayout from "../../layouts/admin/AdminLayout";
 import Table from "../../components/table/Table";
 import { MoreButton } from "../../components/buttons/MoreButton";
-import { DateFormat } from "../../utils/DateFormat";
-import Swal from "sweetalert2";
 import { Button } from "../../components/buttons/Button";
-import { SummarizeOutlined } from "@mui/icons-material";
-import { useMatch, useNavigate, useParams } from "react-router";
 import { FormModal } from "../../components/form/FormModal";
-import { toast } from "react-toastify";
+import { MainSelect } from "../../components/input/Input";
+
+import { DeleteAssessment, GetAllAssessment } from "../../api/assessment/AssessmentData";
+import { DateFormat } from "../../utils/DateFormat";
 
 const AssesmentDataPage = () => {
     const [assessmentData, setAssessmentData] = useState([]);
     const [selectedSurvey, setSelectedSurvey] = useState("");
-
     const [detailPenilaian, setDetailPenilaian] = useState(null);
 
     const navigate = useNavigate();
+    const { id: detailIdFromURL } = useParams();
 
     const fetchAssessmentList = async () => {
         try {
@@ -35,8 +37,6 @@ const AssesmentDataPage = () => {
         fetchAssessmentList();
     }, []);
 
-    const { id: detailIdFromURL } = useParams();
-
     useEffect(() => {
         if (!detailIdFromURL || !assessmentData.length) return;
 
@@ -47,11 +47,6 @@ const AssesmentDataPage = () => {
         }
     }, [detailIdFromURL, assessmentData]);
 
-
-    // Tidak filter dataPenilaian === null agar tetap ditampilkan
-    const validAssessment = assessmentData;
-
-    // Ambil survey unik dari data yang punya dataPenilaian
     const uniqueSurveyMap = new Map();
     assessmentData.forEach(item => {
         const id = item.dataPenilaian?.id_survey;
@@ -60,16 +55,14 @@ const AssesmentDataPage = () => {
             uniqueSurveyMap.set(id, { value: id, label });
         }
     });
-    const surveyOptions = Array.from(uniqueSurveyMap.values());
+    const surveyOptions = [{ value: "", label: "Semua Survey" }, ...Array.from(uniqueSurveyMap.values())];
 
-    // Filter berdasarkan survey yang dipilih
     const filteredAssessment = selectedSurvey === ""
         ? assessmentData
         : assessmentData.filter(
             item => item.dataPenilaian?.id_survey === parseInt(selectedSurvey)
         );
 
-    // Kolom tabel
     const columnsTable = [
         { header: 'ID', accessor: 'id' },
         { header: 'Nama Dinilai', accessor: 'nama_dinilai' },
@@ -79,36 +72,28 @@ const AssesmentDataPage = () => {
         { header: 'Aksi', accessor: 'aksi' },
     ];
 
-    const handleOpenFormDetail = (id) => { // open by URL
+    const handleOpenFormDetail = (id) => {
         navigate(`detail/${id}`);
-    }
+    };
 
     const handleCloseFormDetail = () => {
         navigate("/admin/data-penilaian");
+        setDetailPenilaian(null); // Reset detail penilaian saat modal ditutup
     };
 
-    // Handler aksi
     const handleDetailBtn = (item) => {
-        if (!item || Object.keys(item).length === 0) {
-            toast.error("Data penilaian tidak tersedia.", {
-                position: "bottom-right",
-                autoClose: 5000,
-                closeOnClick: true,
-            });
-            return;
-        }
+    if (!item || Object.keys(item).length === 0) {
+        toast.error("Data penilaian tidak tersedia.", {
+            position: "bottom-right",
+            autoClose: 5000,
+            closeOnClick: true,
+        });
+        return;
+    }
 
-        try {
-            setDetailPenilaian(item);
-            handleOpenFormDetail(item.id);
-        } catch (err) {
-            toast.error("Terjadi kesalahan saat membuka detail.", {
-                position: "bottom-right",
-                autoClose: 5000,
-                closeOnClick: true,
-            });
-        }
-    };
+    setDetailPenilaian(item);
+    handleOpenFormDetail(item.id);
+};
 
     const handleDeleteBtn = async (item) => {
         const confirm = await Swal.fire({
@@ -124,6 +109,7 @@ const AssesmentDataPage = () => {
 
         try {
             await DeleteAssessment(item.id);
+            await fetchAssessmentList();
             Swal.fire({
                 title: 'Berhasil',
                 text: 'Data berhasil dihapus.',
@@ -131,27 +117,18 @@ const AssesmentDataPage = () => {
                 timer: 800,
                 confirmButtonText: 'OK'
             });
-
-        } catch (err) {
-            console.error("Gagal saat delete");
+        } catch (error) {
+            console.error("Gagal menghapus data:", error.message);
             Swal.fire({
                 title: 'Gagal',
-                text: err.message,
+                text: error.message || 'Terjadi kesalahan saat menghapus data.',
                 icon: 'error',
                 timer: 1000,
                 confirmButtonText: 'OK'
             });
-            return;
-        }
-
-        try {
-            await fetchAssessmentList();
-        } catch (err) {
-            console.warn("Gagal refresh data, tapi delete sudah berhasil:", err.message);
         }
     };
 
-    // Siapkan data untuk tabel
     const dataTable = filteredAssessment.map(item => ({
         id: item.id,
         nama_dinilai: item.dataPenilaian?.dinilai?.nama || '-',
@@ -162,7 +139,7 @@ const AssesmentDataPage = () => {
             <MoreButton
                 items={[
                     <button
-                        key="edit"
+                        key="detail"
                         title="Detail Data Penilaian"
                         className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
                         onClick={() => handleDetailBtn(item)}
@@ -182,12 +159,9 @@ const AssesmentDataPage = () => {
         )
     }));
 
-
     return (
         <AppLayout page="Data Penilaian" title="Data Penilaian">
             <div className="flex flex-col gap-5">
-
-
                 <Table
                     optionsField={
                         <div className="max-w-[100%] sm:max-w-[75%] md:max-w-[50%] lg:max-w-[45%]">
@@ -210,10 +184,9 @@ const AssesmentDataPage = () => {
             </div>
             {detailIdFromURL && detailPenilaian && (
                 <FormModal onClose={handleCloseFormDetail}>
-                    {detailPenilaian && (<>
+                    <>
                         <div className="w-full flex flex-col gap-5">
                             <h1 className="text-xl font-bold">Detail Penilaian</h1>
-
                             <div className="grid grid-cols-2 gap-4 text-sm">
                                 <div>
                                     <p className="text-gray-500">Nama Dinilai</p>
@@ -232,7 +205,6 @@ const AssesmentDataPage = () => {
                                     <p className="font-medium">{DateFormat(detailPenilaian?.createdAt)}</p>
                                 </div>
                             </div>
-
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm py-4 border-y-2 border-gray-300">
                                 {["ketepatan_waktu", "variabel2", "variabel3", "variabel4", "variabel5", "variabel6", "variabel7"].map((key, i) => (
                                     <div key={i}>
@@ -241,19 +213,16 @@ const AssesmentDataPage = () => {
                                     </div>
                                 ))}
                             </div>
-
                             <div>
                                 <p className="text-gray-500">Catatan</p>
                                 <p className="font-medium whitespace-pre-wrap">{detailPenilaian?.catatan || '-'}</p>
                             </div>
                         </div>
                     </>
-                    )}
                 </FormModal>
             )}
         </AppLayout>
     );
 };
-
 
 export default AssesmentDataPage;

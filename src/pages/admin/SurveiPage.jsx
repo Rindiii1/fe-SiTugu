@@ -1,27 +1,189 @@
-import { NoteAddOutlined, PersonAddOutlined } from "@mui/icons-material";
-import { Button } from "../../components/buttons/Button";
-import AppLayout from "../../layouts/admin/AdminLayout";
-import Table from "../../components/table/Table";
-import { AddSurvey, DeleteSurvey, DownloadSurvey, GetAllSurveys, GetSurveyById, UpdateSurvey } from "../../api/survei/Survei";
-import { MoreButton } from "../../components/buttons/MoreButton";
-import Swal from "sweetalert2";
-import { AddActivity } from "../../utils/Activity";
 import { useEffect, useState } from "react";
-import { FormModal } from "../../components/form/FormModal";
-import { DescriptionInput, MainInput, MainInputDate, SearchableSelect } from "../../components/input/Input";
+import { useLocation, useMatch, useNavigate } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
-import { DateFormat, formatDateToInput } from "../../utils/DateFormat";
+import Swal from "sweetalert2";
 import { toast } from "react-toastify";
-import { useLocation, useMatch, useNavigate } from "react-router";
+import { NoteAddOutlined, PersonAddOutlined } from "@mui/icons-material";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import moment from "moment";
+
+import {
+  AddSurvey,
+  DeleteSurvey,
+  DownloadSurvey,
+  GetAllSurveys,
+  GetSurveyById,
+  UpdateSurvey,
+} from "../../api/survei/Survei";
 import { GetAllUsers } from "../../api/users/Users";
+import { AddActivity } from "../../utils/Activity";
+import { DateFormat } from "../../utils/DateFormat";
 import { CONFIG } from "../../config/main.config";
 
+import AppLayout from "../../layouts/admin/AdminLayout";
+import Table from "../../components/table/Table";
+import { Button } from "../../components/buttons/Button";
+import { MoreButton } from "../../components/buttons/MoreButton";
+import { FormModal } from "../../components/form/FormModal";
+import {
+  DescriptionInput,
+  MainInput,
+  SearchableSelect,
+} from "../../components/input/Input";
+
+const AnggotaSurveiTable = ({ anggotaSurvei, onReset }) => {
+  const sortAnggotaSurveiByHirarki = (anggotaList) => {
+    const pj = anggotaList.find((a) => a.role === "Penanggung Jawab");
+    const pengawasList = anggotaList.filter((a) => a.role === "Pengawas");
+    const pencacahList = anggotaList.filter((a) => a.role === "Pencacah");
+
+    const sorted = [];
+    if (pj) sorted.push(pj);
+    pengawasList.forEach((pengawas) => {
+      sorted.push(pengawas);
+      const pencacahDiBawah = pencacahList.filter(
+        (p) => p.pengawasId === pengawas.userId
+      );
+      sorted.push(...pencacahDiBawah);
+    });
+    return sorted;
+  };
+
+  const sortedAnggota = sortAnggotaSurveiByHirarki(anggotaSurvei);
+
+  return (
+    <div className="w-full flex flex-col gap-2 border-y-2 py-4 border-gray-300">
+      <div className="flex justify-between items-center">
+        <h4 className="font-bold text-[0.9rem] w-fit">Daftar Anggota</h4>
+        {anggotaSurvei.length > 0 && (
+          <Button
+            type={"button"}
+            onClick={onReset}
+            text="Reset anggota"
+            typeVariant="ghost"
+          />
+        )}
+      </div>
+      {anggotaSurvei.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="table-auto w-full border border-gray-300 text-sm">
+            <thead className="bg-gray-100 text-left text-gray-700">
+              <tr>
+                <th className="px-4 py-2 border-b">#</th>
+                <th className="px-4 py-2 border-b">ID</th>
+                <th className="px-4 py-2 border-b">Nama</th>
+                <th className="px-4 py-2 border-b">Peran</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedAnggota.map((a, i) => (
+                <tr key={i} className="hover:bg-gray-50">
+                  <td className="px-4 py-2 border-b">{i + 1}</td>
+                  <td className="px-4 py-2 border-b">{a?.userId || "-"}</td>
+                  <td className="px-4 py-2 border-b">
+                    {a?.role === "Pencacah" ? `↳ ${a?.nama}` : a?.nama}
+                  </td>
+                  <td className="px-4 py-2 border-b">{a?.role || "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+const SurveyNameInput = ({ control, surveys, isEdit = false }) => {
+  const [isManualInput, setIsManualInput] = useState(false);
+
+
+
+  useEffect(() => {
+    if (isEdit) {
+      setIsManualInput(true);
+    }
+  }, [isEdit]);
+
+  const uniqueSurveyNames = [...new Set(surveys.map(survey => survey.nama_program))];
+
+  return (
+    <div className="flex flex-col mb-4 min-w-full">
+      <label className="text-sm font-medium mb-1 text-gray-700">
+        Nama Survei
+      </label>
+      
+      {isManualInput || isEdit ? (
+        <Controller
+          name="nama_program"
+          control={control}
+          rules={{ required: "Nama survei wajib diisi" }}
+          render={({ field, fieldState: { error } }) => (
+            <div>
+              <input
+                {...field}
+                type="text"
+                className="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                placeholder="Masukkan nama survei"
+              />
+              {error && (
+                <p className="text-xs text-red-500 mt-1">{error.message}</p>
+              )}
+            </div>
+          )}
+        />
+      ) : (
+        <Controller
+          name="nama_program"
+          control={control}
+          rules={{ required: "Nama survei wajib dipilih" }}
+          render={({ field, fieldState: { error } }) => (
+            <div className="relative">
+              <select
+                {...field}
+                className="w-full border border-gray-300 rounded-md px-4 py-2 appearance-none focus:ring-2 focus:ring-blue-400 focus:outline-none pr-8"
+                onChange={(e) => {
+                  if (e.target.value === "manual_input") {
+                    setIsManualInput(true);
+                    field.onChange("");
+                  } else {
+                    field.onChange(e.target.value);
+                  }
+                }}
+              >
+                <option value="">- Pilih Nama Survei -</option>
+                {uniqueSurveyNames.map((surveyName, index) => (
+                  <option key={index} value={surveyName}>
+                    {surveyName}
+                  </option>
+                ))}
+                <option value="manual_input">Lainnya...</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                <svg
+                  className="fill-current h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                </svg>
+              </div>
+              {error && (
+                <p className="text-xs text-red-500 mt-1">{error.message}</p>
+              )}
+            </div>
+          )}
+        />
+      )}
+    </div>
+  );
+};
+
+
 export const SurveiPage = () => {
-
-  const formAdd = useForm({
-    mode: "onSubmit",
-  });
-
+  const formAdd = useForm({ mode: "onSubmit" });
   const [surveys, setSurveys] = useState([]);
   const [loading, setLoading] = useState(true);
   const [usersData, setUsersData] = useState([]);
@@ -32,51 +194,50 @@ export const SurveiPage = () => {
   const [anggotaSurvei, setAnggotaSurvei] = useState([]);
   const [selectedAnggota, setSelectedAnggota] = useState(null);
   const [dibawahPengawasId, setDibawahPengawasId] = useState(null);
-
   const [hirarkis, setHirarkis] = useState([]);
-  const [dataEdit, setDataEdit] = useState([]);
+  const [dataEdit, setDataEdit] = useState(null);
 
   const formEdit = useForm({
     mode: "onSubmit",
-    defaultValues: dataEdit
+    defaultValues: dataEdit,
   });
-
-  const fetchUsersData = async () => {
-    try {
-      const cached = localStorage.getItem(CONFIG.DATA_USER_LIST);
-
-      if (cached) {
-        try {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed)) {
-            setUsersData(parsed);
-            return;
-          }
-        } catch (parseError) {
-          console.warn("Gagal parse cache users:", parseError);
-        }
-      }
-
-      const getUsersData = await GetAllUsers();
-
-      if (Array.isArray(getUsersData)) {
-        const filteredUsers = getUsersData.filter(u => u.role === 'user');
-        setUsersData(filteredUsers);
-        localStorage.setItem(CONFIG.DATA_USER_LIST, JSON.stringify(filteredUsers));
-      }
-
-    } catch (error) {
-      console.error("Gagal mengambil data pengguna:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchUsersData();
-  }, [])
 
   const isFormTambahOpen = location.pathname.endsWith("/tambah");
   const matchEdit = useMatch("/admin/survei/ubah/:id");
   const isFormEditOpen = !!matchEdit;
+  const editSurveyId = matchEdit?.params.id;
+
+  const fetchUsersAndSurveys = async () => {
+    setLoading(true);
+    try {
+      const cachedUsers = localStorage.getItem(CONFIG.DATA_USER_LIST);
+      if (cachedUsers) {
+        setUsersData(JSON.parse(cachedUsers));
+      } else {
+        const getUsersData = await GetAllUsers();
+        if (Array.isArray(getUsersData)) {
+          const filteredUsers = getUsersData.filter((u) => u.role === "user");
+          setUsersData(filteredUsers);
+          localStorage.setItem(
+            CONFIG.DATA_USER_LIST,
+            JSON.stringify(filteredUsers)
+          );
+        }
+      }
+      const data = await GetAllSurveys();
+      setSurveys(data);
+    } catch (error) {
+      console.error("Gagal memuat data:", error.message);
+      Swal.fire({
+        icon: "error",
+        timer: 1500,
+        title: "Gagal Memuat Data",
+        text: "Terjadi kesalahan saat mengambil data survei atau pengguna.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleOpenFormTambah = () => {
     setAnggotaSurvei([]);
@@ -90,395 +251,149 @@ export const SurveiPage = () => {
 
   const handleCloseForm = () => {
     navigate("/admin/survei");
-  };
-
-  const columnsTable = [
-    { header: 'ID', accessor: 'id' },
-    { header: 'Nama Program', accessor: 'nama_program' },
-    { header: 'Tanggal', accessor: 'tanggal' },
-    { header: 'Deskripsi', accessor: 'deskripsi' },
-    { header: 'Aksi', accessor: 'aksi' },
-  ];
-
-  const handleDownloadBtn = async (item) => {
-    const toastId = toast.loading("Mengunduh data survey...", {
-      position: "bottom-right",
-      closeOnClick: true,
-      draggable: true,
-    });
-
-    try {
-      await DownloadSurvey(item.id);
-
-      toast.update(toastId, {
-        render: "Berhasil mengunduh data survey.",
-        type: "success",
-        isLoading: false,
-        autoClose: 1000,
-        position: "bottom-right",
-      });
-
-      AddActivity({
-        title: "Mengunduh data survey",
-        desc: `Berhasil mengunduh file survey ${item?.nama_program || ""}`,
-        type: "data",
-      });
-
-    } catch (error) {
-      console.error("Gagal mengunduh:", error.message);
-
-      let parsedMessage = error.message;
-
-      try {
-        const parsed = JSON.parse(error.message);
-        parsedMessage = parsed.message;
-      } catch {
-        console.error("Error while download: ", error);
-      }
-
-
-      toast.update(toastId, {
-        render: (
-          <p>
-            Pesan kesalahan: <i>{parsedMessage}</i>
-          </p>
-        ),
-        type: "error",
-        isLoading: false,
-        autoClose: 5000,
-        closeOnClick: false,
-        draggable: true,
-        position: "bottom-right",
-      });
-    }
-  };
-
-  const handleEditBtn = async (item) => {
     setAnggotaSurvei([]);
-    handleOpenFormEdit(item.id);
+    formAdd.reset();
+    formEdit.reset();
+  };
 
+  const fetchEditData = async (id) => {
     try {
-      const result = await GetSurveyById(item.id);
-
-
-      // Map anggota
-      const anggotaMapped = result.anggota_surveys.map(a => ({
+      const result = await GetSurveyById(id);
+      const anggotaMapped = result.anggota_surveys.map((a) => ({
         id: a.id,
         userId: a.id_user,
         role: a.role_di_survey,
-        nama: usersData.find(u => u.id === a.id_user)?.nama || `User ${a.id_user}`,
+        nama:
+          usersData.find((u) => u.id === a.id_user)?.nama ||
+          `User ${a.id_user}`,
       }));
-
-      // Map relasi hirarki lengkap (dengan ID)
-      const hirarkisMapped = result.hirarkis.map(h => ({
+      const hirarkisMapped = result.hirarkis.map((h) => ({
         id: h.id,
         id_atasan: h.id_atasan,
         id_bawahan: h.id_bawahan,
       }));
-
-      // Tambahkan pengawasId untuk pencacah berdasarkan relasi ke pengawas
-      const anggotaWithPengawas = anggotaMapped.map(anggota => {
+      const anggotaWithPengawas = anggotaMapped.map((anggota) => {
         if (anggota.role !== "Pencacah") return anggota;
-
-        // Cari relasi ke Pengawas
-        const pengawasRelasi = hirarkisMapped.find(h => {
-          const calonPengawas = anggotaMapped.find(u => u.userId === h.id_atasan);
-          return h.id_bawahan === anggota.userId && calonPengawas?.role === "Pengawas";
+        const pengawasRelasi = hirarkisMapped.find((h) => {
+          const calonPengawas = anggotaMapped.find(
+            (u) => u.userId === h.id_atasan
+          );
+          return (
+            h.id_bawahan === anggota.userId && calonPengawas?.role === "Pengawas"
+          );
         });
-
-        return {
-          ...anggota,
-          pengawasId: pengawasRelasi?.id_atasan || null,
-        };
+        return { ...anggota, pengawasId: pengawasRelasi?.id_atasan || null };
       });
-
-      // Set state form
       setDataEdit({
         id: result.id,
         nama_program: result.nama_program,
-        tanggal: formatDateToInput(result.tanggal),
+        tanggal_mulai: moment(result.tanggal_mulai).toDate(),
+        tanggal_selesai: moment(result.tanggal_selesai).toDate(),
         deskripsi: result.deskripsi,
       });
-
       setAnggotaSurvei(anggotaWithPengawas);
       setHirarkis(hirarkisMapped);
-
-      formEdit.reset({
-        nama_program: result.nama_program,
-        tanggal: formatDateToInput(result.tanggal),
-        deskripsi: result.deskripsi,
-      });
-
-
     } catch (err) {
       handleCloseForm();
       Swal.fire({
-        icon: 'error',
-        timer: 1500,
-        title: 'Gagal mengambil data',
-        text: err.message || 'Terjadi kesalahan saat memuat data survei.',
-      });
-    }
-  };
-
-  const editSurveyId = matchEdit?.params.id;
-  useEffect(() => {
-    const fetchEditData = async () => {
-      if (!isFormEditOpen || !editSurveyId) return;
-
-      try {
-        const getUsersData = await GetAllUsers();
-
-        if (!Array.isArray(getUsersData)) return;
-
-        const result = await GetSurveyById(editSurveyId);
-
-        const anggotaMapped = result.anggota_surveys.map(a => ({
-          userId: a.id_user,
-          role: a.role_di_survey,
-          nama: getUsersData.find(u => u.id === a.id_user)?.nama || `User ${a.id_user}`,
-        }));
-
-        const hirarkisMapped = result.hirarkis.map(h => ({
-          id_atasan: h.id_atasan,
-          id_bawahan: h.id_bawahan,
-        }));
-
-        setDataEdit({
-          id: result.id,
-          nama_program: result.nama_program,
-          tanggal: formatDateToInput(result.tanggal),
-          deskripsi: result.deskripsi,
-        });
-
-        setAnggotaSurvei(anggotaMapped);
-
-        setHirarkis(hirarkisMapped);
-        formEdit.reset({
-          nama_program: result.nama_program,
-          tanggal: formatDateToInput(result.tanggal),
-          deskripsi: result.deskripsi,
-        });
-
-      } catch (err) {
-        handleCloseForm(); // atau handleCloseForm()
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal mengambil data',
-          timer: 1500,
-          text: err.message || 'Terjadi kesalahan saat memuat data survei.',
-        });
-      } finally {
-      }
-    };
-
-    fetchEditData();
-  }, []);
-
-
-  const generateHirarki = (anggotaList) => {
-    const pj = anggotaList.find(a => a.role === "Penanggung Jawab");
-    const pengawas = anggotaList.filter(a => a.role === "Pengawas");
-    const pencacah = anggotaList.filter(a => a.role === "Pencacah");
-
-    const hirarki = [];
-
-    // Semua pengawas dan pencacah di bawah Penanggung Jawab
-    if (pj) {
-      [...pengawas, ...pencacah].forEach(b => {
-        hirarki.push({ id_atasan: pj.userId, id_bawahan: b.userId });
-      });
-    }
-
-    // Pencacah hanya satu pengawas
-    pencacah.forEach(pch => {
-      if (pch.pengawasId) {
-        hirarki.push({ id_atasan: pch.pengawasId, id_bawahan: pch.userId });
-      }
-    });
-
-    return hirarki;
-  };
-
-  const generateHirarkiForUpdate = (anggotaList) => { // for Update (PUT)
-    const pj = anggotaList.find(a => a.role === "Penanggung Jawab");
-    const pengawas = anggotaList.filter(a => a.role === "Pengawas");
-    const pencacah = anggotaList.filter(a => a.role === "Pencacah");
-
-    const hirarki = [];
-
-    // Semua pengawas dan pencacah di bawah Penanggung Jawab
-    if (pj) {
-      [...pengawas, ...pencacah].forEach(b => {
-        hirarki.push({ id_atasan: pj.userId, id_bawahan: b.userId });
-      });
-    }
-
-    // Pencacah hanya satu pengawas
-    pencacah.forEach(pch => {
-      if (pch.pengawasId) {
-        hirarki.push({ id_atasan: pch.pengawasId, id_bawahan: pch.userId });
-      }
-    });
-
-    return hirarki;
-  };
-
-  const sortAnggotaSurveiByHirarki = (anggotaList) => {
-
-
-    const pj = anggotaList.find(a => a.role === "Penanggung Jawab");
-    const pengawasList = anggotaList.filter(a => a.role === "Pengawas");
-    const pencacahList = anggotaList.filter(a => a.role === "Pencacah");
-
-    const sorted = [];
-
-    if (pj) {
-      sorted.push(pj);
-    }
-
-    pengawasList.forEach(pengawas => {
-      sorted.push(pengawas);
-      const pencacahDiBawah = pencacahList.filter(p => p.pengawasId === pengawas.userId);
-      sorted.push(...pencacahDiBawah);
-    });
-
-    return sorted;
-  };
-
-
-  const handleSubmitEdit = async (data) => {
-
-    if (anggotaSurvei.length === 0) {
-      toast.error("Minimal 1 anggota harus ditambahkan", {
-        type: "error",
-        isLoading: false,
-        autoClose: 5000,
-        closeOnClick: false,
-        draggable: true,
-        position: "bottom-right",
-      });
-      return;
-    }
-
-    // Hilangkan duplikat anggota
-    const deduplicatedAnggota = Array.from(
-      new Map(anggotaSurvei.map(a => [`${a.userId}-${a.role}`, a])).values()
-    );
-
-    // Bangun ulang hirarki berdasarkan logika
-    const generatedHirarki = generateHirarkiForUpdate(deduplicatedAnggota);
-
-    // Cocokkan dengan hirarki lama (yang sudah punya ID)
-    const mergedHirarki = generatedHirarki.map(h => {
-      const existing = hirarkis.find(existing =>
-        existing.id_atasan === h.id_atasan && existing.id_bawahan === h.id_bawahan
-      );
-
-      return {
-        id: existing?.id || 0, // Jika tidak ditemukan, dianggap baru (id = 0)
-        id_atasan: h.id_atasan,
-        id_bawahan: h.id_bawahan,
-      };
-    });
-
-    const payload = {
-      ...data,
-      anggota: deduplicatedAnggota.map(a => ({
-        id: a?.id || 0,
-        id_user: a.userId,
-        role: a.role,
-      })),
-      hirarki: mergedHirarki,
-    };
-
-
-    try {
-      setLoading(true);
-
-      const result = await UpdateSurvey(data.id, payload);
-
-      AddActivity({
-        title: "Mengubah Survei",
-        desc: `Berhasil mengubah ${data?.nama_program || ""}.`,
-        type: "survei",
-      });
-
-      await Swal.fire({
-        icon: "success",
-        timer: 800,
-        title: "Berhasil!",
-        text: result?.message || "Survei berhasil diubah.",
-      });
-
-      setAnggotaSurvei([]);
-      handleCloseForm();
-      formEdit.reset();
-      await fetchSurveys();
-
-    } catch (error) {
-      AddActivity({
-        title: "Gagal Mengubah Survei",
-        desc: `Terjadi kesalahan saat mengubah survei.`,
-        type: "survei",
-      });
-
-      await Swal.fire({
         icon: "error",
         timer: 1500,
-        title: "Gagal Mengubah Survei",
-        text: error.message || "Terjadi kesalahan saat mengubah survei.",
+        title: "Gagal mengambil data",
+        text: err.message || "Terjadi kesalahan saat memuat data survei.",
       });
-
-      formEdit.reset();
-
-    } finally {
-      setLoading(false);
     }
   };
 
+  const handleEditBtn = (item) => {
+    handleOpenFormEdit(item.id);
+  };
 
-  const handleDeleteBtn = async (item) => {
-    try {
-      const resultConfirm = await Swal.fire({
-        title: 'Apakah Anda yakin?',
-        text: `Data ${item?.nama_program || ""} akan dihapus!`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Ya, hapus!',
-        cancelButtonText: 'Batal',
-      });
-
-      if (resultConfirm.isConfirmed) {
-        await DeleteSurvey(item.id);
-
-        AddActivity({
-          title: 'Menghapus Survei',
-          desc: `Berhasil menghapus ${item?.nama_program || ""}`,
-          type: "survei",
+  const handleResetAnggota = () => {
+    Swal.fire({
+      title: "Apakah Anda yakin?",
+      text: "Semua anggota dalam tabel saat ini akan dihapus.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Ya, reset",
+      cancelButtonText: "Batal",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setAnggotaSurvei([]);
+        toast.info("Data tabel anggota telah direset!", {
+          type: "success",
+          isLoading: false,
+          autoClose: 1000,
+          position: "bottom-right",
+          draggable: true,
+          closeOnClick: true,
         });
-
-        await fetchSurveys();
-
-        await Swal.fire({
-          title: 'Terhapus!',
-          timer: 800,
-          text: `Data ${item?.nama_program || ""} berhasil dihapus.`,
-          icon: 'success',
-        });
-
-
       }
-    } catch (error) {
-      await Swal.fire({
-        title: 'Gagal!',
-        timer: 1500,
-        text: error.message || 'Terjadi kesalahan saat menghapus.',
-        icon: 'error',
+    });
+  };
+
+  const handleTambahAnggota = (e) => {
+    e.preventDefault();
+    if (selectedAnggota && selectedAnggota.surveiRole) {
+      setAnggotaSurvei((prev) => {
+        const exist = prev.find((p) => p.userId === selectedAnggota.id);
+        if (exist) {
+          toast.error("Anggota sudah terpilih. Silakan pilih anggota lain", {
+            type: "error",
+            isLoading: false,
+            autoClose: 5000,
+            closeOnClick: false,
+            draggable: true,
+            position: "bottom-right",
+          });
+          return prev;
+        }
+        if (selectedAnggota.surveiRole === "Penanggung Jawab") {
+          const alreadyHasPJ = prev.some(
+            (p) => p.role === "Penanggung Jawab"
+          );
+          if (alreadyHasPJ) {
+            toast.error(`${selectedAnggota.surveiRole} sudah dipilih.`, {
+              position: "bottom-right",
+            });
+            return prev;
+          }
+        }
+        const newAnggota = {
+          userId: selectedAnggota.id,
+          nama: selectedAnggota.nama,
+          role: selectedAnggota.surveiRole,
+        };
+        if (selectedAnggota.surveiRole === "Pencacah") {
+          if (!dibawahPengawasId) {
+            toast.error("Pencacah harus memilih satu pengawas.", {
+              position: "bottom-right",
+            });
+            return prev;
+          }
+          newAnggota.pengawasId = dibawahPengawasId;
+        }
+        return [...prev, newAnggota];
+      });
+      setSelectedAnggota(null);
+    }
+  };
+
+  const generateHirarki = (anggotaList) => {
+    const pj = anggotaList.find((a) => a.role === "Penanggung Jawab");
+    const pengawas = anggotaList.filter((a) => a.role === "Pengawas");
+    const pencacah = anggotaList.filter((a) => a.role === "Pencacah");
+    const hirarki = [];
+    if (pj) {
+      [...pengawas, ...pencacah].forEach((b) => {
+        hirarki.push({ id_atasan: pj.userId, id_bawahan: b.userId });
       });
     }
+    pencacah.forEach((pch) => {
+      if (pch.pengawasId) {
+        hirarki.push({ id_atasan: pch.pengawasId, id_bawahan: pch.userId });
+      }
+    });
+    return hirarki;
   };
 
   const handleSubmitAdd = async (data) => {
@@ -493,13 +408,11 @@ export const SurveiPage = () => {
       });
       return;
     }
-
     const payload = {
       ...data,
       anggota: anggotaSurvei,
       hirarki: generateHirarki(anggotaSurvei),
     };
-
     const confirm = await Swal.fire({
       title: "Konfirmasi Tambah Survei",
       text: "Pastikan data anggota survei telah benar, karena tidak bisa diubah lagi setelah ini.",
@@ -508,71 +421,223 @@ export const SurveiPage = () => {
       confirmButtonText: "Ya, lanjutkan",
       cancelButtonText: "Batal",
     });
-
-    if (!confirm.isConfirmed) {
-      return; // Batal submit
-    }
-
+    if (!confirm.isConfirmed) return;
     try {
       setLoading(true);
-
       const result = await AddSurvey(payload);
-
       AddActivity({
         title: "Menambahkan Survei",
         desc: `Berhasil menambahkan survei ${data?.nama_program || ""}.`,
         type: "survei",
       });
-
       await Swal.fire({
         icon: "success",
         title: "Berhasil!",
         timer: 800,
         text: result?.message || "Survei berhasil ditambahkan.",
       });
-
       handleCloseForm();
-      formAdd.reset();
-      setAnggotaSurvei([]);
-      await fetchSurveys();
-
+      await fetchUsersAndSurveys();
     } catch (error) {
       console.error("AddSurvey Error: ", error);
-
       AddActivity({
         title: "Gagal Menambahkan Survei",
         desc: `Terjadi kesalahan saat menambahkan survei.`,
         type: "survei",
       });
-
       await Swal.fire({
         icon: "error",
         title: "Gagal Menambahkan Survei",
         timer: 1500,
         text: error.message || "Terjadi kesalahan saat menambahkan survei.",
       });
-
-      formAdd.reset();
-
     } finally {
       setLoading(false);
     }
   };
 
+  const handleSubmitEdit = async (data) => {
+    if (anggotaSurvei.length === 0) {
+      toast.error("Minimal 1 anggota harus ditambahkan", {
+        type: "error",
+        isLoading: false,
+        autoClose: 5000,
+        closeOnClick: false,
+        draggable: true,
+        position: "bottom-right",
+      });
+      return;
+    }
+    const deduplicatedAnggota = Array.from(
+      new Map(anggotaSurvei.map((a) => [`${a.userId}-${a.role}`, a])).values()
+    );
+    const generatedHirarki = generateHirarki(deduplicatedAnggota);
+    const mergedHirarki = generatedHirarki.map((h) => {
+      const existing = hirarkis.find(
+        (existing) =>
+          existing.id_atasan === h.id_atasan &&
+          existing.id_bawahan === h.id_bawahan
+      );
+      return {
+        id: existing?.id || 0,
+        id_atasan: h.id_atasan,
+        id_bawahan: h.id_bawahan,
+      };
+    });
+    const payload = {
+      ...data,
+      anggota: deduplicatedAnggota.map((a) => ({
+        id: a?.id || 0,
+        id_user: a.userId,
+        role: a.role,
+      })),
+      hirarki: mergedHirarki,
+    };
+    try {
+      setLoading(true);
+      const result = await UpdateSurvey(data.id, payload);
+      AddActivity({
+        title: "Mengubah Survei",
+        desc: `Berhasil mengubah ${data?.nama_program || ""}.`,
+        type: "survei",
+      });
+      await Swal.fire({
+        icon: "success",
+        timer: 800,
+        title: "Berhasil!",
+        text: result?.message || "Survei berhasil diubah.",
+      });
+      handleCloseForm();
+      await fetchUsersAndSurveys();
+    } catch (error) {
+      AddActivity({
+        title: "Gagal Mengubah Survei",
+        desc: `Terjadi kesalahan saat mengubah survei.`,
+        type: "survei",
+      });
+      await Swal.fire({
+        icon: "error",
+        timer: 1500,
+        title: "Gagal Mengubah Survei",
+        text: error.message || "Terjadi kesalahan saat mengubah survei.",
+      });
+      formEdit.reset();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownloadBtn = async (item) => {
+    const toastId = toast.loading("Mengunduh data survey...", {
+      position: "bottom-right",
+      closeOnClick: true,
+      draggable: true,
+    });
+    try {
+      await DownloadSurvey(item.id);
+      toast.update(toastId, {
+        render: "Berhasil mengunduh data survey.",
+        type: "success",
+        isLoading: false,
+        autoClose: 1000,
+        position: "bottom-right",
+      });
+      AddActivity({
+        title: "Mengunduh data survey",
+        desc: `Berhasil mengunduh file survey ${item?.nama_program || ""}`,
+        type: "data",
+      });
+    } catch (error) {
+      console.error("Gagal mengunduh:", error.message);
+      let parsedMessage = error.message;
+      try {
+        const parsed = JSON.parse(error.message);
+        parsedMessage = parsed.message;
+      } catch {
+        console.error("Error while download: ", error);
+      }
+      toast.update(toastId, {
+        render: <p>Pesan kesalahan: <i>{parsedMessage}</i></p>,
+        type: "error",
+        isLoading: false,
+        autoClose: 5000,
+        closeOnClick: false,
+        draggable: true,
+        position: "bottom-right",
+      });
+    }
+  };
+
+  const handleDeleteBtn = async (item) => {
+    try {
+      const resultConfirm = await Swal.fire({
+        title: "Apakah Anda yakin?",
+        text: `Data ${item?.nama_program || ""} akan dihapus!`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#3085d6",
+        confirmButtonText: "Ya, hapus!",
+        cancelButtonText: "Batal",
+      });
+      if (resultConfirm.isConfirmed) {
+        await DeleteSurvey(item.id);
+        AddActivity({
+          title: "Menghapus Survei",
+          desc: `Berhasil menghapus ${item?.nama_program || ""}`,
+          type: "survei",
+        });
+        await fetchUsersAndSurveys();
+        await Swal.fire({
+          title: "Terhapus!",
+          timer: 800,
+          text: `Data ${item?.nama_program || ""} berhasil dihapus.`,
+          icon: "success",
+        });
+      }
+    } catch (error) {
+      await Swal.fire({
+        title: "Gagal!",
+        timer: 1500,
+        text: error.message || "Terjadi kesalahan saat menghapus.",
+        icon: "error",
+      });
+    }
+  };
 
   useEffect(() => {
-    formEdit.reset(dataEdit);
+    fetchUsersAndSurveys();
+  }, []);
+
+  useEffect(() => {
+    if (isFormEditOpen && editSurveyId) {
+      fetchEditData(editSurveyId);
+    }
+  }, [isFormEditOpen, editSurveyId, usersData]);
+
+  useEffect(() => {
+    if (dataEdit) {
+      formEdit.reset(dataEdit);
+    }
   }, [dataEdit]);
+
+  const columnsTable = [
+    { header: "ID", accessor: "id" },
+    { header: "Nama Program", accessor: "nama_program" },
+    { header: "Tanggal", accessor: "tanggal" },
+    { header: "Deskripsi", accessor: "deskripsi" },
+    { header: "Aksi", accessor: "aksi" },
+  ];
 
   const dataTable = surveys.map((item) => ({
     ...item,
-    tanggal: DateFormat(item.tanggal),
+    tanggal: `${DateFormat(item.tanggal_mulai)} - ${DateFormat(item.tanggal_selesai)}`,
     aksi: (
       <MoreButton
         items={[
           <button
             title="Download Data Penilaian"
-            key="edit"
+            key="download"
             className="px-4 py-2 hover:bg-green-300 w-full flex justify-start items-start gap-2 text-left"
             onClick={() => handleDownloadBtn(item)}
           >
@@ -599,28 +664,6 @@ export const SurveiPage = () => {
     ),
   }));
 
-  const fetchSurveys = async () => {
-    try {
-      const data = await GetAllSurveys();
-      setSurveys(data);
-    } catch (error) {
-      console.error("Gagal mengambil survei:", error.message);
-      Swal.fire({
-        icon: 'error',
-        timer: 1500,
-        title: 'Gagal Memuat Data',
-        text: 'Terjadi kesalahan saat mengambil data survei.',
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchSurveys();
-  }, []);
-
-
   return (
     <AppLayout page="Survei" title="Survei">
       <div className="flex flex-col gap-5">
@@ -629,7 +672,11 @@ export const SurveiPage = () => {
           data={dataTable}
           rowsPerPage={5}
           optionsField={
-            <Button text="Tambah Survei" onClick={handleOpenFormTambah} icon={<NoteAddOutlined />} />
+            <Button
+              text="Tambah Survei"
+              onClick={handleOpenFormTambah}
+              icon={<NoteAddOutlined />}
+            />
           }
         />
       </div>
@@ -640,33 +687,47 @@ export const SurveiPage = () => {
         >
           <h1 className="text-xl font-bold">Edit Survei</h1>
 
-          <Controller
-            name="nama_program"
+          <SurveyNameInput
             control={formEdit.control}
-            rules={{ required: "Nama survei wajib diisi" }}
-            render={({ field, fieldState: { error } }) => (
-              <MainInput
-                {...field}
-                errorMsg={error?.message}
-                text="Nama Survei"
-                placeholder="Masukkan nama survei"
-              />
-            )}
+            surveys={surveys}
+            errors={formEdit.formState.errors}
+            isEdit={true}
           />
 
-          <Controller
-            name="tanggal"
-            control={formEdit.control}
-            rules={{ required: "Tanggal wajib diisi" }}
-            render={({ field, fieldState: { error } }) => (
-              <MainInputDate
-                {...field}
-                errorMsg={error?.message}
-                text="Tanggal Survei"
-                placeholder="Pilih tanggal"
-              />
+          <div className="flex flex-col mb-4">
+            <label className="text-sm font-medium mb-1 text-gray-700">Rentang Tanggal</label>
+            <Controller
+              name="tanggal_mulai"
+              control={formEdit.control}
+              rules={{ required: "Tanggal mulai wajib diisi" }}
+              render={({ field }) => (
+                <DatePicker
+                  selectsRange
+                  startDate={field.value}
+                  endDate={formEdit.watch("tanggal_selesai")}
+                  onChange={(dates) => {
+                    formEdit.setValue("tanggal_mulai", dates[0]);
+                    formEdit.setValue("tanggal_selesai", dates[1]);
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  className="w-full min-w-0 border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                  placeholderText="Pilih tanggal mulai - tanggal selesai"
+                  wrapperClassName="w-full"
+                />
+              )}
+            />
+            <Controller
+              name="tanggal_selesai"
+              control={formEdit.control}
+              rules={{ required: "Tanggal selesai wajib diisi" }}
+              render={() => null}
+            />
+            {(formEdit.formState.errors.tanggal_mulai || formEdit.formState.errors.tanggal_selesai) && (
+              <p className="text-xs text-red-500 mt-1">
+                {formEdit.formState.errors.tanggal_mulai?.message || formEdit.formState.errors.tanggal_selesai?.message}
+              </p>
             )}
-          />
+          </div>
 
           <Controller
             name="deskripsi"
@@ -686,76 +747,62 @@ export const SurveiPage = () => {
               />
             )}
           />
-
-          {/* Sisa form anggota sama seperti form tambah */}
-          <div className="w-full flex flex-col gap-2 border-y-2 py-4 border-gray-300">
-
-            {anggotaSurvei.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="table-auto w-full border border-gray-300 text-sm">
-                  <thead className="bg-gray-100 text-left text-gray-700">
-                    <tr>
-                      <th className="px-4 py-2 border-b">#</th>
-                      <th className="px-4 py-2 border-b">ID</th>
-                      <th className="px-4 py-2 border-b">Nama</th>
-                      <th className="px-4 py-2 border-b">Peran</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sortAnggotaSurveiByHirarki(anggotaSurvei).map((a, i) => (
-                      <tr key={i} className="hover:bg-gray-50">
-                        <td className="px-4 py-2 border-b">{i + 1}</td>
-                        <td className="px-4 py-2 border-b">{a?.userId || "-"}</td>
-                        <td className="px-4 py-2 border-b">
-                          {a?.role === "Pencacah" ? `↳ ${a?.nama}` : a?.nama}
-                        </td>
-                        <td className="px-4 py-2 border-b">{a?.role || "-"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
+          <AnggotaSurveiTable
+            anggotaSurvei={anggotaSurvei}
+            onReset={handleResetAnggota}
+          />
           <Button isLoading={loading} text="Simpan Perubahan" />
         </FormModal>
       )}
-
       {isFormTambahOpen && (
         <FormModal
           onClose={handleCloseForm}
           onSubmit={formAdd.handleSubmit(handleSubmitAdd)}
         >
           <h1 className="text-xl font-bold">Mulai Survei Baru, Yuk</h1>
-          <Controller
-            name="nama_program"
+
+          <SurveyNameInput
             control={formAdd.control}
-            rules={{ required: "Nama survei wajib diisi" }}
-            render={({ field, fieldState: { error } }) => (
-              <MainInput
-                {...field}
-                errorMsg={error?.message}
-                text="Nama Survei"
-                placeholder="Masukkan nama survei"
-              />
-            )}
+            surveys={surveys}
+            errors={formAdd.formState.errors}
+            isEdit={false}
           />
-          <Controller
-            name="tanggal"
-            control={formAdd.control}
-            rules={
-              { required: "Tanggal wajib diisi" }
-            }
-            render={({ field, fieldState: { error } }) => (
-              <MainInputDate
-                {...field}
-                errorMsg={error?.message}
-                text="Tanggal Survei"
-                placeholder="Pilih tanggal"
-              />
+
+          <div className="flex flex-col mb-4 w-full">
+            <label className="text-sm font-medium mb-1 text-gray-700">Rentang Tanggal</label>
+            <Controller
+              name="tanggal_mulai"
+              control={formAdd.control}
+              rules={{ required: "Tanggal mulai wajib diisi" }}
+              render={({ field }) => (
+                <DatePicker
+                  selectsRange
+                  startDate={field.value}
+                  endDate={formAdd.watch("tanggal_selesai")}
+                  onChange={(dates) => {
+                    formAdd.setValue("tanggal_mulai", dates[0]);
+                    formAdd.setValue("tanggal_selesai", dates[1]);
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  className="w-full min-w-0 border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                  placeholderText="Pilih tanggal mulai - tanggal selesai"
+                  wrapperClassName="w-full"
+                />
+              )}
+            />
+            <Controller
+              name="tanggal_selesai"
+              control={formAdd.control}
+              rules={{ required: "Tanggal selesai wajib diisi" }}
+              render={() => null}
+            />
+            {(formAdd.formState.errors.tanggal_mulai || formAdd.formState.errors.tanggal_selesai) && (
+              <p className="text-xs text-red-500 mt-1">
+                {formAdd.formState.errors.tanggal_mulai?.message || formAdd.formState.errors.tanggal_selesai?.message}
+              </p>
             )}
-          />
+          </div>
+
           <Controller
             name="deskripsi"
             control={formAdd.control}
@@ -777,17 +824,10 @@ export const SurveiPage = () => {
 
           <div className="w-full flex flex-col gap-2 border-y-2 py-4 border-gray-300">
             <h4 className="font-bold text-[0.9rem] w-fit">Tambah Anggota</h4>
-
             <div className="mb-4">
-              <label className="block text-sm font-medium mb-1 text-gray-700">Pilih Anggota</label>
-              {/* <select
-                className="border border-gray-300 rounded-md px-4 py-2 w-full focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                value={selectedAnggota?.id || ''}
-                onChange={(e) => {
-                  const user = usersData.find(u => u.id === Number(e.target.value));
-                  setSelectedAnggota(user);
-                }}
-              > */}
+              <label className="block text-sm font-medium mb-1 text-gray-700">
+                Pilih Anggota
+              </label>
               <SearchableSelect
                 usersData={usersData}
                 selectedAnggota={selectedAnggota}
@@ -795,23 +835,32 @@ export const SurveiPage = () => {
               >
                 <option value="">- Pilih Anggota -</option>
                 {usersData
-                  .filter(u => u.role === 'user')
+                  .filter((u) => u.role === "user")
                   .sort((a, b) => a.nama.localeCompare(b.nama))
                   .map((u) => (
-                    <option key={u.id} value={u.id} title={`ID: ${u.id || "-"}`}>
+                    <option
+                      key={u.id}
+                      value={u.id}
+                      title={`ID: ${u.id || "-"}`}
+                    >
                       [{String(u.id).slice(-4)}] - {u.nama}
                     </option>
                   ))}
-              </ SearchableSelect>
-              {/* </select> */}
+              </SearchableSelect>
             </div>
-
             <div className="mb-4">
-              <label className="block text-sm font-medium mb-1 text-gray-700">Pilih Peran</label>
+              <label className="block text-sm font-medium mb-1 text-gray-700">
+                Pilih Peran
+              </label>
               <select
                 className="border border-gray-300 rounded-md px-4 py-2 w-full focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                onChange={(e) => setSelectedAnggota(prev => ({ ...prev, surveiRole: e.target.value }))}
-                value={selectedAnggota?.surveiRole || ''}
+                onChange={(e) =>
+                  setSelectedAnggota((prev) => ({
+                    ...prev,
+                    surveiRole: e.target.value,
+                  }))
+                }
+                value={selectedAnggota?.surveiRole || ""}
               >
                 <option value="">- Pilih Peran di Survei -</option>
                 <option value="Penanggung Jawab">Penanggung Jawab</option>
@@ -819,7 +868,6 @@ export const SurveiPage = () => {
                 <option value="Pencacah">Pencacah</option>
               </select>
             </div>
-
             {selectedAnggota?.surveiRole === "Pencacah" && (
               <div className="mb-4">
                 <label className="block text-sm font-medium mb-1 text-gray-700">
@@ -827,12 +875,12 @@ export const SurveiPage = () => {
                 </label>
                 <select
                   className="border border-gray-300 rounded-md px-4 py-2 w-full focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                  value={dibawahPengawasId || ''}
+                  value={dibawahPengawasId || ""}
                   onChange={(e) => setDibawahPengawasId(Number(e.target.value))}
                 >
                   <option value="">- Pilih Pengawas -</option>
                   {anggotaSurvei
-                    .filter(a => a.role === "Pengawas")
+                    .filter((a) => a.role === "Pengawas")
                     .map((peng) => (
                       <option key={peng.userId} value={peng.userId}>
                         {peng.nama}
@@ -841,119 +889,19 @@ export const SurveiPage = () => {
                 </select>
               </div>
             )}
-
             <div className="flex flex-row w-full">
-              <div className="flex-1">
-                <Button typeVariant="success" onClick={(e) => {
-                  e.preventDefault();
-                  if (selectedAnggota && selectedAnggota.surveiRole) {
-                    setAnggotaSurvei(prev => {
-                      const exist = prev.find(p => p.userId === selectedAnggota.id);
-                      if (exist) {
-                        toast.error("Anggota sudah terpilih. Silakan pilih anggota lain", {
-                          type: "error",
-                          isLoading: false,
-                          autoClose: 5000,
-                          closeOnClick: false,
-                          draggable: true,
-                          position: "bottom-right",
-                        })
-                        return prev;
-                      }
-
-                      if (selectedAnggota.surveiRole === "Penanggung Jawab") {
-                        const alreadyHasPJ = prev.some(
-                          (p) => p.role === "Penanggung Jawab"
-                        );
-                        if (alreadyHasPJ) {
-                          toast.error(`${selectedAnggota.surveiRole} sudah dipilih.`, {
-                            position: "bottom-right",
-                          });
-                          return prev;
-                        }
-                      }
-
-                      const newAnggota = {
-                        userId: selectedAnggota.id,
-                        nama: selectedAnggota.nama,
-                        role: selectedAnggota.surveiRole,
-                      };
-
-                      // Jika pencacah, simpan pengawas pembimbingnya
-                      if (selectedAnggota.surveiRole === "Pencacah") {
-                        if (!dibawahPengawasId) {
-                          toast.error("Pencacah harus memilih satu pengawas.", { position: "bottom-right" });
-                          return prev;
-                        }
-                        newAnggota.pengawasId = dibawahPengawasId;
-                      }
-
-                      return [...prev, newAnggota];
-                    });
-                    setSelectedAnggota(null);
-                  }
-                }} icon={<PersonAddOutlined />} text="Tambah Anggota" />
-              </div>
-              {anggotaSurvei.length > 0 && (
-                <div>
-                  <Button
-                    type={"button"}
-                    onClick={() => {
-                      Swal.fire({
-                        title: 'Apakah Anda yakin?',
-                        text: "Semua anggota dalam tabel saat ini akan dihapus.",
-                        icon: 'warning',
-                        showCancelButton: true,
-                        confirmButtonText: 'Ya, reset',
-                        cancelButtonText: 'Batal',
-                      }).then((result) => {
-                        if (result.isConfirmed) {
-                          setAnggotaSurvei([]);
-                          toast.info("Data tabel anggota telah direset!", {
-                            type: "success",
-                            isLoading: false,
-                            autoClose: 1000,
-                            position: "bottom-right",
-                            draggable: true,
-                            closeOnClick: true,
-                          })
-                        }
-                      });
-                    }}
-                    text="Reset anggota"
-                    typeVariant="ghost"
-                  />
-                </div>
-              )}
+              <Button
+                typeVariant="success"
+                onClick={handleTambahAnggota}
+                icon={<PersonAddOutlined />}
+                text="Tambah Anggota"
+              />
             </div>
-
-            {anggotaSurvei.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="table-auto w-full border border-gray-300 text-sm">
-                  <thead className="bg-gray-100 text-left text-gray-700">
-                    <tr>
-                      <th className="px-4 py-2 border-b">#</th>
-                      <th className="px-4 py-2 border-b">ID</th>
-                      <th className="px-4 py-2 border-b">Nama</th>
-                      <th className="px-4 py-2 border-b">Peran</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sortAnggotaSurveiByHirarki(anggotaSurvei).map((a, i) => (
-                      <tr key={i} className="hover:bg-gray-50">
-                        <td className="px-4 py-2 border-b">{i + 1}</td>
-                        <td className="px-4 py-2 border-b">{a?.userId || "-"}</td>
-                        <td className="px-4 py-2 border-b">
-                          {a?.role === "Pencacah" ? `↳ ${a?.nama}` : a?.nama}
-                        </td>
-                        <td className="px-4 py-2 border-b">{a?.role || "-"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </div>
+          <AnggotaSurveiTable
+            anggotaSurvei={anggotaSurvei}
+            onReset={handleResetAnggota}
+          />
           <Button isLoading={loading} text="Simpan" />
         </FormModal>
       )}

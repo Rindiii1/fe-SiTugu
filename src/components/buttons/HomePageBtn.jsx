@@ -1,5 +1,5 @@
 import React from 'react';
-import { href, Link } from 'react-router';
+import {  Link } from 'react-router';
 import styled from 'styled-components';
 
 const HomePageBtn = ({ hrefTo = "/", text = "Button", variant }) => {

@@ -1,464 +1,348 @@
-import AppLayout from "../../layouts/admin/AdminLayout";
-import { PersonAddOutlined } from "@mui/icons-material";
-import { Button } from "../../components/buttons/Button";
-import Table from "../../components/table/Table";
-import { MoreButton } from "../../components/buttons/MoreButton";
-import { Link } from "react-router";
-import Swal from "sweetalert2";
-import { AddActivity } from "../../utils/Activity";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Controller, useForm } from "react-hook-form";
+import Swal from "sweetalert2";
+import { PersonAddOutlined, FileUploadOutlined } from "@mui/icons-material";
+
+// Layout & Components
+import AppLayout from "../../layouts/admin/AdminLayout";
+import Table from "../../components/table/Table";
+import { Button } from "../../components/buttons/Button";
+import { MoreButton } from "../../components/buttons/MoreButton";
 import { FormModal } from "../../components/form/FormModal";
 import { MainInput, MainSelect, PasswordInput } from "../../components/input/Input";
-import { Controller, useForm } from "react-hook-form";
+
+// API & Utils
+import { AddUser, DeleteUser, GetAllUsers, UpdateUser, UploadAnggotaSurveyExcel } from "../../api/users/Users";
+import { AddActivity } from "../../utils/Activity";
 import { DateFormat } from "../../utils/DateFormat";
-import { AddUser, DeleteUser, GetAllUsers, UpdateUser } from "../../api/users/Users";
 import { CONFIG } from "../../config/main.config";
-import { DropDown } from "../../components/dropdown/DropDown";
 
-const UsersPage = () => {
-    const formAdd = useForm({
-        mode: "onSubmit",
-    });
-
-    const [showAddForm, setShowAddForm] = useState(false);
-    const [showEditForm, setShowEditForm] = useState(false);
-    const [dataEdit, setDataEdit] = useState([]);
-    const [usersList, setUsersList] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-
-    const formEdit = useForm({
-        mode: "onSubmit",
-        defaultValues: dataEdit
-    });
-
-    const columnsTable = [
-        { header: 'ID', accessor: 'id' },
-        { header: 'Nama', accessor: 'nama' },
-        { header: 'Email', accessor: 'email' },
-        { header: 'Role', accessor: 'role' },
-        { header: 'Aksi', accessor: 'aksi' },
-    ];
-
-    const handleEditBtn = (item) => {
-        formEdit.reset(item)
-        setShowEditForm(true);
-        setDataEdit(item)
-    }
-
-    const handleDeleteBtn = async (item) => {
-        try {
-            const resultConfirm = await Swal.fire({
-                title: 'Apakah Anda yakin?',
-                text: `Pengguna ${item?.nama || ""} akan dihapus!`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal',
-            });
-
-            if (resultConfirm.isConfirmed) {
-                await DeleteUser(item.id);
-
-                AddActivity({
-                    title: 'Menghapus pengguna',
-                    desc: `Berhasil menghapus pengguna ${item?.nama || ""}`,
-                    type: "anggota",
-                });
-
-                await fetchUsersList();
-
-                await Swal.fire({
-                    title: 'Terhapus!',
-                    timer: 800,
-                    text: `Data ${item?.nama || ""} berhasil dihapus.`,
-                    icon: 'success',
-                });
-
-
-            }
-        } catch (error) {
-            await Swal.fire({
-                title: 'Gagal!',
-                timer: 1500,
-                text: error.message || 'Terjadi kesalahan saat menghapus.',
-                icon: 'error',
-            });
-        }
-    };
-
-    const handleSubmitEdit = async (dataFormEdit) => {
-        try {
-            setLoading(true);
-            const { id, confirmPassword, newPassword, ...rest } = dataFormEdit;
-            const payload = {
-                ...rest,
-            };
-
-            if (newPassword && newPassword.trim() !== "") {
-                payload.password = newPassword;
-            }
-
-            await UpdateUser(id, payload);
-
-
-            AddActivity({
-                title: "Memperbarui pengguna",
-                desc: `Berhasil memperbarui pengguna ${dataFormEdit.nama || ""}`,
-                type: "anggota",
-            });
-
-            await fetchUsersList();
-
-            formEdit.reset();
-            setShowEditForm(false);
-
-            await Swal.fire({
-                icon: "success",
-                title: "Berhasil",
-                timer: 800,
-                text: `Pengguna ${dataFormEdit.nama} berhasil diperbarui`,
-            });
-        } catch (error) {
-            console.error("Update error:", error.message);
-            await Swal.fire({
-                icon: "error",
-                timer: 1500,
-                title: "Gagal",
-                text: error.message || "Terjadi kesalahan saat memperbarui pengguna",
-            });
-            AddActivity({
-                title: "Memperbarui pengguna",
-                desc: `Gagal memperbarui pengguna ${dataFormEdit.nama || ""}`,
-                type: "anggota",
-            });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleSubmitAdd = async (dataFormAdd) => {
-        try {
-            setLoading(true);
-            const { confirmPassword, ...payload } = dataFormAdd;
-            payload.userId = payload.password;
-
-            await AddUser(payload);
-
-            AddActivity({
-                title: "Menambahkan pengguna",
-                desc: `Berhasil menambahkan pengguna ${dataFormAdd.nama || ""}`,
-                type: "anggota",
-            });
-
-            await fetchUsersList();
-
-            formAdd.reset();
-            setShowAddForm(false);
-
-            await Swal.fire({
-                icon: "success",
-                title: "Berhasil",
-                timer: 800,
-                text: `Pengguna ${dataFormAdd.nama} berhasil ditambahkan.`,
-            });
-
-        } catch (error) {
-            console.error("Add user error:", error.message);
-
-            await Swal.fire({
-                icon: "error",
-                title: "Gagal",
-                timer: 1500,
-                text: error.message || "Terjadi kesalahan saat menambahkan pengguna",
-            });
-
-            AddActivity({
-                title: "Menambahkan pengguna",
-                desc: `Gagal menambahkan pengguna ${dataFormAdd.nama || ""}`,
-                type: "anggota",
-            });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-
-
-
-    useEffect(() => {
-        formEdit.reset(dataEdit);
-    }, [dataEdit]);
-
-    let currentUser = null;
+// Helper untuk mendapatkan data user dari localStorage dengan aman
+const getCurrentUser = () => {
     try {
         const userData = JSON.parse(localStorage.getItem(CONFIG.DATA_USER));
         if (userData && typeof userData === 'object' && userData.email) {
-            currentUser = userData;
+            return userData;
         }
+        return null;
     } catch (error) {
-        currentUser = null;
+        console.error("Gagal memuat data pengguna dari localStorage:", error.message);
+        return null;
     }
+};
 
-    const dataTable = usersList.map((item) => ({
-        ...item,
-        tanggal: DateFormat(item.tanggal),
-        aksi: (
-            currentUser && item.email === currentUser.email ? (
-                <MoreButton
-                    items={[
-                        <Link className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
-                            to={"/admin/profil"}>Profil Saya</Link>
-                    ]}
-                />
-            ) : (
-                <MoreButton
-                    items={[
-                        <button
-                            title="Edit Profil Pengguna"
-                            key="edit"
-                            className="px-4 py-2 hover:bg-gray-100 w-full flex justify-start"
-                            onClick={() => handleEditBtn(item)}
-                        >
-                            Edit
-                        </button>,
-                        <button
-                            title="Hapus Pengguna"
-                            key="hapus"
-                            className="px-4 py-2 hover:bg-red-300 w-full flex justify-start"
-                            onClick={() => handleDeleteBtn(item)}
-                        >
-                            Hapus Pengguna
-                        </button>,
-                    ]}
-                />
-            )
-        ),
-    }));
+const UsersPage = () => {
+    // State Management Terpusat
+    const [usersList, setUsersList] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [modalState, setModalState] = useState({ add: false, edit: false, upload: false });
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [uploadFile, setUploadFile] = useState(null);
 
-    const fetchUsersList = async () => {
-        try {
-            const data = await GetAllUsers();
-            setUsersList(data);
-        } catch (error) {
-            console.error("Gagal mengambil User List:", error.message);
-            await Swal.fire({
-                icon: 'error',
-                title: 'Gagal Memuat Data',
-                timer: 1500,
-                text: 'Terjadi kesalahan saat mengambil data user.',
-            });
-        } finally {
-            setLoading(false);
-        }
-    };
+    // React Hook Form Instances
+    const formAdd = useForm({ mode: "onSubmit" });
+    const formEdit = useForm({ mode: "onSubmit" });
 
+    // --- Efek Samping & Pemuatan Data ---
 
     useEffect(() => {
         fetchUsersList();
     }, []);
 
+    useEffect(() => {
+        if (selectedUser) {
+            formEdit.reset(selectedUser);
+        }
+    }, [selectedUser, formEdit]);
 
-    return (
-        <AppLayout page="Semua Pengguna" title="Pengguna">
-            <div className="flex flex-col gap-5">
-                <Table
-                    columns={columnsTable}
-                    data={dataTable}
-                    rowsPerPage={5}
-                    optionsField={
-                        <Button text="Tambah Pengguna" onClick={() => setShowAddForm(true)} icon={<PersonAddOutlined />} />
-                    }
-                />
-            </div>
-            {showEditForm && (
-                <FormModal onClose={() => setShowEditForm(false)} onSubmit={formEdit.handleSubmit(handleSubmitEdit)}>
-                    <h1 className="text-xl font-bold">Ubah Pengguna</h1>
-                    <Controller
-                        name="nama"
-                        control={formEdit.control}
-                        rules={{ required: "Nama pengguna wajib diisi" }}
-                        render={({ field, fieldState: { error } }) => (
-                            <MainInput
-                                {...field}
-                                errorMsg={error?.message}
-                                text="Nama Pengguna"
-                                placeholder="Masukkan nama pengguna"
-                            />
-                        )}
-                    />
-                    <Controller
-                        name="email"
-                        control={formEdit.control}
-                        rules={{ required: "Email wajib diisi" }}
-                        render={({ field, fieldState: { error } }) => (
-                            <MainInput
-                                {...field}
-                                errorMsg={error?.message}
-                                text="Email"
-                                placeholder="Masukkan email pengguna"
-                            />
-                        )}
-                    />
+    // --- Fungsi Pengambilan Data ---
 
-                    <Controller
-                        name="role"
-                        control={formEdit.control}
-                        rules={{ required: "Role wajib dipilih" }}
-                        render={({ field, fieldState: { error } }) => (
-                            <MainSelect
-                                {...field}
-                                errorMsg={error?.message}
-                                text="Role"
-                                placeholder="Pilih role pengguna"
-                                options={[
-                                    { value: "admin", label: "Admin" },
-                                    { value: "user", label: "User" },
+    const fetchUsersList = async () => {
+        try {
+            setLoading(true);
+            const data = await GetAllUsers();
+            setUsersList(Array.isArray(data) ? data : []);
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal Memuat Data',
+                text: error.message || 'Terjadi kesalahan saat mengambil data pengguna.',
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // --- Handlers untuk Aksi CRUD & Upload ---
+
+    const handleAddUser = async (data) => {
+        try {
+            setLoading(true);
+            await AddUser(data);
+            await fetchUsersList();
+            AddActivity({
+                title: "Menambahkan pengguna",
+                desc: `Berhasil menambahkan pengguna ${data.nama || ""}`,
+                type: "anggota",
+            });
+            setModalState({ ...modalState, add: false });
+            formAdd.reset();
+            Swal.fire({ icon: "success", title: "Berhasil", text: `Pengguna ${data.nama} berhasil ditambahkan.` });
+        } catch (error) {
+            Swal.fire({ icon: "error", title: "Gagal", text: error.message });
+        } finally {
+            setLoading(false);
+        }
+    };
+    
+    const handleUpdateUser = async (data) => {
+        try {
+            setLoading(true);
+            const { id, newPassword, ...rest } = data;
+            const payload = { ...rest };
+            if (newPassword?.trim()) {
+                payload.password = newPassword;
+            }
+
+            await UpdateUser(id, payload);
+            await fetchUsersList();
+            AddActivity({
+                title: "Memperbarui pengguna",
+                desc: `Berhasil memperbarui pengguna ${data.nama || ""}`,
+                type: "anggota",
+            });
+            setModalState({ ...modalState, edit: false });
+            Swal.fire({ icon: "success", title: "Berhasil", text: `Pengguna ${data.nama} berhasil diperbarui.` });
+        } catch (error) {
+            Swal.fire({ icon: "error", title: "Gagal", text: error.message });
+        } finally {
+            setLoading(false);
+        }
+    };
+    
+    const handleDeleteUser = async (user) => {
+        const result = await Swal.fire({
+            title: 'Apakah Anda yakin?',
+            text: `Pengguna ${user.nama} akan dihapus!`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, hapus!',
+            cancelButtonText: 'Batal',
+        });
+
+        if (result.isConfirmed) {
+            try {
+                setLoading(true);
+                await DeleteUser(user.id);
+                await fetchUsersList();
+                AddActivity({
+                    title: 'Menghapus pengguna',
+                    desc: `Berhasil menghapus pengguna ${user.nama}`,
+                    type: "anggota",
+                });
+                Swal.fire({ title: 'Terhapus!', text: `Pengguna ${user.nama} berhasil dihapus.`, icon: 'success' });
+            } catch (error) {
+                Swal.fire({ title: 'Gagal!', text: error.message, icon: 'error' });
+            } finally {
+                setLoading(false);
+            }
+        }
+    };
+
+    const handleFileUploadChange = (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            const validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
+            if (!validTypes.includes(file.type)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Format File Salah',
+                    text: 'Silakan pilih file Excel (.xlsx atau .xls)',
+                });
+                event.target.value = '';
+                return;
+            }
+            setUploadFile(file);
+        }
+    };
+    
+    const handleUploadExcel = async () => {
+        if (!uploadFile) {
+            return Swal.fire({ icon: 'warning', title: 'File Belum Dipilih', text: 'Silakan pilih file Excel terlebih dahulu.' });
+        }
+        
+        try {
+            setLoading(true);
+            const formData = new FormData();
+            formData.append("file", uploadFile);
+            const result = await UploadAnggotaSurveyExcel(1, formData);
+
+            if (result.data.totalFailed > 0) {
+                const failuresList = result.data.failures.map(fail => 
+                    `<li><strong>${fail.data.nama || `NIK: ${fail.data.id}`}</strong>: ${fail.reason}</li>`
+                ).join('');
+
+                await Swal.fire({
+                    icon: "warning",
+                    title: "Proses Selesai dengan Beberapa Kegagalan",
+                    html: `
+                        <div style="text-align: left; padding: 0 1rem;">
+                            <p><strong>${result.data.totalSuccess} data berhasil</strong> diimpor.</p>
+                            <p><strong>${result.data.totalFailed} data gagal</strong> diimpor dengan detail:</p>
+                            <ul style="list-style-type: disc; margin-left: 20px; margin-top: 10px; max-height: 150px; overflow-y: auto;">
+                                ${failuresList}
+                            </ul>
+                        </div>
+                    `,
+                });
+            } else {
+                await Swal.fire({
+                    icon: "success",
+                    title: "Upload Berhasil",
+                    text: `${result.data.totalSuccess} pengguna berhasil ditambahkan dari file.`,
+                });
+            }
+
+            await fetchUsersList();
+            AddActivity({
+                title: "Upload dokumen anggota",
+                desc: `Upload ${uploadFile.name}: ${result.data.totalSuccess} sukses, ${result.data.totalFailed} gagal.`,
+                type: "anggota",
+            });
+            setModalState({ ...modalState, upload: false });
+            setUploadFile(null);
+
+        } catch (error) {
+            Swal.fire({ icon: "error", title: "Upload Gagal Total", text: error.message });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // --- Konfigurasi Tabel & Render ---
+
+    const currentUser = getCurrentUser();
+
+   const columnsTable = [
+    { header: 'ID', accessor: 'id' },
+    { header: 'Nama', accessor: 'nama' },
+    { header: 'Email', accessor: 'email' },
+    { header: 'Role', accessor: 'role' },
+    { header: 'Aksi', accessor: 'aksi' },
+];
+
+return (
+    <AppLayout page="Semua Pengguna" title="Pengguna">
+        <div className="flex flex-col gap-5">
+            <Table
+                columns={columnsTable}
+                // 2. Buat properti 'aksi' di dalam proses .map()
+                data={usersList.map(user => ({
+                    ...user,
+                    tanggal: DateFormat(user.tanggal),
+                    aksi: (
+                        (currentUser && user.email === currentUser.email) ? (
+                            <Link to="/admin/profil" className="text-blue-600 hover:underline font-semibold">Profil Saya</Link>
+                        ) : (
+                            <MoreButton
+                                items={[
+                                    <button key="edit" className="px-4 py-2 text-left w-full hover:bg-gray-100"
+                                        onClick={() => { setSelectedUser(user); setModalState({ ...modalState, edit: true }); }}>
+                                        Edit
+                                    </button>,
+                                    <button key="hapus" className="px-4 py-2 text-left w-full hover:bg-red-100 text-red-600"
+                                        onClick={() => handleDeleteUser(user)}>
+                                        Hapus
+                                    </button>,
                                 ]}
                             />
-                        )}
-                    />
-                    <Controller
-                        name="newPassword"
-                        control={formEdit.control}
-                        rules={{
-                            minLength: {
-                                value: 6,
-                                message: 'Password minimal 6 karakter',
-                            },
-                        }}
-                        render={({ field, fieldState: { error } }) => (
-                            <PasswordInput
-                                name="newPassword"
-                                value={field.value}
-                                onChange={field.onChange}
-                                onBlur={field.onBlur}
-                                text="Password Baru"
-                                placeholder="••••••••"
-                                errorMsg={error?.message || ''}
-                            />
-                        )}
-                    />
+                        )
+                    )
+                }))}
+                loading={loading}
+                rowsPerPage={5}
+                optionsField={
+                    <div className="flex gap-2">
+                        <Button text="Tambah Pengguna" onClick={() => setModalState({ ...modalState, add: true })} icon={<PersonAddOutlined />} />
+                        <Button text="Upload Dokumen" onClick={() => setModalState({ ...modalState, upload: true })} icon={<FileUploadOutlined />} variant="secondary" />
+                    </div>
+                }
+            />
+        </div>
 
-                    <Controller
-                        name="confirmPassword"
-                        control={formEdit.control}
-                        rules={{
-                            validate: (value) =>
-                                value === formEdit.getValues('newPassword') || 'Konfirmasi password tidak cocok',
-                        }}
+            {/* --- Modals --- */}
+            
+            {modalState.add && (
+                <FormModal onClose={() => setModalState({ ...modalState, add: false })} onSubmit={formAdd.handleSubmit(handleAddUser)}>
+                    <h1 className="text-xl font-bold">Tambah Pengguna Baru</h1>
+                    <Controller name="nama" control={formAdd.control} rules={{ required: "Nama pengguna wajib diisi" }}
+                        render={({ field, fieldState: { error } }) => ( <MainInput {...field} errorMsg={error?.message} text="Nama Pengguna" placeholder="Masukkan nama pengguna" /> )}/>
+                    <Controller name="email" control={formAdd.control} rules={{ required: "Email wajib diisi" }}
+                        render={({ field, fieldState: { error } }) => ( <MainInput {...field} errorMsg={error?.message} text="Email" placeholder="Masukkan email pengguna" /> )}/>
+                    <Controller name="role" control={formAdd.control} rules={{ required: "Role wajib dipilih" }}
                         render={({ field, fieldState: { error } }) => (
-                            <PasswordInput
-                                name="confirmPassword"
-                                value={field.value}
-                                onChange={field.onChange}
-                                onBlur={field.onBlur}
-                                text="Konfirmasi Password"
-                                placeholder="••••••••"
-                                errorMsg={error?.message || ''}
-                            />
-                        )}
-                    />
-                    <Button type="submit" isLoading={loading} text="Simpan Perubahan" />
-                </FormModal>
-            )}
-            {showAddForm && (
-                <FormModal onClose={() => setShowAddForm(false)} onSubmit={formAdd.handleSubmit(handleSubmitAdd)}>
-                    <h1 className="text-xl font-bold">Tambah Pengguna</h1>
-                    <Controller
-                        name="nama"
-                        control={formAdd.control}
-                        rules={{ required: "Nama pengguna wajib diisi" }}
-                        render={({ field, fieldState: { error } }) => (
-                            <MainInput
-                                {...field}
-                                errorMsg={error?.message}
-                                text="Nama Pengguna"
-                                placeholder="Masukkan nama pengguna"
-                            />
-                        )}
-                    />
-                    <Controller
-                        name="email"
-                        control={formAdd.control}
-                        rules={{ required: "Email wajib diisi" }}
-                        render={({ field, fieldState: { error } }) => (
-                            <MainInput
-                                {...field}
-                                errorMsg={error?.message}
-                                text="Email"
-                                placeholder="Masukkan email pengguna"
-                            />
-                        )}
-                    />
-
-                    <Controller
-                        name="role"
-                        control={formAdd.control}
-                        rules={{ required: "Role wajib dipilih" }}
-                        render={({ field, fieldState: { error } }) => (
-                            <MainSelect
-                                {...field}
-                                errorMsg={error?.message}
-                                text="Role"
-                                placeholder="Pilih role pengguna"
-                                options={[
-                                    { value: "admin", label: "Admin" },
-                                    { value: "user", label: "User" },
-                                ]}
-                            />
-                        )}
-                    />
-                    <Controller
-                        name="password"
-                        control={formAdd.control}
-                        rules={{
-                            required: "Password wajib diisi",
-                            minLength: {
-                                value: 6,
-                                message: 'Password minimal 6 karakter',
-                            },
-                        }}
-                        render={({ field, fieldState: { error } }) => (
-                            <PasswordInput
-                                name="password"
-                                value={field.value}
-                                onChange={field.onChange}
-                                onBlur={field.onBlur}
-                                text="Password Baru"
-                                placeholder="••••••••"
-                                errorMsg={error?.message || ''}
-                            />
-                        )}
-                    />
-
-                    <Controller
-                        name="confirmPassword"
-                        control={formAdd.control}
-                        rules={{
-                            required: "Konfirmasi password wajib diisi",
-                            validate: (value) =>
-                                value === formAdd.getValues('password') || 'Konfirmasi password tidak cocok',
-                        }}
-                        render={({ field, fieldState: { error } }) => (
-                            <PasswordInput
-                                name="confirmPassword"
-                                value={field.value}
-                                onChange={field.onChange}
-                                onBlur={field.onBlur}
-                                text="Konfirmasi Password"
-                                placeholder="••••••••"
-                                errorMsg={error?.message || ''}
-                            />
-                        )}
-                    />
+                            <MainSelect {...field} errorMsg={error?.message} text="Role" placeholder="Pilih role pengguna"
+                                options={[{ value: "admin", label: "Admin" }, { value: "user", label: "User" }]}/>
+                        )}/>
+                    <Controller name="password" control={formAdd.control} rules={{ required: "Password wajib diisi", minLength: { value: 6, message: 'Password minimal 6 karakter' } }}
+                        render={({ field, fieldState: { error } }) => ( <PasswordInput {...field} text="Password" placeholder="••••••••" errorMsg={error?.message} /> )}/>
+                    <Controller name="confirmPassword" control={formAdd.control} rules={{ required: "Konfirmasi password wajib diisi", validate: (value) => value === formAdd.getValues('password') || 'Konfirmasi password tidak cocok' }}
+                        render={({ field, fieldState: { error } }) => ( <PasswordInput {...field} text="Konfirmasi Password" placeholder="••••••••" errorMsg={error?.message} /> )}/>
                     <Button type="submit" isLoading={loading} text="Simpan" />
                 </FormModal>
             )}
+
+            {modalState.edit && (
+                <FormModal onClose={() => setModalState({ ...modalState, edit: false })} onSubmit={formEdit.handleSubmit(handleUpdateUser)}>
+                    <h1 className="text-xl font-bold">Ubah Data Pengguna</h1>
+                    <Controller name="nama" control={formEdit.control} rules={{ required: "Nama pengguna wajib diisi" }}
+                        render={({ field, fieldState: { error } }) => ( <MainInput {...field} errorMsg={error?.message} text="Nama Pengguna" placeholder="Masukkan nama pengguna" /> )}/>
+                    <Controller name="email" control={formEdit.control} rules={{ required: "Email wajib diisi" }}
+                        render={({ field, fieldState: { error } }) => ( <MainInput {...field} errorMsg={error?.message} text="Email" placeholder="Masukkan email pengguna" /> )}/>
+                    <Controller name="role" control={formEdit.control} rules={{ required: "Role wajib dipilih" }}
+                        render={({ field, fieldState: { error } }) => (
+                            <MainSelect {...field} errorMsg={error?.message} text="Role" placeholder="Pilih role pengguna"
+                                options={[{ value: "admin", label: "Admin" }, { value: "user", label: "User" }]}/>
+                        )}/>
+                    <Controller name="newPassword" control={formEdit.control} rules={{ minLength: { value: 6, message: 'Password minimal 6 karakter' } }}
+                        render={({ field, fieldState: { error } }) => ( <PasswordInput {...field} text="Password Baru (Opsional)" placeholder="••••••••" errorMsg={error?.message} /> )}/>
+                    <Controller name="confirmPassword" control={formEdit.control} rules={{ validate: (value) => value === formEdit.getValues('newPassword') || 'Konfirmasi password tidak cocok' }}
+                        render={({ field, fieldState: { error } }) => ( <PasswordInput {...field} text="Konfirmasi Password" placeholder="••••••••" errorMsg={error?.message} /> )}/>
+                    <Button type="submit" isLoading={loading} text="Simpan Perubahan" />
+                </FormModal>
+            )}
+
+            {modalState.upload && (
+                 <FormModal onClose={() => { setModalState({ ...modalState, upload: false }); setUploadFile(null); }}>
+                    <div className="space-y-4">
+                        <h1 className="text-xl font-bold">Upload Dokumen Pengguna</h1>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h3 className="font-semibold text-blue-800 mb-2">Keterangan Format Excel:</h3>
+                            <ul className="text-sm text-blue-700 list-disc list-inside space-y-1">
+                                <li>Format file yang didukung: .xlsx atau .xls</li>
+                                <li>Kolom yang diperlukan: <strong>id</strong>, <strong>nama</strong>, <strong>email</strong>, dan <strong>role</strong></li>
+                                <li>Kolom <strong>id</strong> diisi dengan NIK (akan menjadi password awal).</li>
+                                <li>Pastikan email dan NIK unik untuk setiap pengguna baru.</li>
+                            </ul>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-gray-700">Pilih File Excel</label>
+                            <input type="file" accept=".xlsx,.xls" onChange={handleFileUploadChange}
+                                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+                            {uploadFile && ( <p className="text-sm text-green-600 mt-2">File dipilih: {uploadFile.name}</p> )}
+                        </div>
+                        <div className="flex gap-2 pt-4 border-t mt-4">
+                            <Button type="button" onClick={handleUploadExcel} isLoading={loading} text="Upload & Proses" disabled={!uploadFile} />
+                            <Button type="button" onClick={() => { setModalState({ ...modalState, upload: false }); setUploadFile(null); }} text="Batal" variant="secondary" />
+                        </div>
+                    </div>
+                </FormModal>
+            )}
         </AppLayout>
-    )
-}
+    );
+};
 
 export default UsersPage;

@@ -1,10 +1,11 @@
-import { Controller, useForm } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { DescriptionInput, NumberInput } from "../../input/Input";
 import { Button } from "../../buttons/Button";
 import { CONFIG } from "../../../config/main.config";
 import { toast } from "react-toastify";
 import { AddActivity } from "../../../utils/Activity";
+
 
 
 export const AssessmentMultiForm = ({
@@ -178,6 +179,7 @@ export const AssessmentMultiForm = ({
                         name={`penilaian.${index}.catatan`}
                         control={control}
                         rules={{
+                            required: "Catatan penilaian wajib diisi",
                             maxLength: {
                                 value: 255,
                                 message: "Catatan maksimal 255 karakter",
@@ -186,7 +188,7 @@ export const AssessmentMultiForm = ({
                         render={({ field, fieldState: { error } }) => (
                             <DescriptionInput
                                 {...field}
-                                text="Catatan Penilaian"
+                                text="Catatan Penilaian *"
                                 placeholder="Tambahkan catatan"
                                 errorMsg={error?.message}
                             />
