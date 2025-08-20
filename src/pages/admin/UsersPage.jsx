@@ -179,78 +179,92 @@ const UsersPage = () => {
             const formData = new FormData();
             formData.append("file", uploadFile);
 
-            const response = await UploadAnggotaSurveyExcel(1, formData);
+            // Panggil API upload dan tunggu respons JSON
+            const result = await UploadAnggotaSurveyExcel(1, formData);
 
-            if (response.ok) {
-                const contentType = response.headers.get("Content-Type");
-                
-                // Cek jika respons adalah file Excel
-                if (contentType && contentType.includes("spreadsheetml.sheet")) {
-                    const blob = await response.blob();
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.style.display = 'none';
-                    a.href = url;
-                    a.download = 'data_gagal_import.xlsx';
-                    document.body.appendChild(a);
-                    a.click();
-                    window.URL.revokeObjectURL(url);
-                    a.remove();
-                    
-                    Swal.fire({
-                        icon: "success",
-                        title: "Upload Berhasil",
-                        html: `
-                            <p>Proses upload selesai. File berisi data yang gagal diimpor telah diunduh.</p>
-                            <p>Silakan cek file 'data_gagal_import.xlsx' di folder unduhan Anda.</p>
-                        `,
-                    });
+            const { totalSuccess, totalFailed, failures } = result;
 
-                    // Fetch data terbaru setelah proses
-                    await fetchUsersList();
+            // Buat pesan untuk SweetAlert
+            let swalIcon = "success";
+            let swalHtml = `<p>Proses upload selesai.</p>`;
 
-                    // Tambahkan aktivitas log
-                    AddActivity({
-                        title: "Upload dokumen anggota",
-                        desc: `Upload ${uploadFile.name}: Berhasil dengan beberapa kegagalan.`,
-                        type: "anggota",
-                    });
-
-                } else {
-                    // Jika respons adalah JSON (kasus berhasil total atau error spesifik)
-                    const result = await response.json();
-                    await Swal.fire({
-                        icon: "success",
-                        title: "Upload Berhasil",
-                        text: `${result.data.totalSuccess} pengguna berhasil ditambahkan dari file.`,
-                    });
-                    
-                    // Fetch data terbaru setelah proses
-                    await fetchUsersList();
-
-                    // Tambahkan aktivitas log
-                    AddActivity({
-                        title: "Upload dokumen anggota",
-                        desc: `Upload ${uploadFile.name}: ${result.data.totalSuccess} sukses.`,
-                        type: "anggota",
-                    });
+            if (totalFailed > 0) {
+                swalIcon = "warning";
+                swalHtml += `<p>${totalFailed} data gagal diimpor.</p>`;
+                if (failures && failures.length > 0) {
+                    swalHtml += `<p class="mt-4">Silakan unduh laporan kegagalan untuk detailnya.</p>`;
+                    // Tambahkan tombol untuk mengunduh laporan
+                    swalHtml += `<button id="download-failure-btn" class="mt-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500">
+                                    <span class="mr-2">Unduh Laporan Gagal</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M10 2a8 8 0 100 16A8 8 0 0010 2zM9 7h2v5.586l1.293-1.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 011.414-1.414L9 12.586V7z" />
+                                    </svg>
+                                </button>`;
                 }
             } else {
-                // Tangani error jika respons tidak ok
-                const errorResult = await response.json();
-                throw new Error(errorResult?.message || "Gagal mengupload file Excel");
+                swalHtml += `<p>Semua data berhasil diimpor.</p>`;
             }
+
+            await Swal.fire({
+                icon: swalIcon,
+                title: "Hasil Upload",
+                html: swalHtml,
+                showConfirmButton: totalFailed > 0,
+                confirmButtonText: "Selesai",
+                didRender: () => {
+                    if (totalFailed > 0) {
+                        document.getElementById('download-failure-btn').addEventListener('click', async () => {
+                            try {
+                                const response = await fetch(`${CONFIG.BASE_URL}/anggota-survey/download-failures`, {
+                                    method: "POST",
+                                    headers: {
+                                        "Authorization": `Bearer ${localStorage.getItem(CONFIG.TOKEN_KEY)}`,
+                                        "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({ failures }),
+                                });
+
+                                const blob = await response.blob();
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.style.display = 'none';
+                                a.href = url;
+                                a.download = 'laporan_kegagalan.xlsx';
+                                document.body.appendChild(a);
+                                a.click();
+                                window.URL.revokeObjectURL(url);
+                                a.remove();
+
+                                Swal.close();
+                            } catch (err) {
+                                Swal.fire("Gagal Mengunduh", "Terjadi kesalahan saat mengunduh laporan kegagalan.", "error");
+                                console.error(err);
+                            }
+                        });
+                    }
+                }
+            });
+
+            // Fetch data terbaru setelah proses
+            await fetchUsersList();
+
+            // Tambahkan aktivitas log
+            AddActivity({
+                title: "Upload dokumen anggota",
+                desc: `Upload ${uploadFile.name}: ${totalSuccess} sukses, ${totalFailed} gagal.`,
+                type: "anggota",
+            });
             
             setModalState({ ...modalState, upload: false });
             setUploadFile(null);
 
         } catch (error) {
-            Swal.fire({ icon: "error", title: "Upload Gagal Total", text: error.message });
+            Swal.fire({ icon: "error", title: "Upload Gagal", text: error.message });
         } finally {
             setLoading(false);
         }
     };
-
+    
     // --- Konfigurasi Tabel & Render ---
 
     const currentUser = getCurrentUser();

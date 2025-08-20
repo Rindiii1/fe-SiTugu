@@ -90,8 +90,7 @@ export const UpdateProfileRoleUser = async (data) => {
 // --- EXCEL UPLOAD ---
 
 /**
- * Mengupload file excel dan mengembalikan objek Response,
- * bukan JSON, untuk memungkinkan penanganan file blob.
+ * Mengupload file excel dan mengembalikan objek laporan JSON dari backend.
  */
 export const UploadAnggotaSurveyExcel = async (surveyId, formData) => {
   try {
@@ -102,8 +101,10 @@ export const UploadAnggotaSurveyExcel = async (surveyId, formData) => {
         body: formData,
       }
     );
-    // Mengembalikan objek response secara langsung untuk diproses di komponen
-    return response;
+
+    // Backend mengembalikan JSON, jadi kita harus mem-parse-nya.
+    const result = await handleResponse(response, 'Gagal mengunggah file Excel');
+    return result; // Mengembalikan objek laporan (report)
   } catch (error) {
     // Melempar error agar ditangani oleh `catch` di komponen
     throw new Error(error.message || "Internal server error");

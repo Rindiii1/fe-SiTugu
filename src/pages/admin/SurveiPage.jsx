@@ -252,7 +252,12 @@ export const SurveiPage = () => {
     navigate("/admin/survei");
     setAnggotaSurvei([]);
     formAdd.reset();
-    formEdit.reset();
+    // Panggil formEdit.reset() hanya jika form edit terbuka
+    if (isFormEditOpen) {
+      formEdit.reset();
+    }
+    // Set dataEdit kembali ke null setelah form ditutup
+    setDataEdit(null);
   };
 
   const fetchEditData = async (id) => {
