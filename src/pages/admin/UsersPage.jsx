@@ -178,40 +178,69 @@ const UsersPage = () => {
             setLoading(true);
             const formData = new FormData();
             formData.append("file", uploadFile);
-            const result = await UploadAnggotaSurveyExcel(1, formData);
 
-            if (result.data.totalFailed > 0) {
-                const failuresList = result.data.failures.map(fail => 
-                    `<li><strong>${fail.data.nama || `NIK: ${fail.data.id}`}</strong>: ${fail.reason}</li>`
-                ).join('');
+            const response = await UploadAnggotaSurveyExcel(1, formData);
 
-                await Swal.fire({
-                    icon: "warning",
-                    title: "Proses Selesai dengan Beberapa Kegagalan",
-                    html: `
-                        <div style="text-align: left; padding: 0 1rem;">
-                            <p><strong>${result.data.totalSuccess} data berhasil</strong> diimpor.</p>
-                            <p><strong>${result.data.totalFailed} data gagal</strong> diimpor dengan detail:</p>
-                            <ul style="list-style-type: disc; margin-left: 20px; margin-top: 10px; max-height: 150px; overflow-y: auto;">
-                                ${failuresList}
-                            </ul>
-                        </div>
-                    `,
-                });
+            if (response.ok) {
+                const contentType = response.headers.get("Content-Type");
+                
+                // Cek jika respons adalah file Excel
+                if (contentType && contentType.includes("spreadsheetml.sheet")) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = 'data_gagal_import.xlsx';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    a.remove();
+                    
+                    Swal.fire({
+                        icon: "success",
+                        title: "Upload Berhasil",
+                        html: `
+                            <p>Proses upload selesai. File berisi data yang gagal diimpor telah diunduh.</p>
+                            <p>Silakan cek file 'data_gagal_import.xlsx' di folder unduhan Anda.</p>
+                        `,
+                    });
+
+                    // Fetch data terbaru setelah proses
+                    await fetchUsersList();
+
+                    // Tambahkan aktivitas log
+                    AddActivity({
+                        title: "Upload dokumen anggota",
+                        desc: `Upload ${uploadFile.name}: Berhasil dengan beberapa kegagalan.`,
+                        type: "anggota",
+                    });
+
+                } else {
+                    // Jika respons adalah JSON (kasus berhasil total atau error spesifik)
+                    const result = await response.json();
+                    await Swal.fire({
+                        icon: "success",
+                        title: "Upload Berhasil",
+                        text: `${result.data.totalSuccess} pengguna berhasil ditambahkan dari file.`,
+                    });
+                    
+                    // Fetch data terbaru setelah proses
+                    await fetchUsersList();
+
+                    // Tambahkan aktivitas log
+                    AddActivity({
+                        title: "Upload dokumen anggota",
+                        desc: `Upload ${uploadFile.name}: ${result.data.totalSuccess} sukses.`,
+                        type: "anggota",
+                    });
+                }
             } else {
-                await Swal.fire({
-                    icon: "success",
-                    title: "Upload Berhasil",
-                    text: `${result.data.totalSuccess} pengguna berhasil ditambahkan dari file.`,
-                });
+                // Tangani error jika respons tidak ok
+                const errorResult = await response.json();
+                throw new Error(errorResult?.message || "Gagal mengupload file Excel");
             }
-
-            await fetchUsersList();
-            AddActivity({
-                title: "Upload dokumen anggota",
-                desc: `Upload ${uploadFile.name}: ${result.data.totalSuccess} sukses, ${result.data.totalFailed} gagal.`,
-                type: "anggota",
-            });
+            
             setModalState({ ...modalState, upload: false });
             setUploadFile(null);
 
@@ -226,52 +255,51 @@ const UsersPage = () => {
 
     const currentUser = getCurrentUser();
 
-   const columnsTable = [
-    { header: 'ID', accessor: 'id' },
-    { header: 'Nama', accessor: 'nama' },
-    { header: 'Email', accessor: 'email' },
-    { header: 'Role', accessor: 'role' },
-    { header: 'Aksi', accessor: 'aksi' },
-];
+    const columnsTable = [
+        { header: 'ID', accessor: 'id' },
+        { header: 'Nama', accessor: 'nama' },
+        { header: 'Email', accessor: 'email' },
+        { header: 'Role', accessor: 'role' },
+        { header: 'Aksi', accessor: 'aksi' },
+    ];
 
-return (
-    <AppLayout page="Semua Pengguna" title="Pengguna">
-        <div className="flex flex-col gap-5">
-            <Table
-                columns={columnsTable}
-                // 2. Buat properti 'aksi' di dalam proses .map()
-                data={usersList.map(user => ({
-                    ...user,
-                    tanggal: DateFormat(user.tanggal),
-                    aksi: (
-                        (currentUser && user.email === currentUser.email) ? (
-                            <Link to="/admin/profil" className="text-blue-600 hover:underline font-semibold">Profil Saya</Link>
-                        ) : (
-                            <MoreButton
-                                items={[
-                                    <button key="edit" className="px-4 py-2 text-left w-full hover:bg-gray-100"
-                                        onClick={() => { setSelectedUser(user); setModalState({ ...modalState, edit: true }); }}>
-                                        Edit
-                                    </button>,
-                                    <button key="hapus" className="px-4 py-2 text-left w-full hover:bg-red-100 text-red-600"
-                                        onClick={() => handleDeleteUser(user)}>
-                                        Hapus
-                                    </button>,
-                                ]}
-                            />
+    return (
+        <AppLayout page="Semua Pengguna" title="Pengguna">
+            <div className="flex flex-col gap-5">
+                <Table
+                    columns={columnsTable}
+                    data={usersList.map(user => ({
+                        ...user,
+                        tanggal: DateFormat(user.tanggal),
+                        aksi: (
+                            (currentUser && user.email === currentUser.email) ? (
+                                <Link to="/admin/profil" className="text-blue-600 hover:underline font-semibold">Profil Saya</Link>
+                            ) : (
+                                <MoreButton
+                                    items={[
+                                        <button key="edit" className="px-4 py-2 text-left w-full hover:bg-gray-100"
+                                            onClick={() => { setSelectedUser(user); setModalState({ ...modalState, edit: true }); }}>
+                                            Edit
+                                        </button>,
+                                        <button key="hapus" className="px-4 py-2 text-left w-full hover:bg-red-100 text-red-600"
+                                            onClick={() => handleDeleteUser(user)}>
+                                            Hapus
+                                        </button>,
+                                    ]}
+                                />
+                            )
                         )
-                    )
-                }))}
-                loading={loading}
-                rowsPerPage={5}
-                optionsField={
-                    <div className="flex gap-2">
-                        <Button text="Tambah Pengguna" onClick={() => setModalState({ ...modalState, add: true })} icon={<PersonAddOutlined />} />
-                        <Button text="Upload Dokumen" onClick={() => setModalState({ ...modalState, upload: true })} icon={<FileUploadOutlined />} variant="secondary" />
-                    </div>
-                }
-            />
-        </div>
+                    }))}
+                    loading={loading}
+                    rowsPerPage={5}
+                    optionsField={
+                        <div className="flex gap-2">
+                            <Button text="Tambah Pengguna" onClick={() => setModalState({ ...modalState, add: true })} icon={<PersonAddOutlined />} />
+                            <Button text="Upload Dokumen" onClick={() => setModalState({ ...modalState, upload: true })} icon={<FileUploadOutlined />} variant="secondary" />
+                        </div>
+                    }
+                />
+            </div>
 
             {/* --- Modals --- */}
             
@@ -316,7 +344,7 @@ return (
             )}
 
             {modalState.upload && (
-                 <FormModal onClose={() => { setModalState({ ...modalState, upload: false }); setUploadFile(null); }}>
+                <FormModal onClose={() => { setModalState({ ...modalState, upload: false }); setUploadFile(null); }}>
                     <div className="space-y-4">
                         <h1 className="text-xl font-bold">Upload Dokumen Pengguna</h1>
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">

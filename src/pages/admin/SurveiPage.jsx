@@ -194,7 +194,6 @@ export const SurveiPage = () => {
   const [anggotaSurvei, setAnggotaSurvei] = useState([]);
   const [selectedAnggota, setSelectedAnggota] = useState(null);
   const [dibawahPengawasId, setDibawahPengawasId] = useState(null);
-  const [hirarkis, setHirarkis] = useState([]);
   const [dataEdit, setDataEdit] = useState(null);
 
   const formEdit = useForm({
@@ -288,11 +287,10 @@ export const SurveiPage = () => {
         id: result.id,
         nama_program: result.nama_program,
         tanggal_mulai: moment(result.tanggal_mulai).toDate(),
-        tanggal_selesai: moment(result.tanggal_selesai).toDate(),
+        tanggal_akhir: moment(result.tanggal_akhir).toDate(),
         deskripsi: result.deskripsi,
       });
       setAnggotaSurvei(anggotaWithPengawas);
-      setHirarkis(hirarkisMapped);
     } catch (err) {
       handleCloseForm();
       Swal.fire({
@@ -457,42 +455,15 @@ export const SurveiPage = () => {
   };
 
   const handleSubmitEdit = async (data) => {
-    if (anggotaSurvei.length === 0) {
-      toast.error("Minimal 1 anggota harus ditambahkan", {
-        type: "error",
-        isLoading: false,
-        autoClose: 5000,
-        closeOnClick: false,
-        draggable: true,
-        position: "bottom-right",
-      });
-      return;
-    }
-    const deduplicatedAnggota = Array.from(
-      new Map(anggotaSurvei.map((a) => [`${a.userId}-${a.role}`, a])).values()
-    );
-    const generatedHirarki = generateHirarki(deduplicatedAnggota);
-    const mergedHirarki = generatedHirarki.map((h) => {
-      const existing = hirarkis.find(
-        (existing) =>
-          existing.id_atasan === h.id_atasan &&
-          existing.id_bawahan === h.id_bawahan
-      );
-      return {
-        id: existing?.id || 0,
-        id_atasan: h.id_atasan,
-        id_bawahan: h.id_bawahan,
-      };
-    });
+    // Karena backend saat ini tidak mendukung pembaruan anggota/hirarki,
+    // kita hanya mengirimkan data survei utama
     const payload = {
-      ...data,
-      anggota: deduplicatedAnggota.map((a) => ({
-        id: a?.id || 0,
-        id_user: a.userId,
-        role: a.role,
-      })),
-      hirarki: mergedHirarki,
+      nama_program: data.nama_program,
+      tanggal_mulai: data.tanggal_mulai,
+      tanggal_akhir: data.tanggal_akhir,
+      deskripsi: data.deskripsi,
     };
+  
     try {
       setLoading(true);
       const result = await UpdateSurvey(data.id, payload);
@@ -631,7 +602,7 @@ export const SurveiPage = () => {
 
   const dataTable = surveys.map((item) => ({
     ...item,
-    tanggal: `${DateFormat(item.tanggal_mulai)} - ${DateFormat(item.tanggal_selesai)}`,
+    tanggal: `${DateFormat(item.tanggal_mulai)} - ${DateFormat(item.tanggal_akhir)}`,
     aksi: (
       <MoreButton
         items={[
@@ -704,10 +675,10 @@ export const SurveiPage = () => {
                 <DatePicker
                   selectsRange
                   startDate={field.value}
-                  endDate={formEdit.watch("tanggal_selesai")}
+                  endDate={formEdit.watch("tanggal_akhir")}
                   onChange={(dates) => {
                     formEdit.setValue("tanggal_mulai", dates[0]);
-                    formEdit.setValue("tanggal_selesai", dates[1]);
+                    formEdit.setValue("tanggal_akhir", dates[1]);
                   }}
                   dateFormat="yyyy-MM-dd"
                   className="w-full min-w-0 border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
@@ -717,14 +688,14 @@ export const SurveiPage = () => {
               )}
             />
             <Controller
-              name="tanggal_selesai"
+              name="tanggal_akhir"
               control={formEdit.control}
               rules={{ required: "Tanggal selesai wajib diisi" }}
               render={() => null}
             />
-            {(formEdit.formState.errors.tanggal_mulai || formEdit.formState.errors.tanggal_selesai) && (
+            {(formEdit.formState.errors.tanggal_mulai || formEdit.formState.errors.tanggal_akhir) && (
               <p className="text-xs text-red-500 mt-1">
-                {formEdit.formState.errors.tanggal_mulai?.message || formEdit.formState.errors.tanggal_selesai?.message}
+                {formEdit.formState.errors.tanggal_mulai?.message || formEdit.formState.errors.tanggal_akhir?.message}
               </p>
             )}
           </div>
@@ -778,10 +749,10 @@ export const SurveiPage = () => {
                 <DatePicker
                   selectsRange
                   startDate={field.value}
-                  endDate={formAdd.watch("tanggal_selesai")}
+                  endDate={formAdd.watch("tanggal_akhir")}
                   onChange={(dates) => {
                     formAdd.setValue("tanggal_mulai", dates[0]);
-                    formAdd.setValue("tanggal_selesai", dates[1]);
+                    formAdd.setValue("tanggal_akhir", dates[1]);
                   }}
                   dateFormat="yyyy-MM-dd"
                   className="w-full min-w-0 border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
@@ -791,14 +762,14 @@ export const SurveiPage = () => {
               )}
             />
             <Controller
-              name="tanggal_selesai"
+              name="tanggal_akhir"
               control={formAdd.control}
               rules={{ required: "Tanggal selesai wajib diisi" }}
               render={() => null}
             />
-            {(formAdd.formState.errors.tanggal_mulai || formAdd.formState.errors.tanggal_selesai) && (
+            {(formAdd.formState.errors.tanggal_mulai || formAdd.formState.errors.tanggal_akhir) && (
               <p className="text-xs text-red-500 mt-1">
-                {formAdd.formState.errors.tanggal_mulai?.message || formAdd.formState.errors.tanggal_selesai?.message}
+                {formAdd.formState.errors.tanggal_mulai?.message || formAdd.formState.errors.tanggal_akhir?.message}
               </p>
             )}
           </div>

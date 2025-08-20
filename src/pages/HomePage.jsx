@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router";
 import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFacebook, faTwitter, faInstagram } from '@fortawesome/free-brands-svg-icons';
+import { faFacebook, faTiktok, faInstagram } from '@fortawesome/free-brands-svg-icons';
 import { faShieldHalved, faSitemap, faFileLines, faUserShield } from '@fortawesome/free-solid-svg-icons';
 import { faCircleCheck, faCloudArrowUp, faClipboardCheck, faChartLine, faBars, faTimes } from '@fortawesome/free-solid-svg-icons';
 import HomePageBtn from "../components/buttons/HomePageBtn";
@@ -134,14 +134,15 @@ const Footer = () => {
                 <FontAwesomeIcon icon={faFacebook} className="text-lg" />
               </a>
               <a 
-                href="https://twitter.com" 
-                aria-label="Twitter"
-                className="text-gray-600 hover:text-[#253d90] transition-all duration-300 transform hover:scale-110 p-2 rounded-full hover:bg-blue-50"
-              >
-                <FontAwesomeIcon icon={faTwitter} className="text-lg" />
-              </a>
+                    href="https://www.tiktok.com/@bps.kota.semarang?_t=ZS-8z0A9CgPiqm&_r=1" 
+                    aria-label="TikTok"
+                    className="text-gray-600 hover:text-[#253d90] transition-all duration-300 transform hover:scale-110 p-2 rounded-full hover:bg-blue-50"
+                  >
+                    {/* Mengganti ikon Twitter dengan ikon TikTok */}
+                    <FontAwesomeIcon icon={faTiktok} className="text-lg" />
+                  </a>
               <a 
-                href="https://instagram.com" 
+                href="https://www.instagram.com/bpskotasemarang?igsh=MWZocDVzOGkxajdiZw==" 
                 aria-label="Instagram"
                 className="text-gray-600 hover:text-[#253d90] transition-all duration-300 transform hover:scale-110 p-2 rounded-full hover:bg-blue-50"
               >
@@ -200,75 +201,75 @@ const CarouselHomePage = () => {
   const goToNext = () => setCurrent((prev) => (prev + 1) % images.length);
 
   return (
-    <section className="flex-1 relative overflow-hidden rounded-2xl shadow-2xl group bg-gray-100 min-h-[300px] md:min-h-[400px]">
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent z-20 pointer-events-none"></div>
+    <section className="flex-1 relative overflow-hidden rounded-2xl shadow-2xl group min-h-[300px] md:min-h-[400px]">
 
-      <div className="relative w-full h-full carousel-container">
-        {images.map((image, index) => (
-          <div 
-            key={index} 
-            className={`absolute inset-0 transition-all duration-1000 ease-in-out carousel-slide ${
-              index === current ? "opacity-100 z-10 scale-100 active" : "opacity-0 z-0 scale-105 inactive"
-            }`}
-          >
-            {imageLoading[index] && (
-              <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
-                <div className="text-gray-500">Memuat gambar...</div>
-              </div>
-            )}
-            
-            <img
-              src={imageErrors[index] ? image.fallback : image.src}
-              alt={image.alt}
-              className="w-full h-full object-cover carousel-image"
-              style={{ minHeight: "300px" }}
-              onError={() => handleError(index)}
-              onLoad={() => handleLoad(index)}
-            />
-            
-            {index === current && (
-              <div className="absolute bottom-6 left-6 z-25">
-                <h3 className="text-white text-xl md:text-2xl font-bold drop-shadow-2xl mb-2 carousel-title">
-                  {image.title}
-                </h3>
-                <p className="text-white/90 text-sm md:text-base drop-shadow-lg carousel-description">
-                  {image.alt}
-                </p>
-              </div>
-            )}
+  {/* Tambahkan bg-black untuk mengisi area yang tidak ter-cover oleh gambar */}
+  <div className="relative w-full h-full carousel-container bg-black">
+    {images.map((image, index) => (
+      <div 
+        key={index} 
+        className={`absolute inset-0 transition-all duration-1000 ease-in-out carousel-slide ${
+          index === current ? "opacity-100 z-10 scale-100 active" : "opacity-0 z-0 scale-105 inactive"
+        }`}
+      >
+        {imageLoading[index] && (
+          <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
+            <div className="text-gray-500">Memuat gambar...</div>
           </div>
-        ))}
+        )}
+        
+        <img
+          src={imageErrors[index] ? image.fallback : image.src}
+          alt={image.alt}
+          className="w-full h-full object-cover carousel-image"
+          style={{ minHeight: "300px" }}
+          onError={() => handleError(index)}
+          onLoad={() => handleLoad(index)}
+        />
+        
+        {index === current && (
+          <div className="absolute bottom-6 left-6 z-25">
+            <h3 className="text-white text-xl md:text-2xl font-bold drop-shadow-2xl mb-2 carousel-title">
+              {image.title}
+            </h3>
+            <p className="text-white/90 text-sm md:text-base drop-shadow-lg carousel-description">
+              {image.alt}
+            </p>
+          </div>
+        )}
       </div>
+    ))}
+  </div>
 
-      <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 z-30 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full p-2 md:p-3 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110" aria-label="Previous image">
-        <svg className="w-4 h-4 md:w-5 md:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
-      
-      <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 z-30 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full p-2 md:p-3 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110" aria-label="Next image">
-        <svg className="w-4 h-4 md:w-5 md:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
+  <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 z-30 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full p-2 md:p-3 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110" aria-label="Previous image">
+    <svg className="w-4 h-4 md:w-5 md:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+    </svg>
+  </button>
+  
+  <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 z-30 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full p-2 md:p-3 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110" aria-label="Next image">
+    <svg className="w-4 h-4 md:w-5 md:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+    </svg>
+  </button>
 
-      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-2 md:gap-3 z-30">
-        {images.map((_, index) => (
-          <button
-            key={index}
-            className={`transition-all duration-300 rounded-full hover:scale-110 ${
-              index === current ? "w-6 md:w-8 h-2 md:h-3 bg-white shadow-lg" : "w-2 md:w-3 h-2 md:h-3 bg-white/50 hover:bg-white/75"
-            }`}
-            onClick={() => goToSlide(index)}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
-      </div>
+  <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-2 md:gap-3 z-30">
+    {images.map((_, index) => (
+      <button
+        key={index}
+        className={`transition-all duration-300 rounded-full hover:scale-110 ${
+          index === current ? "w-6 md:w-8 h-2 md:h-3 bg-white shadow-lg" : "w-2 md:w-3 h-2 md:h-3 bg-white/50 hover:bg-white/75"
+        }`}
+        onClick={() => goToSlide(index)}
+        aria-label={`Go to slide ${index + 1}`}
+      />
+    ))}
+  </div>
 
-      <div className="absolute top-4 right-4 z-30 bg-black/30 backdrop-blur-sm rounded-full px-3 py-1 text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        {current + 1} / {images.length}
-      </div>
-    </section>
+  <div className="absolute top-4 right-4 z-30 bg-black/30 backdrop-blur-sm rounded-full px-3 py-1 text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+    {current + 1} / {images.length}
+  </div>
+</section>
   );
 };
 
@@ -419,7 +420,6 @@ const HomePage = () => {
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl italic font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#253d90] via-[#3b5998] to-[#4f82c4] animate-fade-in-up drop-shadow-sm">
                         SiTuguMuda
                       </h1>
-                      <div className="absolute -bottom-2 left-0 w-full h-1 bg-gradient-to-r from-[#253d90]/30 via-[#3b5998]/30 to-[#4f82c4]/30 rounded-full animate-pulse"></div>
                     </div>
                     <h2 className="text-[#253d90] font-bold text-xl sm:text-2xl lg:text-3xl drop-shadow-sm animate-fade-in-up leading-tight" style={{animationDelay: '0.2s'}}>
                       Kanal Evaluasi Performa
