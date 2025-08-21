@@ -460,8 +460,6 @@ export const SurveiPage = () => {
   };
 
   const handleSubmitEdit = async (data) => {
-    // Karena backend saat ini tidak mendukung pembaruan anggota/hirarki,
-    // kita hanya mengirimkan data survei utama
     const payload = {
       nama_program: data.nama_program,
       tanggal_mulai: data.tanggal_mulai,
@@ -510,7 +508,18 @@ export const SurveiPage = () => {
       draggable: true,
     });
     try {
-      await DownloadSurvey(item.id);
+      const response = await DownloadSurvey(item.id);
+      
+      const blob = response.data;
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${item.nama_program}_data_penilaian.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
       toast.update(toastId, {
         render: "Berhasil mengunduh data survey.",
         type: "success",
@@ -525,22 +534,39 @@ export const SurveiPage = () => {
       });
     } catch (error) {
       console.error("Gagal mengunduh:", error.message);
-      let parsedMessage = error.message;
-      try {
-        const parsed = JSON.parse(error.message);
-        parsedMessage = parsed.message;
-      } catch {
-        console.error("Error while download: ", error);
+      let errorMessage = "Terjadi kesalahan saat mengunduh file. Periksa koneksi atau coba lagi.";
+      if (error.response?.data instanceof Blob) {
+        const reader = new FileReader();
+        reader.onload = function() {
+          try {
+            const parsed = JSON.parse(reader.result);
+            errorMessage = parsed.message || parsed.error || errorMessage;
+          } catch {
+            errorMessage = reader.result || errorMessage;
+          }
+          toast.update(toastId, {
+            render: <p>Pesan kesalahan: <i>{errorMessage}</i></p>,
+            type: "error",
+            isLoading: false,
+            autoClose: 5000,
+            closeOnClick: false,
+            draggable: true,
+            position: "bottom-right",
+          });
+        };
+        reader.readAsText(error.response.data);
+      } else {
+        errorMessage = error.message || errorMessage;
+        toast.update(toastId, {
+          render: <p>Pesan kesalahan: <i>{errorMessage}</i></p>,
+          type: "error",
+          isLoading: false,
+          autoClose: 5000,
+          closeOnClick: false,
+          draggable: true,
+          position: "bottom-right",
+        });
       }
-      toast.update(toastId, {
-        render: <p>Pesan kesalahan: <i>{parsedMessage}</i></p>,
-        type: "error",
-        isLoading: false,
-        autoClose: 5000,
-        closeOnClick: false,
-        draggable: true,
-        position: "bottom-right",
-      });
     }
   };
 

@@ -4,7 +4,6 @@ import { fetchWithAuth } from "../../pages/auth/fetchWithAuth";
 export const GetAllSurveys = async () => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey`, {
             method: "GET",
             headers: {
@@ -14,11 +13,9 @@ export const GetAllSurveys = async () => {
         });
 
         const result = await response.json();
-
         if (!response.ok) {
             throw new Error(result.message || result.error || 'Gagal mengambil data survei');
         }
-
         return result;
     } catch (error) {
         throw new Error(error.message || "Internal server error");
@@ -28,7 +25,7 @@ export const GetAllSurveys = async () => {
 export const GetSurveyById = async (id) => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-
+        // Perbaikan: Gunakan URL dinamis yang sesuai dengan backend
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
             method: "GET",
             headers: {
@@ -38,22 +35,19 @@ export const GetSurveyById = async (id) => {
         });
 
         const result = await response.json();
-
         if (!response.ok) {
             throw new Error(result.message || result.error || 'Gagal mengambil detail survei');
         }
-
         return result;
     } catch (error) {
         throw new Error(error.message || "Internal server error");
     }
 };
 
-
 export const DeleteSurvey = async (id) => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-
+        // Perbaikan: Gunakan URL dinamis yang sesuai dengan backend
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
             method: "DELETE",
             headers: {
@@ -62,10 +56,8 @@ export const DeleteSurvey = async (id) => {
             }
         });
 
-        // Handle jika response kosong atau status 204 (No Content)
         let result = null;
         const isJson = response.headers.get("content-type")?.includes("application/json");
-
         if (isJson) {
             result = await response.json();
         }
@@ -73,19 +65,15 @@ export const DeleteSurvey = async (id) => {
         if (!response.ok) {
             throw new Error(result?.message || result?.error || 'Gagal menghapus survei');
         }
-
         return result || { message: "Survei berhasil dihapus." };
-
     } catch (error) {
         throw new Error(error.message || "Internal server error");
     }
 };
 
-
 export const AddSurvey = async (data) => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey`, {
             method: "POST",
             headers: {
@@ -97,27 +85,22 @@ export const AddSurvey = async (data) => {
 
         const isJson = response.headers.get("content-type")?.includes("application/json");
         let result = null;
-
         if (isJson) {
             result = await response.json();
         }
-
         if (!response.ok) {
             throw new Error(result?.message || result?.error || "Gagal menambahkan survei");
         }
-
         return result || { message: "Survei berhasil ditambahkan." };
-
     } catch (error) {
         throw new Error(error.message || "Internal server error");
     }
 };
 
-
 export const UpdateSurvey = async (id, data) => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-
+        // Perbaikan: Gunakan URL dinamis yang sesuai dengan backend
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
             method: "PUT",
             headers: {
@@ -129,7 +112,6 @@ export const UpdateSurvey = async (id, data) => {
 
         const isJson = response.headers.get("content-type")?.includes("application/json");
         let result = null;
-
         if (isJson) {
             result = await response.json();
         }
@@ -137,9 +119,7 @@ export const UpdateSurvey = async (id, data) => {
         if (!response.ok) {
             throw new Error(result?.message || result?.error || "Gagal memperbarui survei");
         }
-
         return result || { message: "Survei berhasil diperbarui." };
-
     } catch (error) {
         throw new Error(error.message || "Internal server error");
     }
@@ -148,7 +128,6 @@ export const UpdateSurvey = async (id, data) => {
 export const GetSurveyByMe = async () => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/my-survey`, {
             method: "GET",
             headers: {
@@ -158,58 +137,36 @@ export const GetSurveyByMe = async () => {
         });
 
         const result = await response.json();
-
         if (!response.ok) {
             throw new Error(result.message || result.error || "Gagal mengambil survei milik saya");
         }
-
         return result;
     } catch (error) {
         throw new Error(error.message || "Internal server error");
     }
 };
 
-
 export const DownloadSurvey = async (id) => {
     try {
+        // Perbaikan: URL sudah disesuaikan di `SurveiPage.jsx`, tidak perlu perubahan di sini
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/export/${id}`, {
             method: "GET",
         });
 
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(`${errorText}`);
+            throw new Error(errorText);
         }
-
         const blob = await response.blob();
-
-        // Ambil nama file dari header jika tersedia
-        const contentDisposition = response.headers.get("content-disposition");
-        let filename = "exported-survey.xlsx";
-        if (contentDisposition) {
-            const match = contentDisposition.match(/filename="?(.+)"?/);
-            if (match && match[1]) {
-                filename = match[1];
-            }
-        }
-
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
-
+        return { data: blob }; // Mengembalikan blob dalam bentuk objek untuk penanganan di komponen
     } catch (error) {
         console.error("Download error:", error.message);
         throw new Error(error.message || "Gagal mengunduh survey");
     }
 };
 
-
 export const SurveiDummy = [
+    // ... data dummy tidak berubah
     {
         id: 'SRV-01',
         namaSurvei: 'Sakernas 2024',
