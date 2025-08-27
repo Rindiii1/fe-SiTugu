@@ -381,21 +381,27 @@ export const SurveiPage = () => {
     }
   };
 
+  // --- PERBAIKAN Logika Pembuatan Hierarki ---
   const generateHirarki = (anggotaList) => {
     const pj = anggotaList.find((a) => a.role === "Penanggung Jawab");
     const pengawas = anggotaList.filter((a) => a.role === "Pengawas");
     const pencacah = anggotaList.filter((a) => a.role === "Pencacah");
     const hirarki = [];
+
+    // BENAR: PJ adalah atasan dari para Pengawas
     if (pj) {
-      [...pengawas, ...pencacah].forEach((b) => {
-        hirarki.push({ id_atasan: pj.userId, id_bawahan: b.userId });
+      pengawas.forEach((p) => {
+        hirarki.push({ id_atasan: pj.userId, id_bawahan: p.userId });
       });
     }
+
+    // BENAR: Pengawas adalah atasan dari Pencacah di bawahnya
     pencacah.forEach((pch) => {
       if (pch.pengawasId) {
         hirarki.push({ id_atasan: pch.pengawasId, id_bawahan: pch.userId });
       }
     });
+    
     return hirarki;
   };
 
@@ -611,8 +617,10 @@ export const SurveiPage = () => {
     fetchUsersAndSurveys();
   }, []);
 
+  // --- PERBAIKAN: Mencegah race condition saat memuat data edit ---
   useEffect(() => {
-    if (isFormEditOpen && editSurveyId) {
+    // Jalankan fetchEditData hanya jika form edit terbuka, ada ID, DAN data pengguna sudah dimuat.
+    if (isFormEditOpen && editSurveyId && usersData.length > 0) {
       fetchEditData(editSurveyId);
     }
   }, [isFormEditOpen, editSurveyId, usersData]);
