@@ -12,21 +12,6 @@ import { AddManyAssessment } from "../../api/assessment/AssessmentData";
 import { GetSurveyByMe } from "../../api/survei/Survei";
 import { toast } from "react-toastify";
 
-// const steps = ["Pilih Survei", "Pilih Anggota", "Penilaian"];
-
-// const peopleData = [
-//     { id: 1, nama: "Rizky Hidayat", role: "Penanggung Jawab" },
-//     { id: 2, nama: "Dewi Lestari", role: "Pengawas" },
-//     { id: 3, nama: "Andi Saputra", role: "Pencacah" },
-//     { id: 4, nama: "Budi Santoso", role: "Pencacah" },
-//     { id: 5, nama: "Nina Putri", role: "Pengawas" },
-//     { id: 6, nama: "Fajar Pratama", role: "Pencacah" },
-//     { id: 7, nama: "Siti Rahma", role: "Pencacah" },
-//     { id: 8, nama: "Galih Nugraha", role: "Pencacah" },
-//     { id: 9, nama: "Mega Ayu", role: "Pencacah" },
-//     { id: 10, nama: "Dian Kartika", role: "Pencacah" },
-// ];
-
 export const PenilaianPage = () => {
     const [currentStep, setCurrentStep] = useState(() => {
         const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
@@ -66,24 +51,76 @@ export const PenilaianPage = () => {
     const selectedIds = getValues("person") || [];
     const selectedPeople = peopleData.filter((p) => selectedIds.includes(p.id));
 
-    useEffect(() => {
-        const selectedSurveyId = getValues("survey");
-        const selectedSurvey = surveys.find((s) => String(s.id) === String(selectedSurveyId));
+    // --- PERBAIKAN Logika Pembacaan Hierarki ---
+    // File: PenilaianPage.jsx
 
-        if (selectedSurvey && currentUserId) {
-            const otherMembers = selectedSurvey.anggota_surveys
-                .filter((member) => member.id_user !== currentUserId)
-                .map((member) => ({
-                    id: member.id_user,
-                    nama: `${member.user.nama || "User"}`,
-                    role: member.role_di_survey,
-                }));
+useEffect(() => {
+    const selectedSurveyId = getValues("survey");
+    if (!selectedSurveyId) {
+        setPeopleData([]);
+        return;
+    }
 
-            setPeopleData(otherMembers);
+    const selectedSurvey = surveys.find((s) => String(s.id) === String(selectedSurveyId));
+
+    if (selectedSurvey && currentUserId) {
+        const allMembers = selectedSurvey.anggota_surveys || [];
+        const hierarchies = selectedSurvey.hirarkis || [];
+
+        const currentUserMemberInfo = allMembers.find(m => m.id_user === currentUserId);
+        const currentUserRole = currentUserMemberInfo?.role_di_survey;
+
+        let assessablePeopleIds = new Set();
+
+        switch (currentUserRole) {
+            case "Pencacah": { // <-- Tambahkan kurung kurawal pembuka
+                const atasanRelations = hierarchies.filter(h => h.id_bawahan === currentUserId);
+                
+                atasanRelations.forEach(h => {
+                    const atasan = allMembers.find(m => m.id_user === h.id_atasan);
+                    if (atasan && atasan.role_di_survey === "Pengawas") {
+                        assessablePeopleIds.add(h.id_atasan);
+                    }
+                });
+                break;
+            } // <-- Tambahkan kurung kurawal penutup
+
+            case "Pengawas": { 
+                hierarchies.forEach(h => {
+                    if (h.id_atasan === currentUserId) {
+                        assessablePeopleIds.add(h.id_bawahan);
+                    }
+                    if (h.id_bawahan === currentUserId) {
+                        assessablePeopleIds.add(h.id_atasan);
+                    }
+                });
+                break;
+            } 
+            case "Penanggung Jawab": { // <-- Tambahkan kurung kurawal
+                hierarchies.forEach(h => {
+                    if (h.id_atasan === currentUserId) {
+                        assessablePeopleIds.add(h.id_bawahan);
+                    }
+                });
+                break;
+            } // <-- Tambahkan kurung kurawal
+            
+            default:
+                setPeopleData([]);
+                break;
         }
-    }, [getValues("survey"), surveys]);
 
+        const finalAssessablePeople = allMembers
+            .filter(member => assessablePeopleIds.has(member.id_user))
+            .map(member => ({
+                id: member.id_user,
+                nama: member.user?.nama || `User ${member.id_user}`,
+                role: member.role_di_survey,
+            }));
 
+        setPeopleData(finalAssessablePeople);
+    }
+}, [getValues("survey"), surveys, currentUserId]);
     const steps = ["Pilih Survei", "Pilih Anggota", "Penilaian"];
 
     const handleNext = async () => {
@@ -100,7 +137,7 @@ export const PenilaianPage = () => {
     };
 
     const handleBack = () => {
-        if (currentStep > 1) setCurrentStep((prev) => prev - 1);
+        if (currentStep > 1) setCurrentStep((prev) => prev + 1);
     };
 
     const onSubmitAssessment = async (data) => {
@@ -120,8 +157,9 @@ export const PenilaianPage = () => {
                     catatan: item.catatan,
                 })),
             };
-
+            
             await AddManyAssessment(selectedSurveyId, payload);
+
 
             Swal.fire({
                 icon: "success",
@@ -148,7 +186,7 @@ export const PenilaianPage = () => {
                 icon: "error",
                 title: "Gagal Submit",
                 timer: 1500,
-                text: "Terjadi kesalahan saat mengirim data. Coba lagi nanti.",
+                text: error.message || "Terjadi kesalahan saat mengirim data. Coba lagi nanti.",
             });
 
             AddActivity({
