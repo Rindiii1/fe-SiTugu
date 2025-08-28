@@ -7,9 +7,11 @@ import { fetchWithAuth } from "../../pages/auth/fetchWithAuth";
  */
 const handleResponse = async (response, defaultErrorMessage) => {
   const isJson = response.headers.get("content-type")?.includes("application/json");
-  const result = isJson ? await response.json() : null;
+  // Coba parse JSON, jika gagal (misal body kosong), kembalikan null
+  const result = isJson ? await response.json().catch(() => null) : null;
 
   if (!response.ok) {
+    // Gunakan pesan error dari backend jika ada, jika tidak, gunakan pesan default
     throw new Error(result?.message || result?.error || defaultErrorMessage);
   }
 
@@ -19,94 +21,59 @@ const handleResponse = async (response, defaultErrorMessage) => {
 // --- USER MANAGEMENT ---
 
 export const GetAllUsers = async () => {
-  try {
-    const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users`, {
-      method: "GET",
-    });
-    // Di GET, kita mengharapkan ada body, jadi langsung kita proses
-    const result = await response.json();
-    if (!response.ok) {
-        throw new Error(result.message || result.error || 'Gagal mengambil data pengguna');
-    }
-    return result;
-  } catch (error) {
-    throw new Error(error.message || "Internal server error");
-  }
+  const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users`, {
+    method: "GET",
+  });
+  return handleResponse(response, 'Gagal mengambil data pengguna');
 };
 
 export const AddUser = async (data) => {
-  try {
-    const response = await fetchWithAuth(`${CONFIG.BASE_URL}/register`, {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
-    await handleResponse(response, 'Gagal menambahkan pengguna');
-    return { message: "Pengguna berhasil ditambahkan." };
-  } catch (error) {
-    throw new Error(error.message || "Internal server error");
-  }
+  const response = await fetchWithAuth(`${CONFIG.BASE_URL}/register`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  await handleResponse(response, 'Gagal menambahkan pengguna');
 };
 
 export const UpdateUser = async (id, data) => {
-  try {
-    const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(data),
-    });
-    await handleResponse(response, 'Gagal memperbarui pengguna');
-    return { message: "Pengguna berhasil diperbarui." };
-  } catch (error) {
-    throw new Error(error.message || "Internal server error");
-  }
+  const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+  await handleResponse(response, 'Gagal memperbarui pengguna');
 };
 
 export const DeleteUser = async (id) => {
-  try {
-    const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users/${id}`, {
-      method: "DELETE",
-    });
-    await handleResponse(response, 'Gagal menghapus pengguna');
-    return { message: "Pengguna berhasil dihapus." };
-  } catch (error) {
-    throw new Error(error.message || "Internal server error");
-  }
+  const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users/${id}`, {
+    method: "DELETE",
+  });
+  await handleResponse(response, 'Gagal menghapus pengguna');
 };
 
 // --- PROFILE & SPECIFIC ACTIONS ---
 
+// <-- FUNGSI YANG HILANG & DIPERBAIKI DITAMBAHKAN DI SINI
 export const UpdateProfileRoleUser = async (data) => {
-  try {
-    const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users/update-profile`, {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    });
-    await handleResponse(response, 'Gagal memperbarui profil');
-    return { message: "Profil berhasil diperbarui." };
-  } catch (error) {
-    throw new Error(error.message || "Internal server error");
-  }
+  const response = await fetchWithAuth(`${CONFIG.BASE_URL}/users/update-profile`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+  await handleResponse(response, 'Gagal memperbarui profil');
 };
+
 
 // --- EXCEL UPLOAD ---
 
 /**
- * Mengupload file excel dan mengembalikan objek laporan JSON dari backend.
+ * Mengupload file excel pengguna dan mengembalikan objek laporan JSON dari backend.
  */
-export const UploadAnggotaSurveyExcel = async (surveyId, formData) => {
-  try {
-    const response = await fetchWithAuth(
-      `${CONFIG.BASE_URL}/surveys/${surveyId}/anggota/import-excel`,
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
-
-    // Backend mengembalikan JSON, jadi kita harus mem-parse-nya.
-    const result = await handleResponse(response, 'Gagal mengunggah file Excel');
-    return result; // Mengembalikan objek laporan (report)
-  } catch (error) {
-    // Melempar error agar ditangani oleh `catch` di komponen
-    throw new Error(error.message || "Internal server error");
-  }
+export const UploadAnggotaSurveyExcel = async (formData) => {
+  const response = await fetchWithAuth(
+    `${CONFIG.BASE_URL}/users/import-excel`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+  return handleResponse(response, 'Gagal mengunggah file Excel');
 };
