@@ -141,10 +141,8 @@ const UsersPage = () => {
         try {
             setLoading(true);
             const formData = new FormData();
-            // <-- PERBAIKAN 1: Nama field harus 'fileExcel' sesuai dengan backend
             formData.append("fileExcel", uploadFile);
 
-            // <-- PERBAIKAN 2: Panggil API tanpa parameter yang tidak perlu
             const result = await UploadAnggotaSurveyExcel(formData);
 
             const { totalSuccess, totalFailed, failures } = result.data;

@@ -2,7 +2,7 @@ import { MenuOutlined, PersonOutlined, LogoutOutlined, NotificationsOutlined } f
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-export const AppHeader = ({ pageTitle = "Performa 360", user = {}, onClickMenuBtn }) => {
+export const AppHeader = ({ pageTitle = "SiTuguMuda", user = {}, onClickMenuBtn }) => {
   const [dropDownUser, setDropDownUser] = useState(false);
   const dropdownRef = useRef(null);
 
