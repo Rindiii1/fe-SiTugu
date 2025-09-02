@@ -11,7 +11,6 @@ import AppLayout from "../../layouts/admin/AdminLayout";
 import { CONFIG } from "../../config/main.config";
 import { AddActivity } from "../../utils/Activity";
 import { AddManyAssessment } from "../../api/assessment/AssessmentData";
-// Impor GetSurveyById karena akan kita gunakan
 import { GetSurveyByMe, GetSurveyById } from "../../api/survei/Survei";
 
 export const PenilaianPage = () => {
@@ -22,7 +21,6 @@ export const PenilaianPage = () => {
 
     const [surveys, setSurveys] = useState([]);
     const [peopleData, setPeopleData] = useState([]);
-    // State baru untuk menyimpan detail lengkap dari survei yang dipilih
     const [selectedSurveyDetails, setSelectedSurveyDetails] = useState(null);
 
     const currentUser = useMemo(() => JSON.parse(localStorage.getItem(CONFIG.DATA_USER)), []);
@@ -42,51 +40,72 @@ export const PenilaianPage = () => {
     const selectedIds = watch("person") || [];
     const selectedPeople = peopleData.filter((p) => selectedIds.includes(p.id));
 
-    // Efek ini sekarang hanya bergantung pada `selectedSurveyDetails`.
-    // Logika penyaringan akan berjalan SETELAH data detail survei berhasil diambil.
+    // Perbaikan dan perapihan useEffect untuk memuat data anggota
     useEffect(() => {
         if (selectedSurveyDetails && currentUserId) {
             const allMembers = selectedSurveyDetails.anggota_surveys || [];
             const hierarchies = selectedSurveyDetails.hirarkis || [];
-            
             const isSystemAdmin = currentUser?.role === 'Admin';
+            
+            let assessablePeopleIds = new Set();
+            let notificationMessage = "";
 
             if (isSystemAdmin) {
-                const assessablePeople = allMembers
-                    .filter(member => member.id_user !== currentUserId)
-                    .map(member => ({
-                        id: member.id_user,
-                        nama: member.user?.nama || `User ${member.id_user}`,
-                        role: member.role_di_survey,
-                    }));
-                setPeopleData(assessablePeople);
-                return;
-            }
+                allMembers.forEach(member => {
+                    if (member.id_user !== currentUserId) {
+                        assessablePeopleIds.add(member.id_user);
+                    }
+                });
+                notificationMessage = `Sebagai Admin, Anda dapat menilai ${assessablePeopleIds.size} anggota lainnya.`;
+            } else {
+                const currentUserMemberInfo = allMembers.find(m => m.id_user === currentUserId);
+                const currentUserRole = currentUserMemberInfo?.role_di_survey;
 
-            const currentUserMemberInfo = allMembers.find(m => m.id_user === currentUserId);
-            const currentUserRole = currentUserMemberInfo?.role_di_survey;
-            let assessablePeopleIds = new Set();
-
-            switch (currentUserRole) {
-                case "Pencacah":
-                    hierarchies
-                        .filter(h => h.id_bawahan === currentUserId)
-                        .forEach(h => assessablePeopleIds.add(h.id_atasan));
-                    break;
-                case "Pengawas":
-                    hierarchies.forEach(h => {
-                        if (h.id_atasan === currentUserId) assessablePeopleIds.add(h.id_bawahan);
-                        if (h.id_bawahan === currentUserId) assessablePeopleIds.add(h.id_atasan);
-                    });
-                    break;
-                case "Penanggung Jawab":
-                    hierarchies
-                        .filter(h => h.id_atasan === currentUserId)
-                        .forEach(h => assessablePeopleIds.add(h.id_bawahan));
-                    break;
-                default:
-                    setPeopleData([]);
-                    break;
+                switch (currentUserRole) {
+                    case "Penanggung Jawab": {
+                        allMembers.forEach(member => {
+                            if (member.id_user !== currentUserId) {
+                                assessablePeopleIds.add(member.id_user);
+                            }
+                        });
+                        notificationMessage = "Anda dapat menilai semua anggota survei ini.";
+                        break;
+                    }
+                    case "Pengawas": {
+                        const myBawahanIds = hierarchies
+                            .filter(h => h.id_atasan === currentUserId)
+                            .map(h => h.id_bawahan);
+    
+                        const pencacahBawahan = allMembers.filter(m =>
+                            myBawahanIds.includes(m.id_user) && m.role_di_survey === 'Pencacah'
+                        );
+                        pencacahBawahan.forEach(p => assessablePeopleIds.add(p.id_user));
+                        notificationMessage = `Anda dapat menilai ${pencacahBawahan.length} Pencacah yang berada di bawah pengawasan Anda.`;
+                        break;
+                    }
+                    case "Pencacah": {
+                        const myAtasanIds = hierarchies
+                            .filter(h => h.id_bawahan === currentUserId)
+                            .map(h => h.id_atasan);
+    
+                        const pengawasAtasan = allMembers.filter(m =>
+                            myAtasanIds.includes(m.id_user) && m.role_di_survey === 'Pengawas'
+                        );
+                        pengawasAtasan.forEach(p => assessablePeopleIds.add(p.id_user));
+                        notificationMessage = `Anda dapat menilai ${pengawasAtasan.length} Pengawas Anda.`;
+                        break;
+                    }
+                    default:
+                        setPeopleData([]);
+                        Swal.fire({
+                            icon: "info",
+                            title: "Tidak Ada Anggota",
+                            text: "Tidak ada anggota yang dapat Anda nilai di survei ini.",
+                            timer: 2000,
+                            showConfirmButton: false,
+                        });
+                        return;
+                }
             }
 
             const finalAssessablePeople = allMembers
@@ -98,34 +117,98 @@ export const PenilaianPage = () => {
                 }));
 
             setPeopleData(finalAssessablePeople);
+
+            Swal.fire({
+                icon: "success",
+                title: "Daftar Anggota Ditemukan",
+                text: notificationMessage,
+                timer: 3000,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'rounded-xl shadow-2xl',
+                    title: 'text-gray-800 font-bold',
+                    content: 'text-gray-600'
+                }
+            });
         }
     }, [selectedSurveyDetails, currentUserId, currentUser]);
 
     const steps = ["Pilih Survei", "Pilih Anggota", "Penilaian"];
 
-    // Logika `handleNext` diubah untuk mengambil detail survei
     const handleNext = async () => {
         const isValid = await trigger(currentStep === 1 ? "survey" : "person");
-        if (!isValid) return;
+        if (!isValid) {
+            Swal.fire({
+                icon: "warning",
+                title: "Data Belum Lengkap",
+                text: "Mohon lengkapi semua data sebelum melanjutkan.",
+                timer: 2000,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'rounded-xl shadow-2xl',
+                    title: 'text-gray-800 font-bold',
+                    content: 'text-gray-600'
+                }
+            });
+            return;
+        }
 
         if (currentStep === 1) {
             const selectedSurveyId = getValues("survey");
             try {
-                // Panggil GetSurveyById untuk mengambil data lengkap
                 const details = await GetSurveyById(selectedSurveyId);
-                setSelectedSurveyDetails(details); // Simpan detailnya di state
-                setCurrentStep(2); // Lanjutkan ke langkah berikutnya
+                setSelectedSurveyDetails(details);
+                setCurrentStep(2);
+                Swal.fire({
+                    icon: "success",
+                    title: "Langkah 1 Selesai",
+                    text: "Survei berhasil dipilih! Silakan pilih anggota.",
+                    timer: 1500,
+                    showConfirmButton: false,
+                    customClass: {
+                        popup: 'rounded-xl shadow-2xl',
+                        title: 'text-gray-800 font-bold',
+                        content: 'text-gray-600'
+                    }
+                });
             } catch (error) {
-                // Variabel 'error' sekarang digunakan untuk menampilkan pesan yang lebih detail
                 Swal.fire("Error", error.message || "Gagal mengambil detail anggota survei.", "error");
             }
+        } else if (currentStep === 2) {
+            setCurrentStep((prev) => prev + 1);
+            Swal.fire({
+                icon: "success",
+                title: "Langkah 2 Selesai",
+                text: "Anggota berhasil dipilih! Lanjutkan ke formulir penilaian.",
+                timer: 1500,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'rounded-xl shadow-2xl',
+                    title: 'text-gray-800 font-bold',
+                    content: 'text-gray-600'
+                }
+            });
         } else if (currentStep < steps.length) {
             setCurrentStep((prev) => prev + 1);
         }
     };
 
     const handleBack = () => {
-        if (currentStep > 1) setCurrentStep((prev) => prev - 1);
+        if (currentStep > 1) {
+            setCurrentStep((prev) => prev - 1);
+            Swal.fire({
+                icon: "info",
+                title: "Kembali ke Langkah Sebelumnya",
+                text: `Anda kembali ke langkah ${currentStep - 1}.`,
+                timer: 1000,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'rounded-xl shadow-2xl',
+                    title: 'text-gray-800 font-bold',
+                    content: 'text-gray-600'
+                }
+            });
+        }
     };
 
     const onSubmitAssessment = async (data) => {
@@ -147,7 +230,18 @@ export const PenilaianPage = () => {
             
             await AddManyAssessment(surveyIdValue, payload);
 
-            Swal.fire({ icon: "success", title: "Berhasil", text: "Penilaian berhasil dikirim.", timer: 800, showConfirmButton: false });
+            Swal.fire({ 
+                icon: "success", 
+                title: "Berhasil 🎉", 
+                text: "Penilaian berhasil dikirim. Terima kasih!", 
+                showConfirmButton: false, 
+                timer: 2000,
+                customClass: {
+                    popup: 'rounded-xl shadow-2xl',
+                    title: 'text-gray-800 font-bold',
+                    content: 'text-gray-600'
+                }
+            });
             AddActivity({ title: "Berhasil Submit", desc: "Berhasil submit penilaian", type: "data" });
             localStorage.removeItem(CONFIG.DRAFT_PENILAIAN);
             reset();
@@ -155,7 +249,16 @@ export const PenilaianPage = () => {
 
         } catch (error) {
             console.error("Error saat submit:", error);
-            Swal.fire({ icon: "error", title: "Gagal Submit", timer: 1500, text: error.message || "Terjadi kesalahan saat mengirim data." });
+            Swal.fire({ 
+                icon: "error", 
+                title: "Gagal Submit 😢", 
+                text: error.message || "Terjadi kesalahan saat mengirim data.",
+                customClass: {
+                    popup: 'rounded-xl shadow-2xl',
+                    title: 'text-gray-800 font-bold',
+                    content: 'text-gray-600'
+                }
+            });
             AddActivity({ title: "Gagal Submit", desc: "Gagal submit penilaian", type: "data" });
         }
     };
@@ -189,13 +292,24 @@ export const PenilaianPage = () => {
     useEffect(() => {
         const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
         if (draft) {
-            toast.info("Mengambil data dari draft sebelumnya.", { position: "bottom-right", autoClose: 1000 });
+            Swal.fire({
+                icon: "info",
+                title: "Draft Ditemukan",
+                text: "Melanjutkan penilaian dari draft sebelumnya.",
+                timer: 1500,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'rounded-xl shadow-2xl',
+                    title: 'text-gray-800 font-bold',
+                    content: 'text-gray-600'
+                }
+            });
         }
     }, []);
 
     return (
         <AppLayout title="Penilaian" page="Penilaian">
-            <div className="bg-white pb-6 pt-10 px-3 sm:px-6 md:px-10 rounded-lg">
+            <div className="bg-white pb-6 pt-10 px-3 sm:px-6 md:px-10 rounded-lg shadow-md">
                 <Stepper activeStep={currentStep - 1} alternativeLabel>
                     {steps.map((label) => (
                         <Step key={label}><StepLabel>{label}</StepLabel></Step>
@@ -206,4 +320,3 @@ export const PenilaianPage = () => {
         </AppLayout>
     );
 };
-
