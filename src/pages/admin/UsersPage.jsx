@@ -16,7 +16,6 @@ import { MainInput, MainSelect, PasswordInput } from "../../components/input/Inp
 // API & Utils
 import { AddUser, DeleteUser, GetAllUsers, UpdateUser, UploadAnggotaSurveyExcel } from "../../api/users/Users";
 import { AddActivity } from "../../utils/Activity";
-import { DateFormat } from "../../utils/DateFormat";
 import { CONFIG } from "../../config/main.config";
 
 const getCurrentUser = () => {
@@ -133,6 +132,7 @@ const UsersPage = () => {
         }
     };
     
+    // --- PERBAIKAN UTAMA ADA DI FUNGSI INI ---
     const handleUploadExcel = async () => {
         if (!uploadFile) {
             return Swal.fire('File Belum Dipilih', 'Silakan pilih file Excel terlebih dahulu.', 'warning');
@@ -141,65 +141,77 @@ const UsersPage = () => {
         try {
             setLoading(true);
             const formData = new FormData();
-            // <-- PERBAIKAN 1: Nama field harus 'fileExcel' sesuai dengan backend
             formData.append("fileExcel", uploadFile);
 
-            // <-- PERBAIKAN 2: Panggil API tanpa parameter yang tidak perlu
             const result = await UploadAnggotaSurveyExcel(formData);
-
             const { totalSuccess, totalFailed, failures } = result.data;
+            
+            // Langkah 1: TUTUP MODAL UPLOAD TERLEBIH DAHULU
+            setModalState({ ...modalState, upload: false });
+            setUploadFile(null);
+            
+            // Langkah 2 (Opsional): Refresh data di background
+            await fetchUsersList();
+            AddActivity({ title: "Upload dokumen pengguna", desc: `Upload ${uploadFile.name}: ${totalSuccess} sukses, ${totalFailed} gagal.` });
 
+            // Langkah 3: BARU TAMPILKAN POP-UP HASIL (SWEETALERT)
             let swalIcon = totalFailed > 0 ? "warning" : "success";
-            let swalHtml = `<p>Proses upload selesai.</p><p><b>${totalSuccess} data berhasil diimpor.</b></p>`;
+            let swalHtml = `<div class="text-center">
+                                <p>Proses upload selesai.</p>
+                                <p class="text-green-600 font-semibold">${totalSuccess} data berhasil diimpor.</p>
+                                <p class="text-red-600 font-semibold">${totalFailed} data gagal diimpor.</p>
+                            </div>`;
+            
             if (totalFailed > 0) {
-                swalHtml += `<p><b>${totalFailed} data gagal diimpor.</b></p>`;
-                swalHtml += `<p class="mt-4">Silakan unduh laporan kegagalan untuk detailnya.</p>`;
-                swalHtml += `<button id="download-failure-btn" class="mt-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">Unduh Laporan Gagal</button>`;
+                swalHtml += `<p class="mt-4 text-sm text-gray-600">Silakan unduh laporan kegagalan untuk detailnya.</p>`;
             }
 
             await Swal.fire({
                 icon: swalIcon,
                 title: "Hasil Upload",
                 html: swalHtml,
-                showConfirmButton: false,
-                didRender: () => {
-                    if (totalFailed > 0) {
-                        document.getElementById('download-failure-btn')?.addEventListener('click', async () => {
-                            try {
-                                // <-- PERBAIKAN 3: URL download disesuaikan
-                                const response = await fetch(`${CONFIG.BASE_URL}/users/download-failures`, {
-                                    method: "POST",
-                                    headers: {
-                                        "Authorization": `Bearer ${localStorage.getItem(CONFIG.TOKEN_KEY)}`,
-                                        "Content-Type": "application/json",
-                                    },
-                                    body: JSON.stringify({ failures }),
-                                });
+                showConfirmButton: totalFailed === 0, // Hanya tampilkan tombol OK jika semua sukses
+                confirmButtonText: 'Tutup',
+                showCancelButton: totalFailed > 0, // Tampilkan tombol untuk download
+                cancelButtonText: 'Unduh Laporan Gagal',
+                cancelButtonColor: '#3B82F6', // Warna biru untuk tombol unduh
+            }).then((popupResult) => {
+                // Jika tombol 'Unduh Laporan Gagal' diklik
+                if (popupResult.dismiss === Swal.DismissReason.cancel && totalFailed > 0) {
+                    // Logika untuk download laporan
+                    const downloadFailures = async () => {
+                        try {
+                            const response = await fetch(`${CONFIG.BASE_URL}/users/download-failures`, {
+                                method: "POST",
+                                headers: {
+                                    "Authorization": `Bearer ${localStorage.getItem(CONFIG.TOKEN_KEY)}`,
+                                    "Content-Type": "application/json",
+                                },
+                                body: JSON.stringify({ failures }),
+                            });
 
-                                const blob = await response.blob();
-                                const url = window.URL.createObjectURL(blob);
-                                const a = document.createElement('a');
-                                a.href = url;
-                                a.download = `laporan_kegagalan_${Date.now()}.xlsx`;
-                                document.body.appendChild(a);
-                                a.click();
-                                a.remove();
-                                window.URL.revokeObjectURL(url);
-                                Swal.close();
-                            } catch (err) {
-                                Swal.fire("Gagal Mengunduh", err.message, "error");
-                            }
-                        });
-                    }
+                            if (!response.ok) throw new Error('Gagal mengunduh file.');
+
+                            const blob = await response.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `laporan_kegagalan_${Date.now()}.xlsx`;
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                            window.URL.revokeObjectURL(url);
+                        } catch (err) {
+                            Swal.fire("Gagal Mengunduh", err.message, "error");
+                        }
+                    };
+                    downloadFailures();
                 }
             });
 
-            await fetchUsersList();
-            AddActivity({ title: "Upload dokumen pengguna", desc: `Upload ${uploadFile.name}: ${totalSuccess} sukses, ${totalFailed} gagal.` });
-            setModalState({ ...modalState, upload: false });
-            setUploadFile(null);
-
         } catch (error) {
+            // Jika terjadi error, tutup juga modalnya sebelum menampilkan pesan error
+            setModalState({ ...modalState, upload: false });
             Swal.fire("Upload Gagal", error.message, "error");
         } finally {
             setLoading(false);
@@ -249,6 +261,7 @@ const UsersPage = () => {
                 />
             </div>
 
+            {/* Modal Tambah Pengguna */}
             {modalState.add && (
                 <FormModal onClose={() => setModalState({ ...modalState, add: false })} onSubmit={formAdd.handleSubmit(handleAddUser)}>
                     <h1 className="text-xl font-bold">Tambah Pengguna Baru</h1>
@@ -261,6 +274,7 @@ const UsersPage = () => {
                 </FormModal>
             )}
 
+            {/* Modal Edit Pengguna */}
             {modalState.edit && (
                 <FormModal onClose={() => setModalState({ ...modalState, edit: false })} onSubmit={formEdit.handleSubmit(handleUpdateUser)}>
                     <h1 className="text-xl font-bold">Ubah Data Pengguna</h1>
@@ -273,6 +287,7 @@ const UsersPage = () => {
                 </FormModal>
             )}
 
+            {/* Modal Upload Dokumen */}
             {modalState.upload && (
                 <FormModal onClose={() => { setModalState({ ...modalState, upload: false }); setUploadFile(null); }}>
                     <div className="space-y-4">

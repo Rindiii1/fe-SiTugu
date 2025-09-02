@@ -1,4 +1,4 @@
-import { Stepper, Step, StepLabel } from '@mui/material';
+import { Stepper, Step, StepLabel, currentStep } from '@mui/material';
 
 const steps = ['Step 1', 'Step 2', 'Step 3'];
 

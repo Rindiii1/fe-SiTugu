@@ -29,8 +29,7 @@ const AppLayout = ({ children, title = "App", page = "Home" }) => {
     <div className="flex flex-row">
       <Helmet>
         <title>
-          {title} | {role?.toLowerCase() === "admin" ? "Admin" : ""} Performa
-          360
+          {title} | {role?.toLowerCase() === "admin" ? "Admin" : ""} SiTuguMuda
         </title>
       </Helmet>
       <Navbar
@@ -40,7 +39,7 @@ const AppLayout = ({ children, title = "App", page = "Home" }) => {
         setIsShow={setIsShowNavbar}
       />
       <main className="flex-1 bg-[#F2F2F2] overflow-x-auto">
-        <div className="bg-[#fff]">
+        <div className="bg-[#fff] relative z-[1000]">
           <AppHeader
             pageTitle={page}
             user={{ name: user?.name || "Pengguna", role: role || user?.role || "user" }}
