@@ -128,13 +128,13 @@ export const AssessmentMultiForm = ({
     };
 
     const pertanyaanPenilaian = [
-        "Pemahaman Konsep dan Definisi",
-        "Kedisiplinan",
-        "Responsif saat dihubungi",
-        "Kualitas Pekerjaan",
-        "Ketepatan Waktu Penyelesaian",
-        "Kerja Sama Tim",
-        "Penguasaan Teknologi Informasi Saat Penggunaan Aplikasi",
+        "1. Pemahaman Konsep dan Definisi",
+        "2. Kedisiplinan",
+        "3. Responsif saat dihubungi",
+        "4. Kualitas Pekerjaan",
+        "5. Ketepatan Waktu Penyelesaian",
+        "6. Kerja Sama Tim",
+        "7. Penguasaan Teknologi Informasi Saat Penggunaan Aplikasi",
         "Apakah petugas menunjukkan tanggung jawab dan semangat kerja?",
     ];
 
