@@ -19,21 +19,25 @@ export const FormModal = ({ children, onClose, onSubmit }) => {
     }, [onClose]);
 
     return (
-        <div className="overflow-y-auto py-16 fixed top-0 left-0 w-screen h-screen z-[998] bg-black bg-opacity-70 flex justify-center items-start">
+        <div className="fixed inset-0 z-[998] flex items-center justify-center bg-black bg-opacity-70 p-4">
             <div
                 ref={modalRef}
-                className="relative bg-white rounded-md p-6 max-w-2xl w-11/12 sm:w-4/5 md:w-2/3 lg:w-full shadow-lg"
+                // Baris ini membatasi tinggi modal dan mengaturnya menjadi flex container
+                className="relative w-full max-w-2xl rounded-lg bg-white p-6 shadow-xl flex flex-col max-h-[90vh]"
             >
                 {/* Tombol X */}
                 <button
                     onClick={onClose}
-                    className="absolute top-2 right-2 text-gray-600 hover:text-gray-900"
+                    className="absolute top-3 right-3 rounded-full p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
                 >
                     <CloseOutlinedIcon />
                 </button>
 
-                {/* Konten Form */}
-                <form onSubmit={onSubmit} className="flex flex-col items-start gap-4">
+                {/* Baris ini membuat konten di dalam form bisa di-scroll jika panjang */}
+                <form 
+                    onSubmit={onSubmit} 
+                    className="flex flex-col items-start gap-4 overflow-y-auto pr-2"
+                >
                     {children}
                 </form>
             </div>

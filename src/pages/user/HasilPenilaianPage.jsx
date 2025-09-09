@@ -214,7 +214,7 @@ const HasilPenilaianPage = () => {
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm py-4 border-y-2 border-gray-300">
-                            {["ketepatan_waktu", "variabel2", "variabel3", "variabel4", "variabel5", "variabel6", "variabel7"].map((key, i) => (
+                            {["ketepatan_waktu", "Pemahaman_konsep_Definisi", "Responsif_Saat_Dihubungi", "Kualitas_Pekerjaan", "Ketepatan_Waktu_Penyelesaian ", "Kerja_Sama_Tim", "Penguasaan_Teknologi"].map((key, i) => (
                                 <div key={i}>
                                     <p className="text-gray-500 capitalize">{key.replaceAll('_', ' ')}</p>
                                     <p className="font-medium">{detailPenilaian?.[key] ?? '-'}</p>

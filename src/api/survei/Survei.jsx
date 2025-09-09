@@ -25,7 +25,6 @@ export const GetAllSurveys = async () => {
 export const GetSurveyById = async (id) => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-        // Perbaikan: Gunakan URL dinamis yang sesuai dengan backend
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
             method: "GET",
             headers: {
@@ -47,7 +46,6 @@ export const GetSurveyById = async (id) => {
 export const DeleteSurvey = async (id) => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-        // Perbaikan: Gunakan URL dinamis yang sesuai dengan backend
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
             method: "DELETE",
             headers: {
@@ -97,10 +95,30 @@ export const AddSurvey = async (data) => {
     }
 };
 
+/**
+ * Fungsi baru untuk mengunggah file Excel survei.
+ * Mengirim FormData, bukan JSON.
+ */
+export const UploadSurveyExcel = async (formData) => {
+    const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/import-excel`, {
+        method: 'POST',
+        body: formData, // FormData akan secara otomatis mengatur Content-Type ke multipart/form-data
+    });
+
+    const result = await response.json();
+    if (!response.ok) {
+        // Melemparkan error dengan detail dari backend agar bisa ditangkap di komponen
+        const error = new Error(result.message || 'Gagal mengunggah file survei');
+        error.errors = result.errors; // Melampirkan detail error validasi
+        throw error;
+    }
+    return result;
+};
+
+
 export const UpdateSurvey = async (id, data) => {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-        // Perbaikan: Gunakan URL dinamis yang sesuai dengan backend
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/${id}`, {
             method: "PUT",
             headers: {
@@ -148,7 +166,6 @@ export const GetSurveyByMe = async () => {
 
 export const DownloadSurvey = async (id) => {
     try {
-        // Perbaikan: URL sudah disesuaikan di `SurveiPage.jsx`, tidak perlu perubahan di sini
         const response = await fetchWithAuth(`${CONFIG.BASE_URL}/survey/export/${id}`, {
             method: "GET",
         });
@@ -165,108 +182,3 @@ export const DownloadSurvey = async (id) => {
     }
 };
 
-export const SurveiDummy = [
-    // ... data dummy tidak berubah
-    {
-        id: 'SRV-01',
-        namaSurvei: 'Sakernas 2024',
-        periode: '2024',
-        status: "Selesai",
-    },
-    {
-        id: 'SRV-02',
-        namaSurvei: 'Susenas Maret 2024',
-        periode: '2024',
-        status: "Aktif",
-    },
-    {
-        id: 'SRV-03',
-        namaSurvei: 'Pendataan UMKM',
-        periode: '2023',
-        status: "Tidak Aktif",
-    },
-    {
-        id: 'SRV-04',
-        namaSurvei: 'ST2023',
-        periode: '2023',
-        status: "Selesai",
-    },
-    {
-        id: 'SRV-05',
-        namaSurvei: 'Sensus Ekonomi',
-        periode: '2024',
-        status: "Proses",
-    },
-    {
-        id: 'SRV-06',
-        namaSurvei: 'Survei Harga Konsumen',
-        periode: '2023',
-        status: "Selesai",
-    },
-    {
-        id: 'SRV-07',
-        namaSurvei: 'PODES',
-        periode: '2022',
-        status: "Tidak Aktif",
-    },
-    {
-        id: 'SRV-08',
-        namaSurvei: 'Sensus Pertanian Tahunan',
-        periode: '2023',
-        status: "Aktif",
-    },
-    {
-        id: 'SRV-09',
-        namaSurvei: 'Survei Pendidikan',
-        periode: '2024',
-        status: "Proses",
-    },
-    {
-        id: 'SRV-10',
-        namaSurvei: 'Survei Ekspor Impor',
-        periode: '2024',
-        status: "Aktif",
-    },
-    {
-        id: 'SRV-11',
-        namaSurvei: 'Data Kependudukan',
-        periode: '2022',
-        status: "Selesai",
-    },
-    {
-        id: 'SRV-12',
-        namaSurvei: 'Survei Keuangan',
-        periode: '2024',
-        status: "Proses",
-    },
-    {
-        id: 'SRV-13',
-        namaSurvei: 'Sensus Perumahan',
-        periode: '2023',
-        status: "Selesai",
-    },
-    {
-        id: 'SRV-14',
-        namaSurvei: 'Survei Migrasi',
-        periode: '2022',
-        status: "Tidak Aktif",
-    },
-    {
-        id: 'SRV-15',
-        namaSurvei: 'Survei Kepuasan Masyarakat',
-        periode: '2024',
-        status: "Aktif",
-    },
-    {
-        id: 'SRV-16',
-        namaSurvei: 'Survei IKM 2024',
-        periode: '2024',
-        status: "Proses",
-    },
-    {
-        id: 'SRV-17',
-        namaSurvei: 'Survei Ketahanan Pangan',
-        periode: '2023',
-        status: "Selesai",
-    },
-];

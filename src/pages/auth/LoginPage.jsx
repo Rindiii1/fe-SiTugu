@@ -161,7 +161,7 @@ const LoginPage = () => {
           </Link>
           <div className="flex flex-col gap-1">
             <h1 className="text-4xl font-black">Selamat Datang Kembali</h1>
-            <h4>Masuk aplikasi <b>Performa 360</b> dengan akun anda yang sudah terdaftar pada BPS.</h4>
+            <h4>Masuk aplikasi <b>SiTuguMuda</b> dengan akun anda yang sudah terdaftar pada BPS.</h4>
           </div>
           <form
             className="w-full md:w-10/12 flex flex-col gap-4"

@@ -3,10 +3,11 @@ import { useLocation, useMatch, useNavigate } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
-import { NoteAddOutlined, PersonAddOutlined } from "@mui/icons-material";
+import { NoteAddOutlined, PersonAddOutlined, FileUploadOutlined, DownloadOutlined } from "@mui/icons-material";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import moment from "moment";
+import * as xlsx from 'xlsx';
 
 import {
   AddSurvey,
@@ -15,6 +16,7 @@ import {
   GetAllSurveys,
   GetSurveyById,
   UpdateSurvey,
+  UploadSurveyExcel, // Import fungsi baru
 } from "../../api/survei/Survei";
 import { GetAllUsers } from "../../api/users/Users";
 import { AddActivity } from "../../utils/Activity";
@@ -32,158 +34,156 @@ import {
   SearchableSelect,
 } from "../../components/input/Input";
 
+// Komponen-komponen lain tidak berubah (AnggotaSurveiTable, SurveyNameInput)
 const AnggotaSurveiTable = ({ anggotaSurvei, onReset }) => {
-  const sortAnggotaSurveiByHirarki = (anggotaList) => {
-    const pj = anggotaList.find((a) => a.role === "Penanggung Jawab");
-    const pengawasList = anggotaList.filter((a) => a.role === "Pengawas");
-    const pencacahList = anggotaList.filter((a) => a.role === "Pencacah");
-
-    const sorted = [];
-    if (pj) sorted.push(pj);
-    pengawasList.forEach((pengawas) => {
-      sorted.push(pengawas);
-      const pencacahDiBawah = pencacahList.filter(
-        (p) => p.pengawasId === pengawas.userId
-      );
-      sorted.push(...pencacahDiBawah);
-    });
-    return sorted;
-  };
-
-  const sortedAnggota = sortAnggotaSurveiByHirarki(anggotaSurvei);
-
-  return (
-    <div className="w-full flex flex-col gap-2 border-y-2 py-4 border-gray-300">
-      <div className="flex justify-between items-center">
-        <h4 className="font-bold text-[0.9rem] w-fit">Daftar Anggota</h4>
+    const sortAnggotaSurveiByHirarki = (anggotaList) => {
+      const pj = anggotaList.find((a) => a.role === "Penanggung Jawab");
+      const pengawasList = anggotaList.filter((a) => a.role === "Pengawas");
+      const pencacahList = anggotaList.filter((a) => a.role === "Pencacah");
+  
+      const sorted = [];
+      if (pj) sorted.push(pj);
+      pengawasList.forEach((pengawas) => {
+        sorted.push(pengawas);
+        const pencacahDiBawah = pencacahList.filter(
+          (p) => p.pengawasId === pengawas.userId
+        );
+        sorted.push(...pencacahDiBawah);
+      });
+      return sorted;
+    };
+  
+    const sortedAnggota = sortAnggotaSurveiByHirarki(anggotaSurvei);
+  
+    return (
+      <div className="w-full flex flex-col gap-2 border-y-2 py-4 border-gray-300">
+        <div className="flex justify-between items-center">
+          <h4 className="font-bold text-[0.9rem] w-fit">Daftar Anggota</h4>
+          {anggotaSurvei.length > 0 && (
+            <Button
+              type={"button"}
+              onClick={onReset}
+              text="Reset anggota"
+              typeVariant="ghost"
+            />
+          )}
+        </div>
         {anggotaSurvei.length > 0 && (
-          <Button
-            type={"button"}
-            onClick={onReset}
-            text="Reset anggota"
-            typeVariant="ghost"
+          <div className="overflow-x-auto">
+            <table className="table-auto w-full border border-gray-300 text-sm">
+              <thead className="bg-gray-100 text-left text-gray-700">
+                <tr>
+                  <th className="px-4 py-2 border-b">#</th>
+                  <th className="px-4 py-2 border-b">ID</th>
+                  <th className="px-4 py-2 border-b">Nama</th>
+                  <th className="px-4 py-2 border-b">Peran</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedAnggota.map((a, i) => (
+                  <tr key={i} className="hover:bg-gray-50">
+                    <td className="px-4 py-2 border-b">{i + 1}</td>
+                    <td className="px-4 py-2 border-b">{a?.userId || "-"}</td>
+                    <td className="px-4 py-2 border-b">
+                      {a?.role === "Pencacah" ? `â†³ ${a?.nama}` : a?.nama}
+                    </td>
+                    <td className="px-4 py-2 border-b">{a?.role || "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    );
+  };
+  
+  const SurveyNameInput = ({ control, surveys, isEdit = false }) => {
+    const [isManualInput, setIsManualInput] = useState(false);
+  
+    useEffect(() => {
+      if (isEdit) {
+        setIsManualInput(true);
+      }
+    }, [isEdit]);
+  
+    const uniqueSurveyNames = [...new Set(surveys.map(survey => survey.nama_program))];
+  
+    return (
+      <div className="flex flex-col mb-4 min-w-full">
+        <label className="text-sm font-medium mb-1 text-gray-700">
+          Nama Survei
+        </label>
+        
+        {isManualInput || isEdit ? (
+          <Controller
+            name="nama_program"
+            control={control}
+            rules={{ required: "Nama survei wajib diisi" }}
+            render={({ field, fieldState: { error } }) => (
+              <div>
+                <input
+                  {...field}
+                  type="text"
+                  className="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                  placeholder="Masukkan nama survei"
+                />
+                {error && (
+                  <p className="text-xs text-red-500 mt-1">{error.message}</p>
+                )}
+              </div>
+            )}
+          />
+        ) : (
+          <Controller
+            name="nama_program"
+            control={control}
+            rules={{ required: "Nama survei wajib dipilih" }}
+            render={({ field, fieldState: { error } }) => (
+              <div className="relative">
+                <select
+                  {...field}
+                  className="w-full border border-gray-300 rounded-md px-4 py-2 appearance-none focus:ring-2 focus:ring-blue-400 focus:outline-none pr-8"
+                  onChange={(e) => {
+                    if (e.target.value === "manual_input") {
+                      setIsManualInput(true);
+                      field.onChange("");
+                    } else {
+                      field.onChange(e.target.value);
+                    }
+                  }}
+                >
+                  <option value="">- Pilih Nama Survei -</option>
+                  {uniqueSurveyNames.map((surveyName, index) => (
+                    <option key={index} value={surveyName}>
+                      {surveyName}
+                    </option>
+                  ))}
+                  <option value="manual_input">Lainnya...</option>
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                  <svg
+                    className="fill-current h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                  </svg>
+                </div>
+                {error && (
+                  <p className="text-xs text-red-500 mt-1">{error.message}</p>
+                )}
+              </div>
+            )}
           />
         )}
       </div>
-      {anggotaSurvei.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="table-auto w-full border border-gray-300 text-sm">
-            <thead className="bg-gray-100 text-left text-gray-700">
-              <tr>
-                <th className="px-4 py-2 border-b">#</th>
-                <th className="px-4 py-2 border-b">ID</th>
-                <th className="px-4 py-2 border-b">Nama</th>
-                <th className="px-4 py-2 border-b">Peran</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sortedAnggota.map((a, i) => (
-                <tr key={i} className="hover:bg-gray-50">
-                  <td className="px-4 py-2 border-b">{i + 1}</td>
-                  <td className="px-4 py-2 border-b">{a?.userId || "-"}</td>
-                  <td className="px-4 py-2 border-b">
-                    {a?.role === "Pencacah" ? `↳ ${a?.nama}` : a?.nama}
-                  </td>
-                  <td className="px-4 py-2 border-b">{a?.role || "-"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-};
-
-
-const SurveyNameInput = ({ control, surveys, isEdit = false }) => {
-  const [isManualInput, setIsManualInput] = useState(false);
-
-
-
-  useEffect(() => {
-    if (isEdit) {
-      setIsManualInput(true);
-    }
-  }, [isEdit]);
-
-  const uniqueSurveyNames = [...new Set(surveys.map(survey => survey.nama_program))];
-
-  return (
-    <div className="flex flex-col mb-4 min-w-full">
-      <label className="text-sm font-medium mb-1 text-gray-700">
-        Nama Survei
-      </label>
-      
-      {isManualInput || isEdit ? (
-        <Controller
-          name="nama_program"
-          control={control}
-          rules={{ required: "Nama survei wajib diisi" }}
-          render={({ field, fieldState: { error } }) => (
-            <div>
-              <input
-                {...field}
-                type="text"
-                className="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                placeholder="Masukkan nama survei"
-              />
-              {error && (
-                <p className="text-xs text-red-500 mt-1">{error.message}</p>
-              )}
-            </div>
-          )}
-        />
-      ) : (
-        <Controller
-          name="nama_program"
-          control={control}
-          rules={{ required: "Nama survei wajib dipilih" }}
-          render={({ field, fieldState: { error } }) => (
-            <div className="relative">
-              <select
-                {...field}
-                className="w-full border border-gray-300 rounded-md px-4 py-2 appearance-none focus:ring-2 focus:ring-blue-400 focus:outline-none pr-8"
-                onChange={(e) => {
-                  if (e.target.value === "manual_input") {
-                    setIsManualInput(true);
-                    field.onChange("");
-                  } else {
-                    field.onChange(e.target.value);
-                  }
-                }}
-              >
-                <option value="">- Pilih Nama Survei -</option>
-                {uniqueSurveyNames.map((surveyName, index) => (
-                  <option key={index} value={surveyName}>
-                    {surveyName}
-                  </option>
-                ))}
-                <option value="manual_input">Lainnya...</option>
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                <svg
-                  className="fill-current h-4 w-4"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                >
-                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                </svg>
-              </div>
-              {error && (
-                <p className="text-xs text-red-500 mt-1">{error.message}</p>
-              )}
-            </div>
-          )}
-        />
-      )}
-    </div>
-  );
-};
-
+    );
+  };
 
 export const SurveiPage = () => {
   const formAdd = useForm({ mode: "onSubmit" });
+  const formUpload = useForm({ mode: "onSubmit" }); // Form baru untuk modal upload
   const [surveys, setSurveys] = useState([]);
   const [loading, setLoading] = useState(true);
   const [usersData, setUsersData] = useState([]);
@@ -195,6 +195,10 @@ export const SurveiPage = () => {
   const [selectedAnggota, setSelectedAnggota] = useState(null);
   const [dibawahPengawasId, setDibawahPengawasId] = useState(null);
   const [dataEdit, setDataEdit] = useState(null);
+
+  // State baru untuk modal upload
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
 
   const formEdit = useForm({
     mode: "onSubmit",
@@ -243,23 +247,106 @@ export const SurveiPage = () => {
     navigate("tambah");
   };
 
-  const handleOpenFormEdit = (id) => {
-    setAnggotaSurvei([]);
-    navigate(`ubah/${id}`);
-  };
-
   const handleCloseForm = () => {
     navigate("/admin/survei");
     setAnggotaSurvei([]);
     formAdd.reset();
-    // Panggil formEdit.reset() hanya jika form edit terbuka
+    formUpload.reset();
+    setSelectedFile(null);
+    setIsUploadModalOpen(false);
     if (isFormEditOpen) {
       formEdit.reset();
     }
-    // Set dataEdit kembali ke null setelah form ditutup
     setDataEdit(null);
   };
 
+  const handleDownloadTemplate = () => {
+    const data = [
+      { nik_anggota: '112233001', 'nama_anggota (opsional)': 'Budi Santoso', role: 'Penanggung Jawab', nik_atasan: '' },
+      { nik_anggota: '112233002', 'nama_anggota (opsional)': 'Citra Lestari', role: 'Pengawas', nik_atasan: '112233001' },
+      { nik_anggota: '112233003', 'nama_anggota (opsional)': 'Eka Putri', role: 'Pencacah', nik_atasan: '112233002' },
+    ];
+    const worksheet = xlsx.utils.json_to_sheet(data);
+    const workbook = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(workbook, worksheet, 'Template Anggota Survei');
+    xlsx.writeFile(workbook, 'template_survei.xlsx');
+  };
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
+      if (!validTypes.includes(file.type)) {
+        Swal.fire('Format File Salah', 'Silakan pilih file Excel (.xlsx atau .xls)', 'error');
+        event.target.value = '';
+        return;
+      }
+      setSelectedFile(file);
+    }
+  };
+
+  const handleUploadSurveyExcel = async (data) => {
+    if (!selectedFile) {
+        return Swal.fire('File Belum Dipilih', 'Silakan pilih file Excel anggota survei.', 'warning');
+    }
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    formData.append('nama_program', data.nama_program);
+    formData.append('tanggal_mulai', moment(data.tanggal_mulai).format('YYYY-MM-DD'));
+    formData.append('tanggal_akhir', moment(data.tanggal_akhir).format('YYYY-MM-DD'));
+    formData.append('deskripsi', data.deskripsi || '');
+
+    try {
+        setLoading(true);
+        await UploadSurveyExcel(formData);
+        
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: `Survei "${data.nama_program}" berhasil ditambahkan melalui Excel.`,
+            timer: 2000,
+            showConfirmButton: false,
+        });
+
+        handleCloseForm();
+        fetchUsersAndSurveys();
+        AddActivity({
+            title: "Menambahkan Survei via Excel",
+            desc: `Berhasil menambahkan survei ${data.nama_program}.`,
+            type: "survei",
+        });
+
+    } catch (error) {
+        console.error("UploadSurveyExcel Error: ", error);
+        
+        // Menangani error validasi dari backend (status 422)
+        if (error.errors && Array.isArray(error.errors)) {
+            const errorList = error.errors.map(e => 
+                `<li class="text-left"><b>Baris ${e.baris}:</b> ${e.alasan}</li>`
+            ).join('');
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'Data di Excel Tidak Valid',
+                html: `<p class="mb-2">${error.message}</p>
+                       <ul class="list-disc pl-5 max-h-40 overflow-y-auto text-sm">${errorList}</ul>`,
+            });
+        } else {
+            // Menangani error umum lainnya
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal Menambahkan Survei',
+                text: error.message || "Terjadi kesalahan pada server.",
+            });
+        }
+    } finally {
+        setLoading(false);
+    }
+  };
+
+
+  // Logika lain (handleSubmitAdd, handleSubmitEdit, dll.) tidak berubah
   const fetchEditData = async (id) => {
     try {
       const result = await GetSurveyById(id);
@@ -309,6 +396,11 @@ export const SurveiPage = () => {
 
   const handleEditBtn = (item) => {
     handleOpenFormEdit(item.id);
+  };
+
+  const handleOpenFormEdit = (id) => {
+    setAnggotaSurvei([]);
+    navigate(`ubah/${id}`);
   };
 
   const handleResetAnggota = () => {
@@ -381,21 +473,18 @@ export const SurveiPage = () => {
     }
   };
 
-  // --- PERBAIKAN Logika Pembuatan Hierarki ---
   const generateHirarki = (anggotaList) => {
     const pj = anggotaList.find((a) => a.role === "Penanggung Jawab");
     const pengawas = anggotaList.filter((a) => a.role === "Pengawas");
     const pencacah = anggotaList.filter((a) => a.role === "Pencacah");
     const hirarki = [];
 
-    // BENAR: PJ adalah atasan dari para Pengawas
     if (pj) {
       pengawas.forEach((p) => {
         hirarki.push({ id_atasan: pj.userId, id_bawahan: p.userId });
       });
     }
 
-    // BENAR: Pengawas adalah atasan dari Pencacah di bawahnya
     pencacah.forEach((pch) => {
       if (pch.pengawasId) {
         hirarki.push({ id_atasan: pch.pengawasId, id_bawahan: pch.userId });
@@ -613,13 +702,12 @@ export const SurveiPage = () => {
     }
   };
 
+
   useEffect(() => {
     fetchUsersAndSurveys();
   }, []);
 
-  // --- PERBAIKAN: Mencegah race condition saat memuat data edit ---
   useEffect(() => {
-    // Jalankan fetchEditData hanya jika form edit terbuka, ada ID, DAN data pengguna sudah dimuat.
     if (isFormEditOpen && editSurveyId && usersData.length > 0) {
       fetchEditData(editSurveyId);
     }
@@ -630,6 +718,7 @@ export const SurveiPage = () => {
       formEdit.reset(dataEdit);
     }
   }, [dataEdit]);
+
 
   const columnsTable = [
     { header: "ID", accessor: "id" },
@@ -682,14 +771,121 @@ export const SurveiPage = () => {
           data={dataTable}
           rowsPerPage={5}
           optionsField={
-            <Button
-              text="Tambah Survei"
-              onClick={handleOpenFormTambah}
-              icon={<NoteAddOutlined />}
-            />
+            <div className="flex gap-2">
+                <Button
+                text="Tambah Survei"
+                onClick={handleOpenFormTambah}
+                icon={<NoteAddOutlined />}
+                />
+                <Button
+                text="Tambah via Excel"
+                onClick={() => setIsUploadModalOpen(true)}
+                icon={<FileUploadOutlined />}
+                typeVariant="success"
+                />
+            </div>
           }
         />
       </div>
+
+        {/* Modal untuk Upload Excel */}
+        {isUploadModalOpen && (
+            <FormModal
+                onClose={handleCloseForm}
+                onSubmit={formUpload.handleSubmit(handleUploadSurveyExcel)}
+            >
+                <h1 className="text-xl font-bold">Tambah Survei via Excel</h1>
+
+                <SurveyNameInput
+                    control={formUpload.control}
+                    surveys={surveys}
+                    errors={formUpload.formState.errors}
+                />
+
+                <div className="flex flex-col mb-4 w-full">
+                    <label className="text-sm font-medium mb-1 text-gray-700">Rentang Tanggal</label>
+                    <Controller
+                    name="tanggal_mulai"
+                    control={formUpload.control}
+                    rules={{ required: "Tanggal mulai wajib diisi" }}
+                    render={({ field }) => (
+                        <DatePicker
+                        selectsRange
+                        startDate={field.value}
+                        endDate={formUpload.watch("tanggal_akhir")}
+                        onChange={(dates) => {
+                            formUpload.setValue("tanggal_mulai", dates[0]);
+                            formUpload.setValue("tanggal_akhir", dates[1]);
+                        }}
+                        dateFormat="yyyy-MM-dd"
+                        className="w-full min-w-0 border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                        placeholderText="Pilih tanggal mulai - tanggal selesai"
+                        wrapperClassName="w-full"
+                        />
+                    )}
+                    />
+                    <Controller
+                    name="tanggal_akhir"
+                    control={formUpload.control}
+                    rules={{ required: "Tanggal selesai wajib diisi" }}
+                    render={() => null}
+                    />
+                    {(formUpload.formState.errors.tanggal_mulai || formUpload.formState.errors.tanggal_akhir) && (
+                    <p className="text-xs text-red-500 mt-1">
+                        {formUpload.formState.errors.tanggal_mulai?.message || formUpload.formState.errors.tanggal_akhir?.message}
+                    </p>
+                    )}
+                </div>
+
+                <Controller
+                    name="deskripsi"
+                    control={formUpload.control}
+                    rules={{ maxLength: { value: 255, message: "Deskripsi maksimal 255 karakter" } }}
+                    render={({ field, fieldState: { error } }) => (
+                    <DescriptionInput
+                        {...field}
+                        errorMsg={error?.message}
+                        text="Deskripsi Survei (Opsional)"
+                        placeholder="Masukkan deskripsi survei"
+                    />
+                    )}
+                />
+
+                <div className="space-y-4 border-t pt-4 mt-4">
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <h3 className="font-semibold text-blue-800 mb-2 text-sm">Petunjuk Format Excel:</h3>
+                        <ul className="text-xs text-blue-700 list-disc list-inside space-y-1">
+                            <li>Kolom yang diperlukan: <strong>nik_anggota</strong>, <strong>role</strong>, dan <strong>nik_atasan</strong>.</li>
+                            <li>Kolom <strong>role</strong> diisi dengan: `Penanggung Jawab`, `Pengawas`, atau `Pencacah`.</li>
+                            <li>Kolom <strong>nik_atasan</strong> diisi NIK atasan (kosongkan untuk Penanggung Jawab).</li>
+                        </ul>
+                        <button 
+                            type="button" 
+                            onClick={handleDownloadTemplate} 
+                            className="text-blue-600 hover:underline text-sm font-semibold mt-2 flex items-center gap-1"
+                        >
+                           <DownloadOutlined sx={{ fontSize: 16 }} /> Unduh Template
+                        </button>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">Pilih File Anggota (Excel)</label>
+                        <input 
+                            type="file" 
+                            accept=".xlsx,.xls" 
+                            onChange={handleFileChange}
+                            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                        />
+                         {selectedFile && ( <p className="text-xs text-green-600 mt-1">File dipilih: {selectedFile.name}</p> )}
+                    </div>
+                </div>
+
+                <div className="mt-4">
+                    <Button isLoading={loading} text="Simpan Survei" />
+                </div>
+            </FormModal>
+        )}
+
+      {/* Modal Tambah dan Edit Manual tidak berubah */}
       {isFormEditOpen && (
         <FormModal
           onClose={handleCloseForm}

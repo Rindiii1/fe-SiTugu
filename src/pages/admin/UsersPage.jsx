@@ -132,7 +132,6 @@ const UsersPage = () => {
         }
     };
     
-    // --- PERBAIKAN UTAMA ADA DI FUNGSI INI ---
     const handleUploadExcel = async () => {
         if (!uploadFile) {
             return Swal.fire('File Belum Dipilih', 'Silakan pilih file Excel terlebih dahulu.', 'warning');
@@ -146,15 +145,12 @@ const UsersPage = () => {
             const result = await UploadAnggotaSurveyExcel(formData);
             const { totalSuccess, totalFailed, failures } = result.data;
             
-            // Langkah 1: TUTUP MODAL UPLOAD TERLEBIH DAHULU
             setModalState({ ...modalState, upload: false });
             setUploadFile(null);
             
-            // Langkah 2 (Opsional): Refresh data di background
             await fetchUsersList();
             AddActivity({ title: "Upload dokumen pengguna", desc: `Upload ${uploadFile.name}: ${totalSuccess} sukses, ${totalFailed} gagal.` });
 
-            // Langkah 3: BARU TAMPILKAN POP-UP HASIL (SWEETALERT)
             let swalIcon = totalFailed > 0 ? "warning" : "success";
             let swalHtml = `<div class="text-center">
                                 <p>Proses upload selesai.</p>
@@ -170,15 +166,13 @@ const UsersPage = () => {
                 icon: swalIcon,
                 title: "Hasil Upload",
                 html: swalHtml,
-                showConfirmButton: totalFailed === 0, // Hanya tampilkan tombol OK jika semua sukses
+                showConfirmButton: totalFailed === 0,
                 confirmButtonText: 'Tutup',
-                showCancelButton: totalFailed > 0, // Tampilkan tombol untuk download
+                showCancelButton: totalFailed > 0,
                 cancelButtonText: 'Unduh Laporan Gagal',
-                cancelButtonColor: '#3B82F6', // Warna biru untuk tombol unduh
+                cancelButtonColor: '#16A34A', 
             }).then((popupResult) => {
-                // Jika tombol 'Unduh Laporan Gagal' diklik
                 if (popupResult.dismiss === Swal.DismissReason.cancel && totalFailed > 0) {
-                    // Logika untuk download laporan
                     const downloadFailures = async () => {
                         try {
                             const response = await fetch(`${CONFIG.BASE_URL}/users/download-failures`, {
@@ -210,7 +204,6 @@ const UsersPage = () => {
             });
 
         } catch (error) {
-            // Jika terjadi error, tutup juga modalnya sebelum menampilkan pesan error
             setModalState({ ...modalState, upload: false });
             Swal.fire("Upload Gagal", error.message, "error");
         } finally {
@@ -253,8 +246,8 @@ const UsersPage = () => {
                     rowsPerPage={5}
                     optionsField={
                         <div className="flex gap-2">
-                            <Button text="Tambah Pengguna" onClick={() => setModalState({ ...modalState, add: true })} icon={<PersonAddOutlined />} />
-                            <Button text="Upload Dokumen" onClick={() => setModalState({ ...modalState, upload: true })} icon={<FileUploadOutlined />} variant="secondary" />
+                            <Button text="Tambah Pengguna" onClick={() => setModalState({ ...modalState, add: true })} icon={<PersonAddOutlined />} variant="primary" />
+                            <Button text="Upload Dokumen" onClick={() => setModalState({ ...modalState, upload: true })} icon={<FileUploadOutlined />} variant="info" />
                             <Button text="Export Excel" onClick={handleExportExcel} icon={<FileDownloadOutlined />} variant="success" />
                         </div>
                     }
@@ -307,7 +300,7 @@ const UsersPage = () => {
                             {uploadFile && ( <p className="text-sm text-green-600 mt-2">File dipilih: {uploadFile.name}</p> )}
                         </div>
                         <div className="flex gap-2 pt-4 border-t mt-4">
-                            <Button type="button" onClick={handleUploadExcel} isLoading={loading} text="Upload & Proses" disabled={!uploadFile} />
+                            <Button type="button" onClick={handleUploadExcel} isLoading={loading} text="Upload & Proses" disabled={!uploadFile} variant="info" />
                             <Button type="button" onClick={() => { setModalState({ ...modalState, upload: false }); setUploadFile(null); }} text="Batal" variant="secondary" />
                         </div>
                     </div>

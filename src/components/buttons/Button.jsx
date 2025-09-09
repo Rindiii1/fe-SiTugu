@@ -2,62 +2,55 @@ import CircularProgress from "@mui/material/CircularProgress";
 
 export const Button = ({
   text = "Button",
-  name,
   isLoading = false,
   isDisabled = false,
   onClick,
-  typeVariant = "primary",
+  variant = "primary", // 'primary', 'success', 'danger', 'secondary', 'info'
   icon = null,
-  variant,
-  type,
+  type = "button", 
 }) => {
-  const baseClass = `
-  ${variant}
-  px-3.5
-  py-1.5
-  rounded-md
-  text-base
-  font-medium
-  duration-150
-  flex flex-col gap-5 justify-center
-  focus:outline-none
-  focus:ring-2
-  focus:ring-offset-2
-`;
 
-  const typeClasses = {
-    primary:
-      "bg-blue-600 hover:bg-blue-800 active:bg-blue-900 focus:ring-blue-500 text-white",
-    success:
-      "bg-green-600 hover:bg-green-800 active:bg-green-900 focus:ring-green-500 text-white",
-    info: "bg-blue-400 hover:bg-blue-600 active:bg-blue-700 focus:ring-blue-400 text-white",
-    danger: "bg-red-600 hover:bg-red-800 active:bg-red-900 focus:ring-red-500 text-white",
-    warning:
-      "bg-yellow-500 hover:bg-yellow-700 active:bg-yellow-800 text-black focus:ring-yellow-500 text-white",
-    ghost:
-      "bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-600 border border-gray-300 focus:ring-gray-400",
+  // Base styles untuk semua tombol
+  const baseClass = `
+    px-4 py-2
+    rounded-md
+    text-base
+    font-semibold
+    duration-150
+    flex items-center justify-center gap-2
+    focus:outline-none focus:ring-2 focus:ring-offset-2
+    disabled:opacity-60 disabled:cursor-not-allowed
+  `;
+
+  // Kumpulan style untuk setiap variant
+  const variantClasses = {
+    primary: "bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 text-white",
+    success: "bg-green-600 hover:bg-green-700 focus:ring-green-500 text-white",
+    danger:  "bg-red-600 hover:bg-red-700 focus:ring-red-500 text-white",
+    secondary: "bg-gray-200 hover:bg-gray-300 text-gray-800 border border-gray-300 focus:ring-gray-400",
+    info: "bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500 text-white",
   };
 
-  const classes = `${baseClass} ${typeClasses[typeVariant] || typeClasses.primary} ${
-    isDisabled ? "disabled:opacity-70 cursor-not-allowed" : ""
-  }`;
+  // Menggabungkan base class dengan class dari variant yang dipilih
+  const classes = `${baseClass} ${variantClasses[variant] || variantClasses.primary}`;
 
   return (
     <button
-      name={name}
-      id={name}
+      type={type}
       className={classes}
       onClick={onClick}
       disabled={isLoading || isDisabled}
-      type={type}
     >
       {isLoading ? (
-        <CircularProgress size={20} color="inherit" />
+        <>
+          <CircularProgress size={20} color="inherit" />
+          <span className="ml-2">Loading...</span>
+        </>
       ) : (
-        <div className="flex items-center justify-center gap-2 text-inherit">
-          {icon && <span className="text-lg">{icon}</span>}
-          <span className="text-inherit">{text}</span>
-        </div>
+        <>
+          {icon && <span>{icon}</span>}
+          <span>{text}</span>
+        </>
       )}
     </button>
   );
