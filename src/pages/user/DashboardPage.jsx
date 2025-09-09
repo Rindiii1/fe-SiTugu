@@ -119,7 +119,7 @@ export const DashboardPage = () => {
                 {/* --- WELCOME BANNER --- */}
                 {/* WARNA: Menggunakan warna biru yang lebih gelap dan profesional */}
                 <div className="p-6 rounded-xl bg-gradient-to-r from-slate-800 to-gray-900 text-white shadow-lg">
-    <h1 className="text-2xl font-bold">Selamat Datang Kembali, Absianu!</h1>
+    <h1 className="text-2xl font-bold">Selamat Datang Di Halaman Dashboard</h1>
     <p className="text-slate-300 mt-1">Berikut adalah ringkasan aktivitas Anda bulan ini.</p>
 </div>
 

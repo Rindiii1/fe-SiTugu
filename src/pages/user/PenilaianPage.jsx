@@ -1,8 +1,9 @@
-import { Stepper, Step, StepLabel } from "@mui/material";
+import { Stepper, Step, StepLabel, Card, CardContent, Typography, Box, Chip } from "@mui/material";
 import { useEffect, useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
+import { InfoIcon, StarIcon } from "lucide-react";
 
 import SelectSurvey from "../../components/form/assessment-form/SelectSurvey";
 import SelectPerson from "../../components/form/assessment-form/SelectPerson";
@@ -12,6 +13,63 @@ import { CONFIG } from "../../config/main.config";
 import { AddActivity } from "../../utils/Activity";
 import { AddManyAssessment } from "../../api/assessment/AssessmentData";
 import { GetSurveyByMe, GetSurveyById } from "../../api/survei/Survei";
+
+// Rating Categories Component
+const RatingCategories = () => {
+    const categories = [
+        { label: "Sangat Baik", range: "91-100", color: "success", bgColor: "bg-green-50", textColor: "text-green-800", borderColor: "border-green-200" },
+        { label: "Baik", range: "81-90", color: "info", bgColor: "bg-blue-50", textColor: "text-blue-800", borderColor: "border-blue-200" },
+        { label: "Cukup", range: "71-80", color: "warning", bgColor: "bg-yellow-50", textColor: "text-yellow-800", borderColor: "border-yellow-200" },
+        { label: "Kurang", range: "61-70", color: "warning", bgColor: "bg-orange-50", textColor: "text-orange-800", borderColor: "border-orange-200" },
+        { label: "Sangat Kurang", range: "<61", color: "error", bgColor: "bg-red-50", textColor: "text-red-800", borderColor: "border-red-200" }
+    ];
+
+    return (
+        <Card className="mb-6 shadow-lg border-0">
+            <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-4">
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                        <InfoIcon className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <Typography variant="h6" className="font-semibold text-gray-800">
+                        Kategori Nilai Sebagai Berikut:
+                    </Typography>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    {categories.map((category, index) => (
+                        <div
+                            key={index}
+                            className={`${category.bgColor} ${category.borderColor} border-2 rounded-xl p-4 transition-all duration-300 hover:shadow-md hover:scale-105`}
+                        >
+                            <div className="flex items-center justify-between mb-2">
+                                <StarIcon className={`w-4 h-4 ${category.textColor}`} />
+                                <Chip 
+                                    label={category.range} 
+                                    size="small"
+                                    className={`${category.textColor} font-medium`}
+                                    variant="outlined"
+                                />
+                            </div>
+                            <Typography 
+                                variant="body2" 
+                                className={`${category.textColor} font-semibold text-center`}
+                            >
+                                {category.label}
+                            </Typography>
+                        </div>
+                    ))}
+                </div>
+                
+                <Box className="mt-4 p-3 bg-gray-50 rounded-lg">
+                    <Typography variant="caption" className="text-gray-600 text-center block">
+                        💡 Gunakan kategori di atas sebagai panduan dalam memberikan penilaian yang objektif dan adil
+                    </Typography>
+                </Box>
+            </CardContent>
+        </Card>
+    );
+};
 
 export const PenilaianPage = () => {
     const [currentStep, setCurrentStep] = useState(() => {
@@ -309,13 +367,19 @@ export const PenilaianPage = () => {
 
     return (
         <AppLayout title="Penilaian" page="Penilaian">
-            <div className="bg-white pb-6 pt-10 px-3 sm:px-6 md:px-10 rounded-lg shadow-md">
-                <Stepper activeStep={currentStep - 1} alternativeLabel>
-                    {steps.map((label) => (
-                        <Step key={label}><StepLabel>{label}</StepLabel></Step>
-                    ))}
-                </Stepper>
-                <div className="mt-10">{renderStep()}</div>
+            <div className="space-y-6">
+                {/* Rating Categories Section - Always visible */}
+                <RatingCategories />
+                
+                {/* Main Assessment Form */}
+                <div className="bg-white pb-6 pt-10 px-3 sm:px-6 md:px-10 rounded-lg shadow-md">
+                    <Stepper activeStep={currentStep - 1} alternativeLabel>
+                        {steps.map((label) => (
+                            <Step key={label}><StepLabel>{label}</StepLabel></Step>
+                        ))}
+                    </Stepper>
+                    <div className="mt-10">{renderStep()}</div>
+                </div>
             </div>
         </AppLayout>
     );

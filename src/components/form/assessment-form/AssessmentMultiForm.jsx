@@ -128,13 +128,13 @@ export const AssessmentMultiForm = ({
     };
 
     const pertanyaanPenilaian = [
-        "Apakah petugas hadir tepat waktu sesuai jadwal tugas?",
-        "Apakah petugas menyelesaikan pekerjaan sesuai target waktu?",
-        "Apakah jumlah unit yang diselesaikan sesuai dengan target harian?",
-        "Apakah data yang dikumpulkan lengkap dan masuk akal?",
-        "Apakah petugas mengikuti SOP dan tidak melakukan pelanggaran?",
-        "Apakah petugas aktif berkomunikasi dan bekerjasama dalam tim?",
-        "Apakah petugas memahami instrumen dan mampu menangani kasus sulit?",
+        "Pemahaman Konsep dan Definisi",
+        "Kedisiplinan",
+        "Responsif saat dihubungi",
+        "Kualitas Pekerjaan",
+        "Ketepatan Waktu Penyelesaian",
+        "Kerja Sama Tim",
+        "Penguasaan Teknologi Informasi Saat Penggunaan Aplikasi",
         "Apakah petugas menunjukkan tanggung jawab dan semangat kerja?",
     ];
 
