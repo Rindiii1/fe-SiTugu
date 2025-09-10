@@ -437,7 +437,7 @@ const Footer = () => {
               <span className="text-gray-400 text-sm">Media Sosial:</span>
               <div className="flex space-x-4">
                 <a 
-                  href="https://facebook.com" 
+                  href="https://www.facebook.com/share/15kaTSynzD/" 
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-gray-400 hover:text-blue-400 transition-colors duration-300"

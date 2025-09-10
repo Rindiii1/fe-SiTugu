@@ -5,7 +5,7 @@ import { Button } from "../components/buttons/Button";
 import { useContext, useEffect, useState } from "react";
 import { CONFIG } from "../config/main.config";
 import Swal from "sweetalert2";
-import { GetAllUsers, UpdateProfileRoleUser } from "../api/users/Users";
+import { GetAllUsers, UpdateProfileRoleUser, UpdateUserPassword } from "../api/users/Users";
 import { AddActivity } from "../utils/Activity";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router";
@@ -50,17 +50,15 @@ const ProfilePage = () => {
             try {
                 const userData = JSON.parse(userDataString);
 
-                // Cek apakah sudah ada ID
                 if (!userData.id || userData.id === "") {
                     try {
-                        const allUsers = await GetAllUsers(); // pastikan ini return array of users
+                        const allUsers = await GetAllUsers();
                         const matchedUser = allUsers.find(
                             (u) => u.email === userData.email
                         );
 
                         if (matchedUser) {
                             userData.id = matchedUser.id;
-
                             localStorage.setItem(CONFIG.DATA_USER, JSON.stringify(userData));
                         }
                     } catch (fetchError) {
@@ -85,9 +83,9 @@ const ProfilePage = () => {
     const handleSubmitProfile = async (data) => {
         try {
             setIsLoading(true);
-            const { id, ...payload } = data;
+            const { ...payload } = data;
 
-            await UpdateProfileRoleUser(id, payload);
+            await UpdateProfileRoleUser(payload);
 
             const currentUserString = localStorage.getItem(CONFIG.DATA_USER);
             if (currentUserString) {
@@ -101,7 +99,6 @@ const ProfilePage = () => {
                     };
 
                     setUser(updatedUser);
-
                     localStorage.setItem(CONFIG.DATA_USER, JSON.stringify(updatedUser));
                 } catch (err) {
                     console.error("Gagal update DATA_USER di localStorage:", err);
@@ -124,12 +121,10 @@ const ProfilePage = () => {
 
         } catch (error) {
             console.error("Error saat mengirim data profil:", error);
-
             let errorMessage = "Terjadi kesalahan saat memperbarui profil.";
             if (error.response && error.response.data && error.response.data.message) {
                 errorMessage = error.response.data.message;
             }
-
             Swal.fire({
                 title: 'Gagal!',
                 text: errorMessage,
@@ -148,14 +143,9 @@ const ProfilePage = () => {
         }
     };
 
-
     const handleSubmitPassword = async (data) => {
         try {
             setIsLoading(true);
-            const userDataString = localStorage.getItem(CONFIG.DATA_USER);
-
-            if (!userDataString) return;
-
             const { password } = data;
 
             if (!password || password.trim() === "") {
@@ -183,9 +173,7 @@ const ProfilePage = () => {
             }
 
             const payload = { password };
-            const userData = JSON.parse(userDataString);
-
-            await UpdateProfileRoleUser(userData.id, payload);
+            await UpdateUserPassword(payload);
 
             AddActivity({
                 title: "Mengubah password",
@@ -207,7 +195,6 @@ const ProfilePage = () => {
             }
 
             const rememberedUserString = localStorage.getItem(CONFIG.REMEMBER_ME);
-
             if (rememberedUserString) {
                 try {
                     const rememberedUser = JSON.parse(rememberedUserString);
@@ -217,9 +204,7 @@ const ProfilePage = () => {
                     console.warn("Gagal meng-update remembered user:", err);
                 }
             }
-
             resetFormPassword();
-
         } catch (error) {
             console.error("Error saat mengganti password:", error);
             Swal.fire({
@@ -240,11 +225,9 @@ const ProfilePage = () => {
         }
     };
 
-
     return (
         <AppLayout page="Profil Saya" title="Profil">
             <div className="grid grid-cols-1 pb-6 sm:pb-0 md:grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                {/* Informasi Akun */}
                 <BoxContainer title="Informasi Akun" subtitle="Update informasi profil Anda">
                     <form onSubmit={formProfile.handleSubmit(handleSubmitProfile)} className="flex flex-col items-start gap-4">
                         <Controller
@@ -268,7 +251,6 @@ const ProfilePage = () => {
                                 />
                             )}
                         />
-
                         <Controller
                             name="name"
                             control={formProfile.control}
@@ -293,7 +275,6 @@ const ProfilePage = () => {
                     </form>
                 </BoxContainer>
 
-                {/* Ganti Password */}
                 <BoxContainer title="Ganti Password" subtitle="Update password Anda">
                     <form onSubmit={formPassword.handleSubmit(handleSubmitPassword)} className="flex flex-col items-start gap-4">
                         <Controller
@@ -308,17 +289,14 @@ const ProfilePage = () => {
                             }}
                             render={({ field, fieldState: { error } }) => (
                                 <PasswordInput
+                                    {...field}
                                     name="password"
-                                    value={field.value}
-                                    onChange={field.onChange}
-                                    onBlur={field.onBlur}
                                     text="Password Baru"
                                     placeholder="••••••••"
                                     errorMsg={error?.message || ''}
                                 />
                             )}
                         />
-
                         <Controller
                             name="confirmPassword"
                             control={formPassword.control}
@@ -329,10 +307,8 @@ const ProfilePage = () => {
                             }}
                             render={({ field, fieldState: { error } }) => (
                                 <PasswordInput
+                                    {...field}
                                     name="confirmPassword"
-                                    value={field.value}
-                                    onChange={field.onChange}
-                                    onBlur={field.onBlur}
                                     text="Konfirmasi Password Baru"
                                     placeholder="••••••••"
                                     errorMsg={error?.message || ''}

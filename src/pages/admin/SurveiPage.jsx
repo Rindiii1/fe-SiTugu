@@ -880,7 +880,7 @@ export const SurveiPage = () => {
                 </div>
 
                 <div className="mt-4">
-                    <Button isLoading={loading} text="Simpan Survei" />
+                    <Button type="submit" isLoading={loading} text="Simpan Survei" />
                 </div>
             </FormModal>
         )}
@@ -957,7 +957,7 @@ export const SurveiPage = () => {
             anggotaSurvei={anggotaSurvei}
             onReset={handleResetAnggota}
           />
-          <Button isLoading={loading} text="Simpan Perubahan" />
+          <Button type="submit" isLoading={loading} text="Simpan Survei" />
         </FormModal>
       )}
       {isFormTambahOpen && (
@@ -1108,7 +1108,7 @@ export const SurveiPage = () => {
             anggotaSurvei={anggotaSurvei}
             onReset={handleResetAnggota}
           />
-          <Button isLoading={loading} text="Simpan" />
+          <Button type="submit" isLoading={loading} text="Simpan Survei" />
         </FormModal>
       )}
     </AppLayout>
