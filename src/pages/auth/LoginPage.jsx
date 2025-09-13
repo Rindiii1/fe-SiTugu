@@ -228,7 +228,7 @@ const LoginPage = () => {
           </form>
         </aside>
         <aside className="p-6 hidden md:block md:h-screen md:w-4/12 lg:w-1/2">
-          <img className="object-cover object-center w-full h-full rounded-lg" src="/img/bps/aulabps.jpeg" alt="Aula BPS Kota Semarang" />
+          <img className="object-cover object-center w-full h-full rounded-lg" src="/img/bps/Gambar2.jpg" alt="Aula BPS Kota Semarang" />
         </aside>
       </div>
     </AuthLayout>

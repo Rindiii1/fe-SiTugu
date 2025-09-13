@@ -13,8 +13,9 @@ import { CONFIG } from "../../config/main.config";
 import { AddActivity } from "../../utils/Activity";
 import { AddManyAssessment } from "../../api/assessment/AssessmentData";
 import { GetSurveyByMe, GetSurveyById } from "../../api/survei/Survei";
-
-// Rating Categories Component
+import { AuthContext } from "../../context/AuthContext";
+import { UtilityContext } from "../../context/UtilityContext";
+// Rating Categories Component 
 const RatingCategories = () => {
     const categories = [
         { label: "Sangat Baik", range: "91-100", color: "success", bgColor: "bg-green-50", textColor: "text-green-800", borderColor: "border-green-200" },
@@ -27,15 +28,22 @@ const RatingCategories = () => {
     return (
         <Card className="mb-6 shadow-lg border-0">
             <CardContent className="p-6">
+                {/* Judul */}
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 bg-blue-100 rounded-lg">
                         <InfoIcon className="w-5 h-5 text-blue-600" />
                     </div>
-                    <Typography variant="h6" className="font-semibold text-gray-800">
-                        Kategori Nilai Sebagai Berikut:
-                    </Typography>
+                    <Typography 
+    variant="h6" 
+    className="font-extrabold text-[#3A4374] text-lg tracking-wide"
+    style={{ fontFamily: 'Poppins, sans-serif' }}
+>
+    <strong>Kategori Nilai Sebagai Berikut:</strong>
+</Typography>
+
                 </div>
                 
+                {/* Kartu kategori */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     {categories.map((category, index) => (
                         <div
@@ -47,29 +55,34 @@ const RatingCategories = () => {
                                 <Chip 
                                     label={category.range} 
                                     size="small"
-                                    className={`${category.textColor} font-medium`}
+                                    className={`${category.textColor} font-bold`}
                                     variant="outlined"
                                 />
                             </div>
                             <Typography 
-                                variant="body2" 
-                                className={`${category.textColor} font-semibold text-center`}
+                                variant="h6" 
+                                className={`${category.textColor} font-bold text-center text-sm`}
                             >
-                                {category.label}
+                                <strong>{category.label}</strong>
                             </Typography>
                         </div>
                     ))}
                 </div>
                 
+                {/* Catatan panduan */}
                 <Box className="mt-4 p-3 bg-gray-50 rounded-lg">
-                    <Typography variant="caption" className="text-gray-600 text-center block">
-                        💡 Gunakan kategori di atas sebagai panduan dalam memberikan penilaian yang objektif dan adil
+                    <Typography 
+                        variant="body1" 
+                        className="text-gray-800 text-center block font-bold text-base"
+                    >
+                        💡 <strong>Gunakan kategori di atas sebagai panduan dalam memberikan penilaian yang objektif dan adil</strong> 
                     </Typography>
                 </Box>
             </CardContent>
         </Card>
     );
 };
+
 
 export const PenilaianPage = () => {
     const [currentStep, setCurrentStep] = useState(() => {
@@ -98,89 +111,26 @@ export const PenilaianPage = () => {
     const selectedIds = watch("person") || [];
     const selectedPeople = peopleData.filter((p) => selectedIds.includes(p.id));
 
-    // Perbaikan dan perapihan useEffect untuk memuat data anggota
+    // Fetch surveys on component mount
     useEffect(() => {
-        if (selectedSurveyDetails && currentUserId) {
-            const allMembers = selectedSurveyDetails.anggota_surveys || [];
-            const hierarchies = selectedSurveyDetails.hirarkis || [];
-            const isSystemAdmin = currentUser?.role === 'Admin';
-            
-            let assessablePeopleIds = new Set();
-            let notificationMessage = "";
-
-            if (isSystemAdmin) {
-                allMembers.forEach(member => {
-                    if (member.id_user !== currentUserId) {
-                        assessablePeopleIds.add(member.id_user);
-                    }
-                });
-                notificationMessage = `Sebagai Admin, Anda dapat menilai ${assessablePeopleIds.size} anggota lainnya.`;
-            } else {
-                const currentUserMemberInfo = allMembers.find(m => m.id_user === currentUserId);
-                const currentUserRole = currentUserMemberInfo?.role_di_survey;
-
-                switch (currentUserRole) {
-                    case "Penanggung Jawab": {
-                        allMembers.forEach(member => {
-                            if (member.id_user !== currentUserId) {
-                                assessablePeopleIds.add(member.id_user);
-                            }
-                        });
-                        notificationMessage = "Anda dapat menilai semua anggota survei ini.";
-                        break;
-                    }
-                    case "Pengawas": {
-                        const myBawahanIds = hierarchies
-                            .filter(h => h.id_atasan === currentUserId)
-                            .map(h => h.id_bawahan);
-    
-                        const pencacahBawahan = allMembers.filter(m =>
-                            myBawahanIds.includes(m.id_user) && m.role_di_survey === 'Pencacah'
-                        );
-                        pencacahBawahan.forEach(p => assessablePeopleIds.add(p.id_user));
-                        notificationMessage = `Anda dapat menilai ${pencacahBawahan.length} Pencacah yang berada di bawah pengawasan Anda.`;
-                        break;
-                    }
-                    case "Pencacah": {
-                        const myAtasanIds = hierarchies
-                            .filter(h => h.id_bawahan === currentUserId)
-                            .map(h => h.id_atasan);
-    
-                        const pengawasAtasan = allMembers.filter(m =>
-                            myAtasanIds.includes(m.id_user) && m.role_di_survey === 'Pengawas'
-                        );
-                        pengawasAtasan.forEach(p => assessablePeopleIds.add(p.id_user));
-                        notificationMessage = `Anda dapat menilai ${pengawasAtasan.length} Pengawas Anda.`;
-                        break;
-                    }
-                    default:
-                        setPeopleData([]);
-                        Swal.fire({
-                            icon: "info",
-                            title: "Tidak Ada Anggota",
-                            text: "Tidak ada anggota yang dapat Anda nilai di survei ini.",
-                            timer: 2000,
-                            showConfirmButton: false,
-                        });
-                        return;
-                }
+        const fetchMySurveys = async () => {
+            try {
+                const data = await GetSurveyByMe();
+                setSurveys(data || []);
+            } catch (error) {
+                console.error("Gagal mengambil daftar survei:", error.message);
+                toast.error("Gagal mengambil daftar survei.");
             }
+        };
+        fetchMySurveys();
 
-            const finalAssessablePeople = allMembers
-                .filter(member => assessablePeopleIds.has(member.id_user))
-                .map(member => ({
-                    id: member.id_user,
-                    nama: member.user?.nama || `User ${member.id_user}`,
-                    role: member.role_di_survey,
-                }));
-
-            setPeopleData(finalAssessablePeople);
-
+        const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
+        if (draft) {
             Swal.fire({
-                icon: "success",
-                title: "Daftar Anggota Ditemukan",
-                text: notificationMessage,
-                timer: 3000,
+                icon: "info",
+                title: "Draft Ditemukan",
+                text: "Melanjutkan penilaian dari draft sebelumnya.",
+                timer: 1500,
                 showConfirmButton: false,
                 customClass: {
                     popup: 'rounded-xl shadow-2xl',
@@ -189,6 +139,104 @@ export const PenilaianPage = () => {
                 }
             });
         }
+    }, []);
+
+    // Fetch people data based on selected survey and user role
+    useEffect(() => {
+        if (!selectedSurveyDetails || !currentUserId) return;
+
+        const allMembers = selectedSurveyDetails.anggota_surveys || [];
+        const hierarchies = selectedSurveyDetails.hirarkis || [];
+        const isSystemAdmin = currentUser?.role === 'Admin';
+        
+        let assessablePeopleIds = new Set();
+        let notificationMessage = "";
+
+        if (isSystemAdmin) {
+            allMembers.forEach(member => {
+                if (member.id_user !== currentUserId) {
+                    assessablePeopleIds.add(member.id_user);
+                }
+            });
+            notificationMessage = `Sebagai Admin, Anda dapat menilai ${assessablePeopleIds.size} anggota lainnya.`;
+        } else {
+            const currentUserMemberInfo = allMembers.find(m => m.id_user === currentUserId);
+            const currentUserRole = currentUserMemberInfo?.role_di_survey;
+
+            switch (currentUserRole) {
+                case "Penanggung Jawab": {
+                    allMembers.forEach(member => {
+                        if (member.id_user !== currentUserId) {
+                            assessablePeopleIds.add(member.id_user);
+                        }
+                    });
+                    notificationMessage = "Anda dapat menilai semua anggota survei ini.";
+                    break;
+                }
+                case "Pengawas": {
+                    const myBawahanIds = hierarchies
+                        .filter(h => h.id_atasan === currentUserId)
+                        .map(h => h.id_bawahan);
+    
+                    const pencacahBawahan = allMembers.filter(m =>
+                        myBawahanIds.includes(m.id_user) && m.role_di_survey === 'Pencacah'
+                    );
+                    pencacahBawahan.forEach(p => assessablePeopleIds.add(p.id_user));
+                    notificationMessage = `Anda dapat menilai ${pencacahBawahan.length} Pencacah yang berada di bawah pengawasan Anda.`;
+                    break;
+                }
+                case "Pencacah": {
+                    const myAtasanIds = hierarchies
+                        .filter(h => h.id_bawahan === currentUserId)
+                        .map(h => h.id_atasan);
+    
+                    const pengawasAtasan = allMembers.filter(m =>
+                        myAtasanIds.includes(m.id_user) && m.role_di_survey === 'Pengawas'
+                    );
+                    pengawasAtasan.forEach(p => assessablePeopleIds.add(p.id_user));
+                    notificationMessage = `Anda dapat menilai ${pengawasAtasan.length} Pengawas Anda.`;
+                    break;
+                }
+                default:
+                    setPeopleData([]);
+                    Swal.fire({
+                        icon: "info",
+                        title: "Tidak Ada Anggota",
+                        text: "Tidak ada anggota yang dapat Anda nilai di survei ini.",
+                        timer: 2000,
+                        showConfirmButton: false,
+                        customClass: {
+                            popup: 'rounded-xl shadow-2xl',
+                            title: 'text-gray-800 font-bold',
+                            content: 'text-gray-600'
+                        }
+                    });
+                    return;
+            }
+        }
+
+        const finalAssessablePeople = allMembers
+            .filter(member => assessablePeopleIds.has(member.id_user))
+            .map(member => ({
+                id: member.id_user,
+                nama: member.user?.nama || `User ${member.id_user}`,
+                role: member.role_di_survey,
+            }));
+
+        setPeopleData(finalAssessablePeople);
+
+        Swal.fire({
+            icon: "success",
+            title: "Daftar Anggota Ditemukan",
+            text: notificationMessage,
+            timer: 3000,
+            showConfirmButton: false,
+            customClass: {
+                popup: 'rounded-xl shadow-2xl',
+                title: 'text-gray-800 font-bold',
+                content: 'text-gray-600'
+            }
+        });
     }, [selectedSurveyDetails, currentUserId, currentUser]);
 
     const steps = ["Pilih Survei", "Pilih Anggota", "Penilaian"];
@@ -275,13 +323,13 @@ export const PenilaianPage = () => {
             const payload = {
                 penilaian: data.penilaian.map((item) => ({
                     dinilaiId: item.dinilaiId || 0,
-                    ketepatan_waktu: Number(item.variabel1),
-                    variabel2: Number(item.variabel2),
-                    variabel3: Number(item.variabel3),
-                    variabel4: Number(item.variabel4),
-                    variabel5: Number(item.variabel5),
-                    variabel6: Number(item.variabel6),
-                    variabel7: Number(item.variabel7),
+                    Pemahaman_Konsep_dan_Definisi: Number(item.Pemahaman_Konsep_dan_Definisi),
+                    Kedisiplinan: Number(item.Kedisiplinan),
+                    Responsif_saat_dihubungi: Number(item.Responsif_saat_dihubungi),
+                    Kualitas_Pekerjaan: Number(item.Kualitas_Pekerjaan),
+                    Ketepatan_Waktu_Penyelesaian: Number(item.Ketepatan_Waktu_Penyelesaian),
+                    Kerja_Sama_Tim: Number(item.Kerja_Sama_Tim),
+                    Penguasaan_Teknologi_Informasi_Saat_Penggunaan_Aplikasi: Number(item.Penguasaan_Teknologi_Informasi_Saat_Penggunaan_Aplikasi),
                     catatan: item.catatan,
                 })),
             };
@@ -333,37 +381,6 @@ export const PenilaianPage = () => {
                 return null;
         }
     };
-
-    useEffect(() => {
-        const fetchMySurveys = async () => {
-            try {
-                const data = await GetSurveyByMe();
-                setSurveys(data || []);
-            } catch (error) {
-                console.error("Gagal mengambil daftar survei:", error.message);
-                toast.error("Gagal mengambil daftar survei.");
-            }
-        };
-        fetchMySurveys();
-    }, []);
-
-    useEffect(() => {
-        const draft = localStorage.getItem(CONFIG.DRAFT_PENILAIAN);
-        if (draft) {
-            Swal.fire({
-                icon: "info",
-                title: "Draft Ditemukan",
-                text: "Melanjutkan penilaian dari draft sebelumnya.",
-                timer: 1500,
-                showConfirmButton: false,
-                customClass: {
-                    popup: 'rounded-xl shadow-2xl',
-                    title: 'text-gray-800 font-bold',
-                    content: 'text-gray-600'
-                }
-            });
-        }
-    }, []);
 
     return (
         <AppLayout title="Penilaian" page="Penilaian">

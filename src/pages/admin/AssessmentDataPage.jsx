@@ -73,15 +73,15 @@ const AssesmentDataPage = () => {
     ];
 
     const handleOpenFormDetail = (id) => {
-        navigate(`detail/${id}`);
-    };
+    navigate(`/admin/data-penilaian/detail/${id}`);
+};
 
-    const handleCloseFormDetail = () => {
-        navigate("/admin/data-penilaian");
-        setDetailPenilaian(null); // Reset detail penilaian saat modal ditutup
-    };
+const handleCloseFormDetail = () => {
+    navigate("/admin/data-penilaian");
+    setDetailPenilaian(null); // Reset detail penilaian saat modal ditutup
+};
 
-    const handleDetailBtn = (item) => {
+const handleDetailBtn = (item) => {
     if (!item || Object.keys(item).length === 0) {
         toast.error("Data penilaian tidak tersedia.", {
             position: "bottom-right",
@@ -98,6 +98,7 @@ const AssesmentDataPage = () => {
     const handleDeleteBtn = async (item) => {
         const confirm = await Swal.fire({
             title: "Yakin ingin menghapus?",
+            // PERBAIKAN: Menggunakan backtick (`) untuk template literal
             text: `Data penilaian ID ${item.id} akan dihapus.`,
             icon: "warning",
             showCancelButton: true,
@@ -206,10 +207,21 @@ const AssesmentDataPage = () => {
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm py-4 border-y-2 border-gray-300">
-                                {["ketepatan_waktu", "variabel2", "variabel3", "variabel4", "variabel5", "variabel6", "variabel7"].map((key, i) => (
+                                {/* PERBAIKAN: Menambahkan kurung kurawal {} untuk membungkus .map */}
+                                {[
+                                    "Pemahaman_Konsep_dan_Definisi",
+                                    "Kedisiplinan",
+                                    "Responsif_saat_dihubungi",
+                                    "Kualitas_Pekerjaan",
+                                    "Ketepatan_Waktu_Penyelesaian",
+                                    "Kerja_Sama_Tim",
+                                    "Penguasaan_Teknologi_Informasi_Saat_Penggunaan_Aplikasi"
+                                ].map((key, i) => (
                                     <div key={i}>
                                         <p className="text-gray-500 capitalize">{key.replaceAll('_', ' ')}</p>
-                                        <p className="font-medium">{detailPenilaian?.[key] ?? '-'}</p>
+                                        <p className="font-medium">
+                                            {detailPenilaian?.[key] ?? detailPenilaian?.dataPenilaian?.[key] ?? '-'}
+                                        </p>
                                     </div>
                                 ))}
                             </div>

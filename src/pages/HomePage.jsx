@@ -107,10 +107,13 @@ const Header = () => {
 // --- Carousel Component - Enhanced ---
 const CarouselHomePage = () => {
   const images = [
-    { src: "/img/bps/depan_bpskotasemarang.jpeg", alt: "Kantor BPS Kota Semarang", title: "Kantor BPS Kota Semarang" },
-    { src: "/img/bps/aulabps.jpeg", alt: "Aula BPS Kota Semarang", title: "Ruang Aula BPS" },
-    { src: "/img/bps/bps_tampak_bawah_depan.jpg", alt: "Tampak Depan BPS", title: "Gedung BPS Kota Semarang" },
+    { src: "/img/bps/Gambar1.JPG", alt: "Keluarga BPS Kota Semarang", title: "Kantor BPS Kota Semarang" },
+    { src: "/img/bps/Gambar2.jpg", alt: "Keluarga BPS Kota Semarang", title: "Kantor BPS Kota Semarang" },
+    { src: "/img/bps/Gambar3.jpg", alt: "Keluarga BPS Kota Semarang", title: "Kantor BPS Kota Semarang" },
+    { src: "/img/bps/4.jpeg", alt: "Keluarga BPS Kota Semarang", title: "Kantor BPS Kota Semarang" },
+
   ];
+
 
   const [current, setCurrent] = useState(0);
 

@@ -255,17 +255,79 @@ const UsersPage = () => {
             </div>
 
             {/* Modal Tambah Pengguna */}
-            {modalState.add && (
-                <FormModal onClose={() => setModalState({ ...modalState, add: false })} onSubmit={formAdd.handleSubmit(handleAddUser)}>
-                    <h1 className="text-xl font-bold">Tambah Pengguna Baru</h1>
-                    <Controller name="nama" control={formAdd.control} rules={{ required: "Nama wajib diisi" }} render={({ field, fieldState }) => ( <MainInput {...field} errorMsg={fieldState.error?.message} text="Nama Pengguna" /> )}/>
-                    <Controller name="email" control={formAdd.control} rules={{ required: "Email wajib diisi" }} render={({ field, fieldState }) => ( <MainInput {...field} errorMsg={fieldState.error?.message} text="Email" /> )}/>
-                    <Controller name="role" control={formAdd.control} rules={{ required: "Role wajib dipilih" }} render={({ field, fieldState }) => ( <MainSelect {...field} errorMsg={fieldState.error?.message} text="Role" options={[{ value: "admin", label: "Admin" }, { value: "user", label: "User" }]}/> )}/>
-                    <Controller name="password" control={formAdd.control} rules={{ required: "Password wajib diisi", minLength: { value: 6, message: 'Minimal 6 karakter' } }} render={({ field, fieldState }) => ( <PasswordInput {...field} text="Password" errorMsg={fieldState.error?.message} /> )}/>
-                    <Controller name="confirmPassword" control={formAdd.control} rules={{ required: "Konfirmasi wajib diisi", validate: value => value === formAdd.getValues('password') || 'Password tidak cocok' }} render={({ field, fieldState }) => ( <PasswordInput {...field} text="Konfirmasi Password" errorMsg={fieldState.error?.message} /> )}/>
-                    <Button type="submit" isLoading={loading} text="Simpan" />
-                </FormModal>
-            )}
+{modalState.add && (
+  <FormModal
+    onClose={() => setModalState({ ...modalState, add: false })}
+    onSubmit={formAdd.handleSubmit(handleAddUser)}
+  >
+    <h1 className="text-xl font-bold mb-4">Tambah Pengguna Baru</h1>
+
+    {/* NIK / ID Pengguna */}
+    <Controller
+      name="userId"
+      control={formAdd.control}
+      rules={{ required: "ID/NIK wajib diisi" }}
+      render={({ field, fieldState }) => (
+        <MainInput
+          {...field}
+          text="ID Pengguna (NIK)"
+          errorMsg={fieldState.error?.message}
+        />
+      )}
+    />
+
+    {/* Nama */}
+    <Controller
+      name="nama"
+      control={formAdd.control}
+      rules={{ required: "Nama wajib diisi" }}
+      render={({ field, fieldState }) => (
+        <MainInput
+          {...field}
+          text="Nama Pengguna"
+          errorMsg={fieldState.error?.message}
+        />
+      )}
+    />
+
+    {/* Email */}
+    <Controller
+      name="email"
+      control={formAdd.control}
+      rules={{ required: "Email wajib diisi" }}
+      render={({ field, fieldState }) => (
+        <MainInput
+          {...field}
+          text="Email"
+          errorMsg={fieldState.error?.message}
+        />
+      )}
+    />
+
+    {/* Role */}
+    <Controller
+      name="role"
+      control={formAdd.control}
+      rules={{ required: "Role wajib dipilih" }}
+      render={({ field, fieldState }) => (
+        <MainSelect
+          {...field}
+          text="Role"
+          errorMsg={fieldState.error?.message}
+          options={[
+            { value: "admin", label: "Admin" },
+            { value: "user", label: "User" },
+          ]}
+        />
+      )}
+    />
+
+    {/* Tombol Simpan */}
+    <div className="mt-4">
+      <Button type="submit" isLoading={loading} text="Simpan" />
+    </div>
+  </FormModal>
+)}
 
             {/* Modal Edit Pengguna */}
             {modalState.edit && (

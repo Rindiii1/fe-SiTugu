@@ -22,9 +22,13 @@ export const GetAllUsers = async () => {
 export const AddUser = async (data) => {
   const response = await fetchWithAuth(`${CONFIG.BASE_URL}/register`, {
     method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(data),
   });
-  await handleResponse(response, 'Gagal menambahkan pengguna');
+
+  return response;
 };
 
 export const UpdateUser = async (id, data) => {
